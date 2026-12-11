@@ -4,21 +4,19 @@
 <meta charset="utf-8">
 <title>Home hub</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Home hub">
 <style>
-/* Layout idea: one dark column of cards, built for a 4-inch iPhone on a bedside stand.
-   Only ES5 JavaScript and CSS that iOS 10 Safari understands (no grid, no gap, no fetch). */
-:root{--bg:#0e1626;--card:#16213a;--line:#25345a;--text:#e9eef8;--muted:#94a4c4;--amber:#f5b942;--bday:#ff8f7a;--anniv:#b9a2ff;--appt:#4ed6c4;--bad:#ff7b7b}
+/* Layout idea: a dark control column for a tablet on a stand. A voice bar sits under the clock,
+   then two columns of cards that stack on narrow screens. */
+:root{--bg:#0e1626;--card:#16213a;--line:#25345a;--text:#e9eef8;--muted:#94a4c4;--amber:#f5b942;--bday:#ff8f7a;--anniv:#b9a2ff;--appt:#4ed6c4;--bad:#ff7b7b;--ok:#7fe3a0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);color-scheme:dark}
-body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;padding:12px 12px 40px}
+body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;padding:12px 12px 40px;transition:filter .6s}
+body.night{filter:brightness(.38)}
 .wrap{max-width:560px;margin:0 auto}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
 p{margin:0}
-button,input,select,textarea{font:inherit;color:var(--text);-webkit-appearance:none;border-radius:10px}
-input,select,textarea{width:100%;background:#0e1830;border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px}
+button,input,select,textarea{font:inherit;color:var(--text);-webkit-appearance:none;appearance:none;border-radius:10px}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;background:#0e1830;border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px}
 textarea{min-height:90px;font-family:Menlo,monospace;font-size:12px}
 button{background:#22345c;border:0;padding:10px 14px;min-height:44px;font-weight:600;cursor:pointer}
 button:active{background:#2d4478}
@@ -29,24 +27,36 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--mut
 .muted{color:var(--muted)}
 .small{font-size:13px}
 .row{display:flex;align-items:center}
-.row.wrapit{flex-wrap:wrap}
 .grow{flex:1;min-width:0}
 a{color:var(--amber)}
+.msg{min-height:20px;font-size:13px;margin-top:6px;color:var(--muted)}
+.msg.err{color:var(--bad)}
+.msg.ok{color:var(--ok)}
+details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
-.clock{text-align:center;padding:14px 0 18px}
-@media (min-width:700px){
-  body{padding:20px 24px 48px}
-  .wrap{max-width:1100px}
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-  #time{font-size:104px}
-  #date{font-size:22px}
-  .card{padding:18px}
-  .embed iframe#ytframe{height:260px}
-}
+.clock{text-align:center;padding:10px 0 12px}
 #time{font-size:72px;font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #ampm{font-size:20px;font-weight:500;color:var(--muted);margin-left:6px}
 #date{font-size:18px;color:var(--muted);margin-top:6px}
+.voice{display:flex;align-items:center}
+.micbtn{width:64px;height:64px;min-height:64px;border-radius:50%;padding:0;flex:none;margin-right:12px;background:var(--amber);color:#1a1405;display:flex;align-items:center;justify-content:center}
+.micbtn.live{background:var(--bad);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,123,123,.6)}100%{box-shadow:0 0 0 18px rgba(255,123,123,0)}}
+.cmdrow{display:flex;margin-top:8px}
+.cmdrow input{margin-right:8px}
+#heard{font-size:15px;min-height:22px;color:var(--text)}
+#reply{font-size:14px;min-height:20px;color:var(--ok)}
+#reply.err{color:var(--bad)}
+.confirm{margin-top:10px;padding:12px;border-radius:12px;background:#1d2d52;display:none}
+.confirm .btns{display:flex;margin-top:10px}
+.confirm .btns button{flex:1;margin-right:8px}
+.confirm .btns button:last-child{margin-right:0}
+.banner{display:none;margin-bottom:12px;padding:12px 14px;border-radius:14px;background:var(--amber);color:#1a1405;font-weight:700}
+.banner button{margin-top:8px;background:#1a1405;color:var(--amber);min-height:36px;padding:4px 14px}
+.chips{display:flex;flex-wrap:wrap;margin:-3px}
+.chip{margin:3px;font-size:13px;padding:6px 10px;border-radius:20px;background:#0e1830;border:1px solid var(--line);color:var(--muted)}
 </style>
 <style>
 .wx-top{display:flex;align-items:flex-end;justify-content:space-between}
@@ -58,11 +68,9 @@ a{color:var(--amber)}
 .wx-day b{display:block;margin-bottom:2px}
 .wx-place{display:flex;margin-top:12px}
 .wx-place input{margin-right:8px}
-</style>
-<style>
 .ev{display:flex;align-items:center;padding:10px 0;border-top:1px solid var(--line);list-style:none}
 .ev:first-child{border-top:0}
-#events{margin:0;padding:0}
+#events,#tracks,#listitems{margin:0;padding:0}
 .when{width:72px;flex:none;text-align:center;margin-right:8px}
 .when .n{font-size:26px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
 .when .u{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -74,21 +82,50 @@ a{color:var(--amber)}
 .badge.appointment{background:var(--appt)}
 .rm{width:44px;flex:none;background:transparent;color:var(--muted);font-size:22px;padding:0}
 .addgrid input,.addgrid select{margin-bottom:8px}
-.msg{min-height:20px;font-size:13px;margin-top:6px;color:var(--muted)}
-.msg.err{color:var(--bad)}
-.empty{padding:6px 0 10px;color:var(--muted)}
+.empty{padding:6px 0 10px;color:var(--muted);list-style:none}
 </style>
 <style>
+.timer{display:flex;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.timer:first-child{border-top:0}
+.timer .t{font-size:34px;font-weight:300;font-variant-numeric:tabular-nums;margin-right:12px;min-width:110px}
+.timer.done .t{color:var(--amber)}
+.tbtns{display:flex;flex-wrap:wrap;margin-top:8px}
+.tbtns button{margin:0 8px 8px 0;min-height:40px;padding:6px 14px}
+.np{display:none;margin-bottom:10px}
+.np .art{width:72px;height:72px;border-radius:10px;background:#0a1020;flex:none;margin-right:12px}
+.np .tt{font-weight:700}
+audio{width:100%;margin-top:8px;display:none}
+.trk{display:flex;align-items:center;padding:6px 0;border-top:1px solid var(--line);list-style:none}
+.trk .grow{font-size:14px}
+.trk button{min-height:36px;padding:4px 12px;margin-left:8px}
 .embed{margin-top:10px;border-radius:12px;overflow:hidden;background:#0a1020}
 .embed iframe{display:block;width:100%;border:0}
 .linkrow{display:flex;margin-top:6px}
 .linkrow input{margin-right:8px}
+.tabs{display:flex;margin-bottom:8px}
+.tabs button{flex:1;margin-right:8px;background:#0e1830;border:1px solid var(--line);color:var(--muted)}
+.tabs button:last-child{margin-right:0}
+.tabs button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
+.li{display:flex;align-items:center;padding:4px 0;border-top:1px solid var(--line);list-style:none}
+.li:first-child{border-top:0}
+.li .tick{width:44px;flex:none;background:transparent;font-size:22px;padding:0;color:var(--muted)}
+.li .txt{flex:1;min-width:0;word-wrap:break-word}
+.li.done .txt{text-decoration:line-through;color:var(--muted)}
 .homegrid{display:flex;flex-wrap:wrap;margin:0 -4px}
 .hbtn{width:50%;padding:4px}
 .hbtn button{width:100%;min-height:56px;font-size:16px}
 .hedit{border-top:1px solid var(--line);padding:10px 0}
 .hedit input,.hedit select{margin-bottom:6px}
-details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:pointer}
+.toggle{display:flex;align-items:center;min-height:44px}
+.toggle input{width:24px;height:24px;min-height:24px;margin:0 12px 0 0;-webkit-appearance:checkbox;appearance:auto}
+@media (min-width:700px){
+  body{padding:20px 24px 48px}
+  .wrap{max-width:1100px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #time{font-size:104px}
+  #date{font-size:22px}
+  .card{padding:18px}
+}
 </style>
 </head>
 <body>
@@ -99,14 +136,42 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
   <div id="date"></div>
 </div>
 
-<div class="cols"><div class="col">
-<section class="card" id="wxcard" aria-label="Weather">
-  <h2>Weather</h2>
-  <div class="wx-top">
-    <div>
-      <div id="wxtemp">--</div>
-      <div id="wxcond">Loading...</div>
+<div class="banner" id="banner" role="alert"><div id="bannertext"></div><button id="bannerok" type="button">Dismiss</button></div>
+
+<section class="card" aria-label="Voice and commands">
+  <div class="voice">
+    <button id="mic" class="micbtn" type="button" aria-label="Talk to the hub">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+    </button>
+    <div class="grow">
+      <div id="heard" class="muted">Tap the mic and say a command.</div>
+      <div id="reply" aria-live="polite"></div>
     </div>
+  </div>
+  <form id="cmdform" class="cmdrow" autocomplete="off">
+    <input id="cmdin" type="text" placeholder="Or type a command" autocapitalize="off" autocorrect="off" aria-label="Type a command">
+    <button type="submit">Go</button>
+  </form>
+  <div class="confirm" id="confirm">
+    <div id="confirmtext"></div>
+    <div class="btns"><button id="confirmyes" class="primary" type="button">Add it</button><button id="confirmno" class="ghost" type="button">Cancel</button></div>
+  </div>
+  <details style="margin-top:6px">
+    <summary>What can I say?</summary>
+    <div class="chips" id="examples"></div>
+    <p class="small muted" style="margin-top:10px">Voice works in a normal Safari tab. Apple does not allow it from a Home Screen icon, so use the box above with the keyboard's microphone key if you launch from the icon. It also needs Dictation turned on in Settings, General, Keyboard.</p>
+  </details>
+</section>
+
+<div class="cols"><div class="col">
+
+<section class="card" id="wxcard" aria-label="Weather">
+  <div class="row" style="justify-content:space-between;margin-bottom:6px">
+    <h2 style="margin:0">Weather</h2>
+    <button id="brief" class="ghost" type="button" style="min-height:36px;padding:4px 12px">Read my briefing</button>
+  </div>
+  <div class="wx-top">
+    <div><div id="wxtemp">--</div><div id="wxcond">Loading...</div></div>
     <div class="wx-side small muted" id="wxside"></div>
   </div>
   <div class="wx-days" id="wxdays"></div>
@@ -130,7 +195,7 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
         <option value="anniversary">Anniversary</option>
         <option value="appointment">Appointment</option>
       </select>
-      <label class="small muted" for="evdate" id="evdatelabel">Date (add the birth year if you know it)</label>
+      <label class="small muted" for="evdate" id="evdatelabel">Date</label>
       <input id="evdate" type="date">
       <div id="evtimewrap" style="display:none">
         <label class="small muted" for="evtime">Time</label>
@@ -140,13 +205,48 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
       <div class="msg" id="evmsg"></div>
     </form>
   </details>
+  <details>
+    <summary>Import from a calendar file</summary>
+    <p class="small muted" style="margin-bottom:8px">Export your calendar as an .ics file (Google Calendar: Settings, Import and export, Export). Birthdays and yearly events become repeating entries.</p>
+    <input id="icsfile" type="file" accept=".ics,text/calendar">
+    <div class="msg" id="icsmsg"></div>
+  </details>
+</section>
+
+<section class="card" aria-label="Timers">
+  <h2>Timers</h2>
+  <div id="timers"></div>
+  <p class="empty" id="notimers">No timers running. Say "set a timer for 10 minutes".</p>
+  <div class="tbtns">
+    <button type="button" data-min="5">5 min</button>
+    <button type="button" data-min="10">10 min</button>
+    <button type="button" data-min="15">15 min</button>
+    <button type="button" data-min="30">30 min</button>
+    <button type="button" data-min="60">1 hour</button>
+  </div>
 </section>
 
 </div><div class="col">
-<section class="card" aria-label="Spotify">
-  <h2>Spotify</h2>
+
+<section class="card" aria-label="Music">
+  <h2>Music</h2>
+  <div class="row np" id="np">
+    <img class="art" id="npart" alt="" width="72" height="72">
+    <div class="grow"><div class="tt" id="nptitle"></div><div class="small muted" id="npartist"></div><div class="small" id="nplinks"></div></div>
+  </div>
+  <audio id="player" controls playsinline></audio>
   <div class="linkrow">
-    <input id="spotin" type="text" placeholder="Paste a Spotify link" autocapitalize="off" autocorrect="off">
+    <input id="songin" type="text" placeholder="Song or artist" autocapitalize="off" autocorrect="off">
+    <button id="songbtn" type="button">Play</button>
+  </div>
+  <div class="msg" id="songmsg">Plays a 30 second preview. Open the full song in Spotify or YouTube from the links.</div>
+  <ul id="tracks"></ul>
+</section>
+
+<section class="card" aria-label="Spotify">
+  <h2>Spotify player</h2>
+  <div class="linkrow">
+    <input id="spotin" type="text" placeholder="Paste a Spotify playlist or album link" autocapitalize="off" autocorrect="off">
     <button id="spotbtn" type="button">Load</button>
   </div>
   <div class="msg" id="spotmsg"></div>
@@ -165,6 +265,20 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
   <p class="small" id="ytopen" style="margin-top:8px"></p>
 </section>
 
+<section class="card" aria-label="Lists">
+  <h2>Lists</h2>
+  <div class="tabs">
+    <button id="tabshop" class="on" type="button">Shopping</button>
+    <button id="tabtodo" type="button">To-do</button>
+  </div>
+  <ul id="listitems"></ul>
+  <form id="listform" class="linkrow" autocomplete="off">
+    <input id="listin" type="text" placeholder="Add an item" autocapitalize="sentences">
+    <button type="submit">Add</button>
+  </form>
+  <button id="listclear" class="ghost" type="button" style="margin-top:8px;min-height:36px;padding:4px 12px">Clear checked items</button>
+</section>
+
 <section class="card" aria-label="Home controls">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Home controls</h2>
@@ -172,13 +286,18 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
   </div>
   <div class="homegrid" id="homegrid"></div>
   <div class="msg" id="homemsg"></div>
-  <p class="small muted">Each button calls a web link you choose (IFTTT, Home Assistant or similar). Tap Edit to set them.</p>
+  <p class="small muted">Each button calls a web link you choose (IFTTT, Home Assistant or similar). You can also say its name, like "turn on the lights".</p>
 </section>
 
-<section class="card">
+<section class="card" aria-label="Settings">
+  <h2>Settings</h2>
+  <label class="toggle"><input id="setspeak" type="checkbox">Speak answers out loud</label>
+  <label class="toggle"><input id="setdim" type="checkbox">Dim the screen from 10 pm to 6 am (tap to wake)</label>
+  <label class="toggle"><input id="setawake" type="checkbox">Keep the screen on while this page is open</label>
+  <div class="msg" id="setmsg"></div>
   <details>
     <summary>Backup and restore</summary>
-    <p class="small muted" style="margin-bottom:8px">Everything is stored on this phone only. Copy this text somewhere safe, or paste a saved copy and tap Restore.</p>
+    <p class="small muted" style="margin-bottom:8px">Everything is stored on this device only. Copy this text somewhere safe, or paste a saved copy and tap Restore.</p>
     <textarea id="backup" spellcheck="false"></textarea>
     <div class="row" style="margin-top:8px">
       <button id="bkmake" class="ghost" type="button" style="margin-right:8px">Refresh text</button>
@@ -187,8 +306,8 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     <div class="msg" id="bkmsg"></div>
   </details>
 </section>
-</div></div>
 
+</div></div>
 </div>
 
 <script>
@@ -214,10 +333,10 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
   function save(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
   }
-  function say(id, text, isErr) {
+  function say(id, text, kind) {
     var m = $(id);
     m.textContent = text || '';
-    m.className = 'msg' + (isErr ? ' err' : '');
+    m.className = 'msg' + (kind === true || kind === 'err' ? ' err' : (kind === 'ok' ? ' ok' : ''));
   }
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -247,9 +366,236 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     x.ontimeout = function () { finish(new Error('timeout')); };
     x.send();
   }
+  var jsonpCount = 0;
+  function jsonp(url, cb) {
+    var name = '__hubcb' + (jsonpCount++), s = document.createElement('script'), done = false;
+    function finish(err, data) {
+      if (done) { return; } done = true;
+      try { delete window[name]; } catch (e) { window[name] = undefined; }
+      if (s.parentNode) { s.parentNode.removeChild(s); }
+      cb(err, data);
+    }
+    window[name] = function (data) { finish(null, data); };
+    s.onerror = function () { finish(new Error('network')); };
+    window.setTimeout(function () { finish(new Error('timeout')); }, 12000);
+    s.src = url + '&callback=' + name;
+    document.head.appendChild(s);
+  }
 
-  /* ---------- clock ---------- */
-  var lastDay = '';
+  /* ======================= COMMAND PARSER (no page access) ======================= */
+  /*PARSER-START*/
+  var NUMS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60 };
+  var MONTH_NAMES = 'january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec';
+  var WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  var MON3 = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+  function p2(n) { return n < 10 ? '0' + n : '' + n; }
+  function sod(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function plusDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function wordsToNumbers(s) {
+    s = s.replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g, function (a, t, u) { return String(NUMS[t] + NUMS[u]); });
+    return s.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty)\b/g, function (w) { return String(NUMS[w]); });
+  }
+  function norm(t) {
+    return t.toLowerCase().replace(/[‘’]/g, "'").replace(/\b([ap])\.m\.?/g, '$1m').replace(/[.?!,]+(\s|$)/g, '$1').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  }
+  function titleCase(s) {
+    return s.replace(/(^|[\s-])([a-z])/g, function (a, b, c) { return b + c.toUpperCase(); }).replace(/\b(And|Or|Of|With|The|To|At|For)\b(?!$)/g, function (w, x, off) { return off === 0 ? w : w.toLowerCase(); });
+  }
+  function cut(s, m) { return (s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length)).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+
+  function parseDate(s, today) {
+    var m, d, y;
+    s = s.replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1');
+    if ((m = /\bday after tomorrow\b/.exec(s))) { return { date: plusDays(today, 2), rest: cut(s, m), yearGiven: true }; }
+    if ((m = /\btomorrow\b/.exec(s))) { return { date: plusDays(today, 1), rest: cut(s, m), yearGiven: true }; }
+    if ((m = /\b(today|tonight)\b/.exec(s))) { return { date: today, rest: cut(s, m), yearGiven: true }; }
+    if ((m = /\bin (\d+) (day|days|week|weeks)\b/.exec(s))) { return { date: plusDays(today, +m[1] * (m[2].charAt(0) === 'w' ? 7 : 1)), rest: cut(s, m), yearGiven: true }; }
+    if ((m = new RegExp('\\b(?:on |the )?(' + MONTH_NAMES + ')\\.? (\\d{1,2})(?:,? (\\d{4}))?\\b').exec(s))) {
+      y = m[3] ? +m[3] : today.getFullYear();
+      return { date: new Date(y, MON3.indexOf(m[1].slice(0, 3)), +m[2]), rest: cut(s, m), yearGiven: !!m[3] };
+    }
+    if ((m = new RegExp('\\b(?:on )?(?:the )?(\\d{1,2}) (?:of )?(' + MONTH_NAMES + ')\\b(?:,? (\\d{4}))?').exec(s))) {
+      y = m[3] ? +m[3] : today.getFullYear();
+      return { date: new Date(y, MON3.indexOf(m[2].slice(0, 3)), +m[1]), rest: cut(s, m), yearGiven: !!m[3] };
+    }
+    if ((m = /\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?\b/.exec(s))) {
+      y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : today.getFullYear();
+      return { date: new Date(y, +m[1] - 1, +m[2]), rest: cut(s, m), yearGiven: !!m[3] };
+    }
+    if ((m = new RegExp('\\b(?:(next|this|on|coming) )?(' + WEEKDAYS.join('|') + ')\\b').exec(s))) {
+      var want = WEEKDAYS.indexOf(m[2]), ahead = (want - today.getDay() + 7) % 7;
+      if (ahead === 0 && m[1] !== 'this' && m[1] !== 'on') { ahead = 7; }
+      return { date: plusDays(today, ahead), rest: cut(s, m), yearGiven: true };
+    }
+    return null;
+  }
+
+  function parseTime(s) {
+    var m, h, min;
+    if ((m = /\b(?:at |@ )?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/.exec(s))) {
+      h = +m[1]; min = m[2] ? +m[2] : 0;
+      if (m[3] === 'pm' && h < 12) { h += 12; }
+      if (m[3] === 'am' && h === 12) { h = 0; }
+      return { hhmm: p2(h) + ':' + p2(min), rest: cut(s, m) };
+    }
+    if ((m = /\b(noon|midnight)\b/.exec(s))) { return { hhmm: m[1] === 'noon' ? '12:00' : '00:00', rest: cut(s, m) }; }
+    if ((m = /\bat (\d{1,2}):(\d{2})\b/.exec(s))) { return { hhmm: p2(+m[1]) + ':' + m[2], rest: cut(s, m) }; }
+    if ((m = /\b(?:at|@) (\d{1,2})(?! ?(?:minutes?|mins?|hours?|days?|weeks?))\b/.exec(s))) {
+      h = +m[1];
+      if (h >= 1 && h <= 6) { h += 12; }
+      return { hhmm: p2(h) + ':00', rest: cut(s, m) };
+    }
+    return null;
+  }
+
+  function parseDuration(n) {
+    n = n.replace(/\bhalf an hour\b/g, '30 minutes').replace(/\ban hour and a half\b/g, '90 minutes').replace(/\b(an|a) (hour|minute|second)\b/g, '1 $2');
+    var total = 0, re = /(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/g, m;
+    while ((m = re.exec(n))) {
+      var v = parseFloat(m[1]), u = m[2].charAt(0);
+      total += u === 'h' ? v * 3600 : (u === 'm' ? v * 60 : v);
+    }
+    return Math.round(total);
+  }
+
+  function cleanTitle(s) {
+    var prev;
+    s = s.replace(/\b(please|hey|okay|claude)\b/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    s = s.replace(/^(?:add|create|schedule|set up|setup|set|make|put|book|save|new|remind me to|remind me about|remind me|remember to|remember)\s+/, '');
+    s = s.replace(/\b(?:to|on|in|into|onto) (?:my |the |our )?calendar\b/g, ' ');
+    do {
+      prev = s;
+      s = s.replace(/^\s*(?:an?|the|my|our|new|another)\s+/, '').replace(/^\s*(?:for|called|named|about|to)\s+/, '').replace(/\s+(?:on|at|for|by|this|next|coming|in|from|to|and)\s*$/, '');
+    } while (s !== prev);
+    s = s.replace(/\b(?:event|reminder)\b/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    return s;
+  }
+
+  function parseEvent(n, now) {
+    var today = sod(now);
+    var type = /\banniversary\b/.test(n) ? 'anniversary' : (/\bbirthday\b/.test(n) ? 'birthday' : 'appointment');
+    var d = parseDate(n, today), rest = d ? d.rest : n, t = parseTime(rest), time = null, date;
+    if (t) { time = t.hhmm; rest = t.rest; }
+    if (d) {
+      date = d.date;
+      if (type === 'appointment' && !d.yearGiven && date < today) { date = new Date(date.getFullYear() + 1, date.getMonth(), date.getDate()); }
+    } else if (type === 'appointment' && time) {
+      var hp = time.split(':');
+      date = today;
+      if (new Date(today.getFullYear(), today.getMonth(), today.getDate(), +hp[0], +hp[1]) < now) { date = plusDays(today, 1); }
+    } else {
+      return { intent: 'error', message: type === 'appointment' ? 'When is it? Say a day, like "tomorrow at 3 pm".' : 'What date? For example: add Asha\'s birthday on December 20.' };
+    }
+    var c = cleanTitle(rest), title;
+    if (type === 'appointment') {
+      title = c ? titleCase(c) : 'Appointment';
+    } else {
+      var nm = c, m;
+      if ((m = new RegExp('\\b' + type + '\\s+(?:for|of)\\s+(.+)$').exec(c))) { nm = m[1]; }
+      else { nm = c.replace(new RegExp("(?:'s|s')?\\s*\\b" + type + 's?\\b'), ' '); }
+      nm = nm.replace(/'s$/, '').replace(/\b(the|a|an|my|our|new|add|create|for|of)\b/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      title = nm ? titleCase(nm) + (/s$/.test(nm) ? "' " : "'s ") + type : titleCase(type);
+    }
+    return { intent: 'event', type: type, title: title, date: date.getFullYear() + '-' + p2(date.getMonth() + 1) + '-' + p2(date.getDate()), time: time };
+  }
+
+  function listKey(w) { return !w ? 'shopping' : (/^(shopping|grocery|groceries)$/.test(w) ? 'shopping' : 'todo'); }
+
+  function parseCommand(text, now, buttons) {
+    var raw = text.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    var s = norm(raw), m;
+    if (!s) { return { intent: 'none' }; }
+    if (/^(yes|yeah|yep|confirm|add it|okay|ok|sure|do it|correct)$/.test(s)) { return { intent: 'confirm' }; }
+    if (/^(no|nope|cancel|never mind|nevermind|don't|dont)$/.test(s)) { return { intent: 'cancel' }; }
+    if (/^(?:stop|pause)(?: the)?(?: music| song| playing| playback)?$/.test(s)) { return { intent: 'stopmusic' }; }
+    if (/^(?:stop|cancel|clear|delete)(?: all| the| my)* timers?$/.test(s)) { return { intent: 'cleartimers' }; }
+    if (/^(?:resume|continue)(?: the)?(?: music| song)?$/.test(s)) { return { intent: 'resumemusic' }; }
+    if ((m = /^(?:search |open )?youtube(?: and search)?(?: for)? (.+)$/.exec(s)) || (m = /^(?:watch|search youtube for) (.+)$/.exec(s))) { return { intent: 'link', site: 'youtube', query: m[1] }; }
+    if ((m = /^(?:search |open )?spotify(?: and search)?(?: for)? (.+)$/.exec(s))) { return { intent: 'link', site: 'spotify', query: m[1] }; }
+    if (/^(?:play|put on|listen to) /i.test(raw)) {
+      var q = raw.replace(/^(?:play|put on|listen to)\s+/i, '').replace(/^(?:me |us )?(?:(?:the|some|a)\s+)?(?:(?:songs?|music|tracks?)\s+)?(?:(?:by|from)\s+)?/i, '').replace(/\s+(?:please|on spotify|on youtube)$/i, '');
+      return q ? { intent: 'play', query: q } : { intent: 'error', message: 'What should I play? Say, play Shape of You.' };
+    }
+    var n = wordsToNumbers(s);
+    var hasEvtWord = /\b(birthday|anniversary|appointment|meeting)\b/.test(n);
+    if (/\b(timer|countdown)\b/.test(n) || (!hasEvtWord && /^(?:set|start|remind me in|give me)\b.*\b\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/.test(n))) {
+      var secs = parseDuration(n);
+      return secs > 0 ? { intent: 'timer', secs: secs } : { intent: 'error', message: 'How long? Say, set a timer for 10 minutes.' };
+    }
+    if ((m = /^(?:please )?(?:add|put)\s+(.+?)\s+(?:to|on|onto|in)\s+(?:my |the |our |a )?(shopping|grocery|groceries|to-?do|todo|task|tasks)?\s*list$/i.exec(raw))) {
+      return { intent: 'listadd', item: m[1], list: listKey(m[2] ? m[2].toLowerCase().replace('-', '') : '') };
+    }
+    if ((m = /^(?:remove|delete|take|cross)\s+(.+?)\s+(?:from|off)\s+(?:my |the |our )?(shopping|grocery|groceries|to-?do|todo|task|tasks)?\s*list$/i.exec(raw))) {
+      return { intent: 'listremove', item: m[1], list: listKey(m[2] ? m[2].toLowerCase().replace('-', '') : '') };
+    }
+    if (buttons && buttons.length) {
+      var tokens = n.split(/[^a-z0-9]+/), best = -1, bs = 0, i, j;
+      for (i = 0; i < buttons.length; i++) {
+        var lw = String(buttons[i].label).toLowerCase().split(/[^a-z0-9]+/), ok = lw.length > 0, cnt = 0;
+        for (j = 0; j < lw.length; j++) { if (!lw[j]) { continue; } cnt++; if (tokens.indexOf(lw[j]) === -1) { ok = false; break; } }
+        if (ok && cnt > bs) { bs = cnt; best = i; }
+      }
+      if (best !== -1 && (/^(?:please )?(?:turn|switch|set|activate|run|start|toggle|trigger|press|tap|dim)\b/.test(s) || tokens.length <= bs + 3)) { return { intent: 'home', index: best }; }
+    }
+    if (/\b(weather|temperature|forecast|umbrella|raining)\b/.test(n)) { return { intent: 'weather' }; }
+    if (/\b(what time is it|what's the time|current time|what is the time)\b/.test(n)) { return { intent: 'time' }; }
+    if (/\b(what day is it|what's the date|today's date|what is the date|what is today)\b/.test(n)) { return { intent: 'date' }; }
+    if (/\b(briefing|agenda|what's on|what's coming|what's happening|what do i have|what is on|what is coming|upcoming|coming up|my schedule|any events|anything today)\b/.test(n)) { return { intent: 'agenda' }; }
+    if (hasEvtWord || /\b(reminder|remind|event|schedule)\b/.test(n) || /^(?:add|create|book|set up|new)\b/.test(n)) { return parseEvent(n, now); }
+    return { intent: 'unknown' };
+  }
+  /*PARSER-END*/
+
+  /* ======================= settings, speech, audio ======================= */
+  var settings = load('hub.settings', { speak: true, dim: true, awake: false });
+  var audioUnlocked = false, actx = null;
+  var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+  var player = $('player');
+
+  function unlockAudio() {
+    try {
+      if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { actx = new AC(); } }
+      if (actx && actx.state === 'suspended') { actx.resume(); }
+    } catch (e) { }
+    if (!audioUnlocked) {
+      audioUnlocked = true;
+      try { player.src = SILENT; var pr = player.play(); if (pr && pr.catch) { pr.catch(function () { }); } } catch (e2) { }
+      try { if (window.speechSynthesis) { window.speechSynthesis.speak(new SpeechSynthesisUtterance('')); } } catch (e3) { }
+    }
+  }
+  function beep(times) {
+    if (!actx) { return; }
+    try {
+      var t = actx.currentTime;
+      for (var i = 0; i < times; i++) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(0.25, t + i * 0.5);
+        g.gain.setValueAtTime(0, t + i * 0.5 + 0.3);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t + i * 0.5); o.stop(t + i * 0.5 + 0.35);
+      }
+    } catch (e) { }
+  }
+  function speak(text) {
+    if (!settings.speak || !window.speechSynthesis) { return; }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) { }
+  }
+  function reply(text, isErr, silent) {
+    var r = $('reply');
+    r.textContent = text;
+    r.className = isErr ? 'err' : '';
+    if (!silent) { speak(text); }
+  }
+
+  /* ======================= clock, banner, night mode ======================= */
+  var lastDay = '', notified = {}, touchedAt = 0;
   function tick() {
     var d = new Date(), h = d.getHours();
     var ap = h >= 12 ? 'PM' : 'AM';
@@ -259,10 +605,34 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     $('date').textContent = DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate();
     var key = ymd(d);
     if (key !== lastDay) { lastDay = key; renderEvents(); }
+    var hr = d.getHours();
+    var night = settings.dim && (hr >= 22 || hr < 6) && (new Date().getTime() - touchedAt > 60000);
+    document.body.className = night ? 'night' : '';
+    checkSoon(d);
+    tickTimers();
+  }
+  function showBanner(text) {
+    $('bannertext').textContent = text;
+    $('banner').style.display = 'block';
+  }
+  function checkSoon(now) {
+    var today = ymd(now), i;
+    for (i = 0; i < events.length; i++) {
+      var ev = events[i];
+      if (ev.type !== 'appointment' || !ev.time || ev.date !== today || notified[ev.id]) { continue; }
+      var p = ev.time.split(':'), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +p[0], +p[1]);
+      var mins = Math.round((at - now) / 60000);
+      if (mins >= 0 && mins <= 30) {
+        notified[ev.id] = true;
+        var msg = ev.title + (mins === 0 ? ' is starting now.' : ' starts in ' + mins + ' minutes, at ' + time12(ev.time) + '.');
+        showBanner(msg); beep(3); speak(msg);
+      }
+    }
   }
 
-  /* ---------- weather ---------- */
+  /* ======================= weather ======================= */
   var place = load('hub.place', { name: 'San Jose, CA', lat: 37.3382, lon: -121.8863 });
+  var lastWx = null;
   var WX = {
     0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Freezing fog',
     51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle',
@@ -285,17 +655,17 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
         window.setTimeout(loadWeather, 5 * 60 * 1000);
         return;
       }
+      lastWx = data;
       var c = data.current, d = data.daily;
       $('wxtemp').textContent = Math.round(c.temperature_2m) + '°';
       $('wxcond').textContent = wxText(c.weather_code) + ' · ' + place.name;
-      $('wxside').innerHTML = '';
-      $('wxside').appendChild(el('div', '', 'Feels ' + Math.round(c.apparent_temperature) + '°'));
-      $('wxside').appendChild(el('div', '', 'Humidity ' + Math.round(c.relative_humidity_2m) + '%'));
-      $('wxside').appendChild(el('div', '', 'Wind ' + Math.round(c.wind_speed_10m) + ' mph'));
+      var side = $('wxside'); side.innerHTML = '';
+      side.appendChild(el('div', '', 'Feels ' + Math.round(c.apparent_temperature) + '°'));
+      side.appendChild(el('div', '', 'Humidity ' + Math.round(c.relative_humidity_2m) + '%'));
+      side.appendChild(el('div', '', 'Wind ' + Math.round(c.wind_speed_10m) + ' mph'));
       var box = $('wxdays'); box.innerHTML = '';
       for (var i = 0; i < d.time.length && i < 4; i++) {
-        var p = d.time[i].split('-');
-        var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+        var p = d.time[i].split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]);
         var cell = el('div', 'wx-day');
         cell.appendChild(el('b', '', i === 0 ? 'Today' : DAYS[dt.getDay()]));
         cell.appendChild(el('div', '', Math.round(d.temperature_2m_max[i]) + '° / ' + Math.round(d.temperature_2m_min[i]) + '°'));
@@ -312,9 +682,7 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     if (!q) { say('wxmsg', 'Type a city name first.', true); return; }
     say('wxmsg', 'Looking up ' + q + '...');
     getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=' + encodeURIComponent(q), function (err, data) {
-      if (err || !data || !data.results || !data.results.length) {
-        say('wxmsg', 'City not found. Try the city name only.', true); return;
-      }
+      if (err || !data || !data.results || !data.results.length) { say('wxmsg', 'City not found. Try the city name only.', true); return; }
       var r = data.results[0];
       place = { name: r.name + (r.admin1 ? ', ' + r.admin1 : ''), lat: r.latitude, lon: r.longitude };
       save('hub.place', place);
@@ -322,8 +690,15 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
       loadWeather();
     });
   }
+  function weatherSentence() {
+    if (!lastWx) { return 'I do not have the weather yet. Check the Wi-Fi.'; }
+    var c = lastWx.current, d = lastWx.daily;
+    var s = 'It is ' + Math.round(c.temperature_2m) + ' degrees and ' + wxText(c.weather_code).toLowerCase() + ' in ' + place.name.split(',')[0] + '. ';
+    s += 'Today the high is ' + Math.round(d.temperature_2m_max[0]) + ' and the low is ' + Math.round(d.temperature_2m_min[0]) + ', with a ' + (d.precipitation_probability_max[0] || 0) + ' percent chance of rain.';
+    return s;
+  }
 
-  /* ---------- events ---------- */
+  /* ======================= events ======================= */
   var events = load('hub.events', null);
   if (!events) {
     var t0 = startOfDay(new Date());
@@ -350,39 +725,35 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     }
     return null;
   }
-
-  function renderEvents() {
-    var list = $('events'); list.innerHTML = '';
+  function upcoming() {
     var today = startOfDay(new Date()), items = [], i;
     for (i = 0; i < events.length; i++) {
       var o = occurrence(events[i], today);
-      if (o) { items.push({ ev: events[i], o: o }); }
+      if (o) { items.push({ ev: events[i], o: o, diff: Math.round((o.date - today) / 86400000) }); }
     }
-    items.sort(function (a, b) { return a.o.date - b.o.date; });
-    if (!items.length) {
-      var li0 = el('li', 'empty', 'Nothing coming up. Add a birthday, anniversary or appointment below.');
-      li0.style.listStyle = 'none';
-      list.appendChild(li0);
-    }
-    var limit = showAll ? items.length : 6;
-    for (i = 0; i < items.length && i < limit; i++) { list.appendChild(buildRow(items[i], today)); }
-    var btn = $('showall');
-    if (items.length > 6) {
-      btn.style.display = 'block';
-      btn.textContent = showAll ? 'Show fewer' : 'Show all ' + items.length;
-    } else { btn.style.display = 'none'; }
+    items.sort(function (a, b) { return a.o.date - b.o.date || ((a.ev.time || '') < (b.ev.time || '') ? -1 : 1); });
+    return items;
   }
+  function whenWord(diff) { return diff === 0 ? 'today' : (diff === 1 ? 'tomorrow' : 'in ' + diff + ' days'); }
 
-  function buildRow(item, today) {
-    var ev = item.ev, o = item.o;
-    var diff = Math.round((o.date - today) / 86400000);
+  function renderEvents() {
+    var list = $('events'); list.innerHTML = '';
+    var items = upcoming(), today = startOfDay(new Date()), i;
+    if (!items.length) { list.appendChild(el('li', 'empty', 'Nothing coming up. Say "add Asha\'s birthday on December 20" or use Add an event.')); }
+    var limit = showAll ? items.length : 6;
+    for (i = 0; i < items.length && i < limit; i++) { list.appendChild(buildRow(items[i])); }
+    var btn = $('showall');
+    if (items.length > 6) { btn.style.display = 'block'; btn.textContent = showAll ? 'Show fewer' : 'Show all ' + items.length; }
+    else { btn.style.display = 'none'; }
+  }
+  function buildRow(item) {
+    var ev = item.ev, o = item.o, diff = item.diff;
     var li = el('li', 'ev');
     var when = el('div', 'when' + (diff <= 1 ? ' now' : ''));
     if (diff === 0) { when.appendChild(el('div', 'n', 'Today')); }
     else if (diff === 1) { when.appendChild(el('div', 'n', 'Tomorrow')); }
     else { when.appendChild(el('div', 'n', String(diff))); when.appendChild(el('div', 'u', 'days')); }
     li.appendChild(when);
-
     var mid = el('div', 'grow');
     mid.appendChild(el('div', 'title', ev.title));
     var meta = el('div', 'small muted');
@@ -394,7 +765,6 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     meta.appendChild(document.createTextNode(bits));
     mid.appendChild(meta);
     li.appendChild(mid);
-
     var rm = el('button', 'rm', '×');
     rm.type = 'button';
     rm.setAttribute('aria-label', 'Remove ' + ev.title);
@@ -406,18 +776,21 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     li.appendChild(rm);
     return li;
   }
-
-  function addEvent(e) {
+  function pushEvent(ev) {
+    ev.id = new Date().getTime() + Math.floor(Math.random() * 1000);
+    events.push(ev);
+    return save('hub.events', events);
+  }
+  function addEventForm(e) {
     if (e && e.preventDefault) { e.preventDefault(); }
     var title = $('evtitle').value.replace(/^\s+|\s+$/g, '');
     var type = $('evtype').value, date = $('evdate').value, time = $('evtime').value;
     if (!title) { say('evmsg', 'Give the event a name.', true); return false; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { say('evmsg', 'Pick a date.', true); return false; }
-    var ev = { id: new Date().getTime(), title: title, type: type, date: date };
+    var ev = { title: title, type: type, date: date };
     if (type === 'appointment' && time) { ev.time = time; }
-    events.push(ev);
-    if (!save('hub.events', events)) { say('evmsg', 'Added, but this browser would not save it (private mode?).', true); }
-    else { say('evmsg', 'Added.'); }
+    if (!pushEvent(ev)) { say('evmsg', 'Added, but this browser would not save it (private mode?).', true); }
+    else { say('evmsg', 'Added.', 'ok'); }
     $('evtitle').value = '';
     renderEvents();
     return false;
@@ -427,10 +800,161 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     $('evtimewrap').style.display = appt ? 'block' : 'none';
     $('evdatelabel').textContent = appt ? 'Date' : 'Date (add the birth or wedding year if you know it)';
   }
+  function agendaSentence() {
+    var items = upcoming();
+    if (!items.length) { return 'You have nothing coming up.'; }
+    var parts = [], i;
+    for (i = 0; i < items.length && i < 4; i++) {
+      var it = items[i], s = it.ev.title + ' ' + whenWord(it.diff);
+      if (it.ev.type === 'appointment' && it.ev.time) { s += ' at ' + time12(it.ev.time); }
+      parts.push(s);
+    }
+    var todayCount = 0;
+    for (i = 0; i < items.length; i++) { if (items[i].diff === 0) { todayCount++; } }
+    return (todayCount ? 'You have ' + todayCount + (todayCount === 1 ? ' thing' : ' things') + ' today. ' : 'Nothing is scheduled for today. ') + 'Coming up: ' + parts.join('. ') + '.';
+  }
+  function briefing() {
+    var h = new Date().getHours();
+    var greet = h < 12 ? 'Good morning.' : (h < 18 ? 'Good afternoon.' : 'Good evening.');
+    return greet + ' ' + weatherSentence() + ' ' + agendaSentence();
+  }
 
-  /* ---------- Spotify and YouTube ---------- */
+  /* pending event confirmation */
+  var pending = null;
+  function showConfirm(p) {
+    pending = p;
+    var p2d = p.date.split('-'), dt = new Date(+p2d[0], +p2d[1] - 1, +p2d[2]);
+    var line = p.title + ' (' + p.type + ') on ' + DAYS_LONG[dt.getDay()] + ', ' + MONTHS_LONG[dt.getMonth()] + ' ' + dt.getDate() + (p.type === 'appointment' && p.time ? ' at ' + time12(p.time) : '');
+    $('confirmtext').textContent = 'Add ' + line + '?';
+    $('confirm').style.display = 'block';
+    return line;
+  }
+  function hideConfirm() { pending = null; $('confirm').style.display = 'none'; }
+  function confirmPending() {
+    if (!pending) { reply('There is nothing waiting to be confirmed.', true); return; }
+    var ev = { title: pending.title, type: pending.type, date: pending.date };
+    if (pending.time) { ev.time = pending.time; }
+    var title = pending.title;
+    pushEvent(ev); renderEvents(); hideConfirm();
+    reply('Added ' + title + '.', false);
+  }
+
+  /* ======================= timers ======================= */
+  var timers = load('hub.timers', []);
+  function fmtDur(secs) {
+    var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+    return (h ? h + ':' + pad(m) : m) + ':' + pad(s);
+  }
+  function speakDur(secs) {
+    var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60, parts = [];
+    if (h) { parts.push(h + (h === 1 ? ' hour' : ' hours')); }
+    if (m) { parts.push(m + (m === 1 ? ' minute' : ' minutes')); }
+    if (s) { parts.push(s + (s === 1 ? ' second' : ' seconds')); }
+    return parts.join(' ');
+  }
+  function startTimer(secs) {
+    timers.push({ id: new Date().getTime() + Math.floor(Math.random() * 1000), secs: secs, end: new Date().getTime() + secs * 1000, done: false });
+    save('hub.timers', timers); renderTimers();
+  }
+  function renderTimers() {
+    var box = $('timers'); box.innerHTML = '';
+    $('notimers').style.display = timers.length ? 'none' : 'block';
+    for (var i = 0; i < timers.length; i++) {
+      (function (t) {
+        var row = el('div', 'timer' + (t.done ? ' done' : ''));
+        row.setAttribute('data-id', t.id);
+        row.appendChild(el('div', 't', t.done ? 'Done' : fmtDur(Math.max(0, Math.ceil((t.end - new Date().getTime()) / 1000)))));
+        row.appendChild(el('div', 'grow small muted', speakDur(t.secs) + ' timer'));
+        var b = el('button', 'ghost', t.done ? 'Dismiss' : 'Cancel'); b.type = 'button'; b.style.minHeight = '36px';
+        b.onclick = function () { removeTimer(t.id); };
+        row.appendChild(b); box.appendChild(row);
+      })(timers[i]);
+    }
+  }
+  function removeTimer(id) {
+    var keep = [];
+    for (var i = 0; i < timers.length; i++) { if (timers[i].id !== id) { keep.push(timers[i]); } }
+    timers = keep; save('hub.timers', timers); renderTimers();
+  }
+  function tickTimers() {
+    if (!timers.length) { return; }
+    var now = new Date().getTime(), changed = false, i;
+    for (i = 0; i < timers.length; i++) {
+      var t = timers[i];
+      if (!t.done && now >= t.end) {
+        t.done = true; changed = true;
+        beep(5); speak('Your ' + speakDur(t.secs) + ' timer is done.');
+        showBanner('Timer done: ' + speakDur(t.secs));
+      }
+    }
+    if (changed) { save('hub.timers', timers); renderTimers(); return; }
+    var rows = $('timers').children;
+    for (i = 0; i < rows.length; i++) {
+      var id = +rows[i].getAttribute('data-id'), tm = null;
+      for (var k = 0; k < timers.length; k++) { if (timers[k].id === id) { tm = timers[k]; } }
+      if (tm && !tm.done) { rows[i].firstChild.textContent = fmtDur(Math.max(0, Math.ceil((tm.end - now) / 1000))); }
+    }
+  }
+
+  /* ======================= music ======================= */
+  var currentTracks = [];
+  function enc(s) { return encodeURIComponent(s); }
+  function musicLinks(q, appleUrl) {
+    var box = $('nplinks'); box.innerHTML = '';
+    var defs = [['Spotify', 'https://open.spotify.com/search/' + enc(q)], ['YouTube', 'https://www.youtube.com/results?search_query=' + enc(q)]];
+    if (appleUrl) { defs.push(['Apple Music', appleUrl]); }
+    for (var i = 0; i < defs.length; i++) {
+      var a = document.createElement('a'); a.href = defs[i][1]; a.textContent = defs[i][0]; a.target = '_blank'; a.rel = 'noopener';
+      box.appendChild(a); if (i < defs.length - 1) { box.appendChild(document.createTextNode('  ·  ')); }
+    }
+  }
+  function playTrack(t, announce) {
+    player.src = t.previewUrl;
+    player.style.display = 'block';
+    $('np').style.display = 'flex';
+    $('npart').src = (t.artworkUrl100 || '').replace('100x100', '200x200');
+    $('nptitle').textContent = t.trackName;
+    $('npartist').textContent = t.artistName + (t.collectionName ? ' · ' + t.collectionName : '');
+    musicLinks(t.trackName + ' ' + t.artistName, t.trackViewUrl);
+    var pr = player.play();
+    if (pr && pr.catch) {
+      pr.catch(function () { say('songmsg', 'Tap play on the player to start it.', true); });
+    }
+    if (announce) { reply('Playing ' + t.trackName + ' by ' + t.artistName + '. This is a 30 second preview.', false); }
+  }
+  function renderTracks() {
+    var ul = $('tracks'); ul.innerHTML = '';
+    for (var i = 1; i < currentTracks.length; i++) {
+      (function (t) {
+        var li = el('li', 'trk');
+        li.appendChild(el('div', 'grow', t.trackName + ' — ' + t.artistName));
+        var b = el('button', '', 'Play'); b.type = 'button';
+        b.onclick = function () { unlockAudio(); playTrack(t, false); };
+        li.appendChild(b); ul.appendChild(li);
+      })(currentTracks[i]);
+    }
+  }
+  function playSong(q) {
+    say('songmsg', 'Searching for "' + q + '"...');
+    jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=6&term=' + enc(q), function (err, data) {
+      var tracks = [], i;
+      if (!err && data && data.results) {
+        for (i = 0; i < data.results.length; i++) { if (data.results[i].previewUrl) { tracks.push(data.results[i]); } }
+      }
+      if (!tracks.length) {
+        say('songmsg', 'No preview found for "' + q + '". Try the song and artist name.', true);
+        $('np').style.display = 'flex'; $('nptitle').textContent = q; $('npartist').textContent = 'No preview available'; $('npart').removeAttribute('src');
+        musicLinks(q, '');
+        reply('I could not find a preview for ' + q + '. I put links for Spotify and YouTube in the music card.', true);
+        return;
+      }
+      say('songmsg', 'Preview only (30 seconds). Use the links for the full song.');
+      currentTracks = tracks; renderTracks(); playTrack(tracks[0], true);
+    });
+  }
+
+  /* Spotify and YouTube embeds */
   var media = load('hub.media', { spotify: '', youtube: '' });
-
   function parseSpotify(s) {
     s = s.replace(/^\s+|\s+$/g, '');
     var m = /open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/.exec(s);
@@ -452,27 +976,21 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     f.setAttribute('frameborder', '0');
     f.setAttribute('allowfullscreen', 'true');
     f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
-    f.setAttribute('webkit-playsinline', '');
     f.setAttribute('playsinline', '');
     f.style.height = height + 'px';
     f.src = src;
-    box.appendChild(f);
-    box.style.display = 'block';
+    box.appendChild(f); box.style.display = 'block';
   }
   function openLink(pId, href, label) {
     var p = $(pId); p.innerHTML = '';
-    var a = document.createElement('a');
-    a.href = href; a.textContent = label;
+    var a = document.createElement('a'); a.href = href; a.textContent = label; a.target = '_blank'; a.rel = 'noopener';
     p.appendChild(a);
-    p.appendChild(document.createTextNode('  If the player above stays blank, this old iOS cannot run it. Use this link instead.'));
-    p.className = 'small muted';
   }
   function loadSpotify(raw, fromUser) {
     var r = parseSpotify(raw);
     if (!r) { if (fromUser) { say('spotmsg', 'That does not look like a Spotify link. Share a playlist, album or track from Spotify and paste it here.', true); } return; }
     say('spotmsg', '');
-    var h = (r.type === 'track' || r.type === 'episode') ? 152 : 352;
-    showEmbed('spotembed', 'https://open.spotify.com/embed/' + r.type + '/' + r.id, h);
+    showEmbed('spotembed', 'https://open.spotify.com/embed/' + r.type + '/' + r.id, (r.type === 'track' || r.type === 'episode') ? 152 : 352);
     openLink('spotopen', 'https://open.spotify.com/' + r.type + '/' + r.id, 'Open in Spotify');
     media.spotify = raw; save('hub.media', media);
   }
@@ -480,16 +998,48 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     var r = parseYouTube(raw);
     if (!r) { if (fromUser) { say('ytmsg', 'That does not look like a YouTube link. Copy the address of a video or playlist and paste it here.', true); } return; }
     say('ytmsg', '');
-    var src;
-    if (r.id) { src = 'https://www.youtube-nocookie.com/embed/' + r.id + '?playsinline=1' + (r.list ? '&list=' + r.list : ''); }
-    else { src = 'https://www.youtube-nocookie.com/embed/videoseries?playsinline=1&list=' + r.list; }
-    showEmbed('ytembed', src, 190);
-    var href = r.id ? 'https://www.youtube.com/watch?v=' + r.id + (r.list ? '&list=' + r.list : '') : 'https://www.youtube.com/playlist?list=' + r.list;
-    openLink('ytopen', href, 'Open on YouTube');
+    var src = r.id ? 'https://www.youtube-nocookie.com/embed/' + r.id + '?playsinline=1' + (r.list ? '&list=' + r.list : '') : 'https://www.youtube-nocookie.com/embed/videoseries?playsinline=1&list=' + r.list;
+    showEmbed('ytembed', src, 230);
+    openLink('ytopen', r.id ? 'https://www.youtube.com/watch?v=' + r.id + (r.list ? '&list=' + r.list : '') : 'https://www.youtube.com/playlist?list=' + r.list, 'Open on YouTube');
     media.youtube = raw; save('hub.media', media);
   }
 
-  /* ---------- home controls ---------- */
+  /* ======================= lists ======================= */
+  var lists = load('hub.lists', { shopping: [], todo: [] });
+  var activeList = 'shopping';
+  function renderList() {
+    var ul = $('listitems'); ul.innerHTML = '';
+    $('tabshop').className = activeList === 'shopping' ? 'on' : '';
+    $('tabtodo').className = activeList === 'todo' ? 'on' : '';
+    var items = lists[activeList];
+    if (!items.length) { ul.appendChild(el('li', 'empty', activeList === 'shopping' ? 'Empty. Say "add milk to the shopping list".' : 'Empty. Say "add call the plumber to my to-do list".')); }
+    for (var i = 0; i < items.length; i++) {
+      (function (it, idx) {
+        var li = el('li', 'li' + (it.done ? ' done' : ''));
+        var tk = el('button', 'tick', it.done ? '☑' : '☐'); tk.type = 'button';
+        tk.setAttribute('aria-label', (it.done ? 'Uncheck ' : 'Check ') + it.t);
+        tk.onclick = function () { it.done = !it.done; save('hub.lists', lists); renderList(); };
+        li.appendChild(tk); li.appendChild(el('div', 'txt', it.t));
+        var rm = el('button', 'rm', '×'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove ' + it.t);
+        rm.onclick = function () { items.splice(idx, 1); save('hub.lists', lists); renderList(); };
+        li.appendChild(rm); ul.appendChild(li);
+      })(items[i], i);
+    }
+  }
+  function capFirst(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function listAdd(key, text) {
+    lists[key].push({ t: capFirst(text), done: false });
+    save('hub.lists', lists); activeList = key; renderList();
+  }
+  function listRemove(key, text) {
+    var t = text.toLowerCase(), items = lists[key], i;
+    for (i = 0; i < items.length; i++) {
+      if (items[i].t.toLowerCase() === t || items[i].t.toLowerCase().indexOf(t) !== -1) { items.splice(i, 1); save('hub.lists', lists); activeList = key; renderList(); return true; }
+    }
+    return false;
+  }
+
+  /* ======================= home controls ======================= */
   var buttons = load('hub.buttons', null);
   if (!buttons) {
     buttons = [
@@ -501,41 +1051,38 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     save('hub.buttons', buttons);
   }
   var editing = false;
-
   function sendHome(b) {
     var url = b.url;
-    if (!url) { say('homemsg', '"' + b.label + '" has no link yet. Tap Edit and paste one.', true); return; }
+    if (!url) { say('homemsg', '"' + b.label + '" has no link yet. Tap Edit and paste one.', true); return false; }
     if (window.location.protocol === 'https:' && /^http:/i.test(url)) {
       say('homemsg', 'Blocked: this page is on https but the link starts with http. Use an https link, or open this page over http.', true);
-      return;
+      return false;
     }
     try {
       if (b.method === 'POST') {
         var x = new XMLHttpRequest();
-        x.open('POST', url, true);
-        x.setRequestHeader('Content-Type', 'text/plain');
-        x.send('{}');
+        x.open('POST', url, true); x.setRequestHeader('Content-Type', 'text/plain'); x.send('{}');
       } else {
         var img = new Image();
         img.src = url + (url.indexOf('?') === -1 ? '?' : '&') + '_t=' + new Date().getTime();
       }
-      say('homemsg', 'Sent "' + b.label + '". The phone cannot confirm the result, so check the device.');
+      say('homemsg', 'Sent "' + b.label + '". The page cannot confirm the result, so check the device.');
+      return true;
     } catch (e) {
       say('homemsg', 'Could not send "' + b.label + '". Check the link.', true);
+      return false;
     }
   }
-
   function renderHome() {
     var g = $('homegrid'); g.innerHTML = '';
     $('hedit').textContent = editing ? 'Done' : 'Edit';
     var i;
     if (!editing) {
+      g.style.display = '';
       for (i = 0; i < buttons.length; i++) {
         (function (b) {
-          var wrap = el('div', 'hbtn');
-          var btn = el('button', '', b.label);
-          btn.type = 'button';
-          btn.onclick = function () { sendHome(b); };
+          var wrap = el('div', 'hbtn'), btn = el('button', '', b.label);
+          btn.type = 'button'; btn.onclick = function () { sendHome(b); };
           wrap.appendChild(btn); g.appendChild(wrap);
         })(buttons[i]);
       }
@@ -549,13 +1096,11 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
         l.oninput = function () { b.label = l.value; save('hub.buttons', buttons); };
         var u = el('input'); u.type = 'text'; u.value = b.url; u.placeholder = 'https:// link to call'; u.setAttribute('autocapitalize', 'off'); u.setAttribute('autocorrect', 'off');
         u.oninput = function () { b.url = u.value.replace(/^\s+|\s+$/g, ''); save('hub.buttons', buttons); };
-        var m = el('select');
-        m.innerHTML = '<option value="GET">Call with GET</option><option value="POST">Call with POST</option>';
+        var m = el('select'); m.innerHTML = '<option value="GET">Call with GET</option><option value="POST">Call with POST</option>';
         m.value = b.method; m.onchange = function () { b.method = m.value; save('hub.buttons', buttons); };
         var d = el('button', 'ghost', 'Remove this button'); d.type = 'button';
         d.onclick = function () { buttons.splice(idx, 1); save('hub.buttons', buttons); renderHome(); };
-        box.appendChild(l); box.appendChild(u); box.appendChild(m); box.appendChild(d);
-        g.appendChild(box);
+        box.appendChild(l); box.appendChild(u); box.appendChild(m); box.appendChild(d); g.appendChild(box);
       })(buttons[i], i);
     }
     var add = el('button', 'primary', 'Add a button'); add.type = 'button'; add.style.width = '100%'; add.style.marginTop = '8px';
@@ -563,9 +1108,157 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
     g.appendChild(add);
   }
 
-  /* ---------- backup ---------- */
+  /* ======================= calendar file import ======================= */
+  function parseICS(txt) {
+    txt = txt.replace(/\r/g, '').replace(/\n[ \t]/g, '');
+    var blocks = txt.split('BEGIN:VEVENT'), out = [], today = startOfDay(new Date());
+    for (var i = 1; i < blocks.length; i++) {
+      var b = '\n' + blocks[i].split('END:VEVENT')[0];
+      var sm = /\nSUMMARY[^:\n]*:(.*)/.exec(b), dm = /\nDTSTART[^:\n]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?/.exec(b);
+      if (!sm || !dm) { continue; }
+      var title = sm[1].replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\n/gi, ' ').replace(/^\s+|\s+$/g, '');
+      if (!title) { continue; }
+      var y = +dm[1], mo = +dm[2], d = +dm[3], time = null;
+      if (dm[4]) {
+        if (dm[7] === 'Z') {
+          var loc = new Date(Date.UTC(y, mo - 1, d, +dm[4], +dm[5]));
+          y = loc.getFullYear(); mo = loc.getMonth() + 1; d = loc.getDate(); time = pad(loc.getHours()) + ':' + pad(loc.getMinutes());
+        } else { time = dm[4] + ':' + dm[5]; }
+      }
+      var yearly = /\nRRULE[^\n]*FREQ=YEARLY/.test(b), type;
+      if (yearly) { type = /anniversar/i.test(title) ? 'anniversary' : 'birthday'; }
+      else { type = 'appointment'; if (new Date(y, mo - 1, d) < today) { continue; } }
+      var ev = { title: title, type: type, date: y + '-' + pad(mo) + '-' + pad(d) };
+      if (type === 'appointment' && time) { ev.time = time; }
+      out.push(ev);
+    }
+    return out;
+  }
+  function importICS(file) {
+    if (!file) { return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var found = parseICS(String(fr.result)), added = 0, i, k;
+      for (i = 0; i < found.length && added < 500; i++) {
+        var dup = false;
+        for (k = 0; k < events.length; k++) { if (events[k].title === found[i].title && events[k].date === found[i].date) { dup = true; break; } }
+        if (!dup) { found[i].id = new Date().getTime() + i; events.push(found[i]); added++; }
+      }
+      save('hub.events', events); renderEvents();
+      say('icsmsg', added ? 'Imported ' + added + ' events.' : 'No new events found in that file.', added ? 'ok' : 'err');
+    };
+    fr.onerror = function () { say('icsmsg', 'Could not read that file.', true); };
+    fr.readAsText(file);
+  }
+
+  /* ======================= command handling ======================= */
+  var EXAMPLES = [
+    'Add Asha\'s birthday on December 20', 'Dentist appointment tomorrow at 3 pm', 'Remind me to call Mom on Friday at 5',
+    'Play Shape of You', 'Set a timer for 10 minutes', 'Add milk to the shopping list', 'Turn on the lights',
+    'What\'s the weather?', 'What\'s coming up?', 'Stop the music', 'What time is it?'
+  ];
+  function runCommand(text) {
+    $('heard').textContent = text ? '“' + text + '”' : '';
+    $('heard').className = '';
+    var c = parseCommand(text, new Date(), buttons);
+    switch (c.intent) {
+      case 'none': return;
+      case 'confirm': confirmPending(); return;
+      case 'cancel': if (pending) { hideConfirm(); reply('Cancelled.', false); } else { reply('Nothing to cancel.', false, true); } return;
+      case 'stopmusic': try { player.pause(); } catch (e) { } reply('Music stopped.', false); return;
+      case 'resumemusic': try { player.play(); } catch (e2) { } reply('Resuming.', false); return;
+      case 'cleartimers': timers = []; save('hub.timers', timers); renderTimers(); reply('All timers cleared.', false); return;
+      case 'timer': startTimer(c.secs); reply('Timer set for ' + speakDur(c.secs) + '.', false); return;
+      case 'play': playSong(c.query); return;
+      case 'link': {
+        var href = c.site === 'youtube' ? 'https://www.youtube.com/results?search_query=' + enc(c.query) : 'https://open.spotify.com/search/' + enc(c.query);
+        $('np').style.display = 'flex'; $('nptitle').textContent = c.query; $('npartist').textContent = 'Tap a link to open it'; $('npart').removeAttribute('src');
+        musicLinks(c.query, '');
+        reply('Tap the ' + (c.site === 'youtube' ? 'YouTube' : 'Spotify') + ' link in the music card to open ' + c.query + '.', false);
+        return;
+      }
+      case 'listadd': listAdd(c.list, c.item); reply('Added ' + c.item + ' to your ' + (c.list === 'shopping' ? 'shopping' : 'to-do') + ' list.', false); return;
+      case 'listremove':
+        if (listRemove(c.list, c.item)) { reply('Removed ' + c.item + '.', false); } else { reply('I could not find ' + c.item + ' on that list.', true); }
+        return;
+      case 'home': {
+        var b = buttons[c.index];
+        if (sendHome(b)) { reply('Okay, ' + b.label + '.', false); } else { reply($('homemsg').textContent, true); }
+        return;
+      }
+      case 'weather': reply(weatherSentence(), false); return;
+      case 'time': { var n = new Date(); reply('It is ' + time12(pad(n.getHours()) + ':' + pad(n.getMinutes())) + '.', false); return; }
+      case 'date': { var d = new Date(); reply('Today is ' + DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() + '.', false); return; }
+      case 'agenda': reply(agendaSentence(), false); return;
+      case 'event': {
+        var line = showConfirm(c);
+        reply('Add ' + line + '? Say yes or tap Add it.', false);
+        return;
+      }
+      case 'error': reply(c.message, true); return;
+      default: reply('Sorry, I did not understand that. Open "What can I say?" for examples.', true);
+    }
+  }
+
+  /* ======================= voice input ======================= */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false;
+  function setListening(on) {
+    listening = on;
+    $('mic').className = 'micbtn' + (on ? ' live' : '');
+    $('mic').setAttribute('aria-label', on ? 'Stop listening' : 'Talk to the hub');
+  }
+  function startListening() {
+    unlockAudio();
+    if (listening && rec) { try { rec.stop(); } catch (e) { } return; }
+    if (window.navigator.standalone) {
+      reply('Voice does not work from a Home Screen icon. Open this page in Safari, or type in the box and use the keyboard microphone.', true, true);
+      $('cmdin').focus(); return;
+    }
+    if (!SR) {
+      reply('This browser has no voice input. Type in the box and use the keyboard microphone key.', true, true);
+      $('cmdin').focus(); return;
+    }
+    try { window.speechSynthesis.cancel(); } catch (e0) { }
+    rec = new SR();
+    rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    var finalText = '', handled = false;
+    rec.onstart = function () { setListening(true); $('heard').textContent = 'Listening...'; $('heard').className = 'muted'; reply('', false, true); };
+    rec.onresult = function (e) {
+      var txt = '', fin = false;
+      for (var i = e.resultIndex; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) { fin = true; } }
+      $('heard').textContent = '“' + txt + '”';
+      if (fin) { finalText = txt; }
+    };
+    rec.onerror = function (e) {
+      handled = true;
+      var msgs = {
+        'not-allowed': 'The microphone is blocked. In Safari, tap the aA button, then Website Settings, and allow the microphone.',
+        'service-not-allowed': 'Voice is turned off. Turn on Dictation in Settings, General, Keyboard, and open this page in Safari.',
+        'no-speech': 'I did not hear anything. Tap the mic and try again.',
+        'audio-capture': 'No microphone found.',
+        'network': 'Voice needs an internet connection.'
+      };
+      if (e.error !== 'aborted') { reply(msgs[e.error] || 'Voice input failed (' + e.error + '). You can type the command instead.', true, true); }
+    };
+    rec.onend = function () {
+      setListening(false);
+      if (finalText && !handled) { handled = true; runCommand(finalText); }
+      else if (!handled && !finalText) { $('heard').textContent = 'Tap the mic and say a command.'; $('heard').className = 'muted'; }
+    };
+    try { rec.start(); } catch (e3) { setListening(false); reply('Could not start the microphone. Try again.', true, true); }
+  }
+
+  /* ======================= settings, wake lock, backup ======================= */
+  var wl = null;
+  function keepAwake() {
+    if (!window.navigator.wakeLock) { say('setmsg', 'This iPadOS version cannot hold the screen on from a web page. Set Auto-Lock to Never in Settings, Display and Brightness.', true); return; }
+    window.navigator.wakeLock.request('screen').then(function (l) {
+      wl = l; say('setmsg', 'The screen will stay on while this page is open.', 'ok');
+      l.addEventListener('release', function () { wl = null; });
+    }).catch(function () { say('setmsg', 'Could not keep the screen on. Set Auto-Lock to Never in Settings.', true); });
+  }
   function makeBackup() {
-    $('backup').value = JSON.stringify({ events: events, buttons: buttons, place: place, media: media });
+    $('backup').value = JSON.stringify({ events: events, buttons: buttons, place: place, media: media, lists: lists, settings: settings });
   }
   function restoreBackup() {
     try {
@@ -574,36 +1267,73 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
       if (o.buttons && o.buttons.length !== undefined) { buttons = o.buttons; save('hub.buttons', buttons); }
       if (o.place && o.place.lat) { place = o.place; save('hub.place', place); }
       if (o.media) { media = o.media; save('hub.media', media); }
-      renderEvents(); renderHome(); loadWeather();
+      if (o.lists && o.lists.shopping && o.lists.todo) { lists = o.lists; save('hub.lists', lists); }
+      if (o.settings) { settings = o.settings; save('hub.settings', settings); syncSettings(); }
+      renderEvents(); renderHome(); renderList(); loadWeather();
       if (media.spotify) { $('spotin').value = media.spotify; loadSpotify(media.spotify, false); }
       if (media.youtube) { $('ytin').value = media.youtube; loadYouTube(media.youtube, false); }
-      say('bkmsg', 'Restored.');
+      say('bkmsg', 'Restored.', 'ok');
     } catch (e) { say('bkmsg', 'That text is not a valid backup.', true); }
   }
+  function syncSettings() {
+    $('setspeak').checked = !!settings.speak;
+    $('setdim').checked = !!settings.dim;
+    $('setawake').checked = !!settings.awake;
+  }
 
-  /* ---------- wire up ---------- */
+  /* ======================= wire up ======================= */
+  $('mic').onclick = startListening;
+  $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
+  $('confirmyes').onclick = function () { unlockAudio(); confirmPending(); };
+  $('confirmno').onclick = function () { hideConfirm(); reply('Cancelled.', false, true); };
+  $('bannerok').onclick = function () { $('banner').style.display = 'none'; };
+  $('brief').onclick = function () { unlockAudio(); var t = briefing(); $('heard').textContent = 'Briefing'; $('heard').className = 'muted'; reply(t, false); };
   $('placebtn').onclick = setPlace;
   $('placeinput').onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { setPlace(); } };
-  $('wxcard').onclick = function (e) { if (e.target === $('wxcard') || e.target.id === 'wxtemp') { loadWeather(); } };
-  $('addform').onsubmit = addEvent;
+  $('addform').onsubmit = addEventForm;
   $('evtype').onchange = syncTypeFields;
   $('showall').onclick = function () { showAll = !showAll; renderEvents(); };
+  $('icsfile').onchange = function () { importICS(this.files && this.files[0]); this.value = ''; };
   $('spotbtn').onclick = function () { loadSpotify($('spotin').value, true); };
   $('ytbtn').onclick = function () { loadYouTube($('ytin').value, true); };
-  $('hedit').onclick = function () { editing = !editing; $('homegrid').style.display = ''; renderHome(); };
+  $('songbtn').onclick = function () { unlockAudio(); var q = $('songin').value.replace(/^\s+|\s+$/g, ''); if (q) { playSong(q); } else { say('songmsg', 'Type a song or artist first.', true); } };
+  $('songin').onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { $('songbtn').onclick(); } };
+  $('hedit').onclick = function () { editing = !editing; renderHome(); };
+  $('tabshop').onclick = function () { activeList = 'shopping'; renderList(); };
+  $('tabtodo').onclick = function () { activeList = 'todo'; renderList(); };
+  $('listform').onsubmit = function (e) { e.preventDefault(); var v = $('listin').value.replace(/^\s+|\s+$/g, ''); if (v) { listAdd(activeList, v); $('listin').value = ''; } return false; };
+  $('listclear').onclick = function () {
+    var keep = [], items = lists[activeList];
+    for (var i = 0; i < items.length; i++) { if (!items[i].done) { keep.push(items[i]); } }
+    lists[activeList] = keep; save('hub.lists', lists); renderList();
+  };
   $('bkmake').onclick = makeBackup;
   $('bkload').onclick = restoreBackup;
+  $('setspeak').onchange = function () { settings.speak = this.checked; save('hub.settings', settings); };
+  $('setdim').onchange = function () { settings.dim = this.checked; save('hub.settings', settings); tick(); };
+  $('setawake').onchange = function () { settings.awake = this.checked; save('hub.settings', settings); if (this.checked) { keepAwake(); } else if (wl) { wl.release(); } };
+  var tbs = document.querySelectorAll('.tbtns button');
+  for (var tb = 0; tb < tbs.length; tb++) {
+    tbs[tb].onclick = function () { unlockAudio(); var mins = +this.getAttribute('data-min'); startTimer(mins * 60); reply('Timer set for ' + speakDur(mins * 60) + '.', false); };
+  }
+  document.addEventListener('touchstart', function () { touchedAt = new Date().getTime(); document.body.className = ''; }, false);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && settings.awake) { keepAwake(); } });
+
+  var exBox = $('examples');
+  for (var ex = 0; ex < EXAMPLES.length; ex++) { exBox.appendChild(el('span', 'chip', EXAMPLES[ex])); }
 
   $('evdate').value = ymd(new Date());
-  syncTypeFields();
-  tick();
-  renderHome();
-  makeBackup();
-  loadWeather();
+  syncTypeFields(); syncSettings();
+  renderTimers(); renderList(); renderHome(); makeBackup();
+  tick(); loadWeather();
   if (media.spotify) { $('spotin').value = media.spotify; loadSpotify(media.spotify, false); }
   if (media.youtube) { $('ytin').value = media.youtube; loadYouTube(media.youtube, false); }
-  window.setInterval(tick, 15000);
+  if (!SR) { $('heard').textContent = 'Type a command below, or use the keyboard microphone key.'; }
+  window.setInterval(tick, 1000);
   window.setInterval(loadWeather, 20 * 60 * 1000);
+
+  /* test hook, used only by the automated tests */
+  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS };
 })();
 </script>
 </body>
