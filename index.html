@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Home hub">
+<style>
+/* Layout idea: one dark column of cards, built for a 4-inch iPhone on a bedside stand.
+   Only ES5 JavaScript and CSS that iOS 10 Safari understands (no grid, no gap, no fetch). */
+:root{--bg:#0e1626;--card:#16213a;--line:#25345a;--text:#e9eef8;--muted:#94a4c4;--amber:#f5b942;--bday:#ff8f7a;--anniv:#b9a2ff;--appt:#4ed6c4;--bad:#ff7b7b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);color-scheme:dark}
+body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;padding:12px 12px 40px}
+.wrap{max-width:560px;margin:0 auto}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:var(--text);-webkit-appearance:none;border-radius:10px}
+input,select,textarea{width:100%;background:#0e1830;border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px}
+textarea{min-height:90px;font-family:Menlo,monospace;font-size:12px}
+button{background:#22345c;border:0;padding:10px 14px;min-height:44px;font-weight:600;cursor:pointer}
+button:active{background:#2d4478}
+button.primary{background:var(--amber);color:#1a1405}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+:focus{outline:2px solid var(--amber);outline-offset:1px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;align-items:center}
+.row.wrapit{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+a{color:var(--amber)}
+</style>
+<style>
+.clock{text-align:center;padding:14px 0 18px}
+@media (min-width:700px){
+  body{padding:20px 24px 48px}
+  .wrap{max-width:1100px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #time{font-size:104px}
+  #date{font-size:22px}
+  .card{padding:18px}
+  .embed iframe#ytframe{height:260px}
+}
+#time{font-size:72px;font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#ampm{font-size:20px;font-weight:500;color:var(--muted);margin-left:6px}
+#date{font-size:18px;color:var(--muted);margin-top:6px}
+</style>
+<style>
+.wx-top{display:flex;align-items:flex-end;justify-content:space-between}
+#wxtemp{font-size:54px;font-weight:200;line-height:1}
+#wxcond{font-size:18px;font-weight:600}
+.wx-side{text-align:right}
+.wx-days{display:flex;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.wx-day{flex:1;text-align:center;font-size:13px}
+.wx-day b{display:block;margin-bottom:2px}
+.wx-place{display:flex;margin-top:12px}
+.wx-place input{margin-right:8px}
+</style>
+<style>
+.ev{display:flex;align-items:center;padding:10px 0;border-top:1px solid var(--line);list-style:none}
+.ev:first-child{border-top:0}
+#events{margin:0;padding:0}
+.when{width:72px;flex:none;text-align:center;margin-right:8px}
+.when .n{font-size:26px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.when .u{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.when.now .n{color:var(--amber);font-size:15px;font-weight:700}
+.ev .title{font-weight:600;word-wrap:break-word}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 7px;border-radius:20px;margin-right:6px;color:#101624}
+.badge.birthday{background:var(--bday)}
+.badge.anniversary{background:var(--anniv)}
+.badge.appointment{background:var(--appt)}
+.rm{width:44px;flex:none;background:transparent;color:var(--muted);font-size:22px;padding:0}
+.addgrid input,.addgrid select{margin-bottom:8px}
+.msg{min-height:20px;font-size:13px;margin-top:6px;color:var(--muted)}
+.msg.err{color:var(--bad)}
+.empty{padding:6px 0 10px;color:var(--muted)}
+</style>
+<style>
+.embed{margin-top:10px;border-radius:12px;overflow:hidden;background:#0a1020}
+.embed iframe{display:block;width:100%;border:0}
+.linkrow{display:flex;margin-top:6px}
+.linkrow input{margin-right:8px}
+.homegrid{display:flex;flex-wrap:wrap;margin:0 -4px}
+.hbtn{width:50%;padding:4px}
+.hbtn button{width:100%;min-height:56px;font-size:16px}
+.hedit{border-top:1px solid var(--line);padding:10px 0}
+.hedit input,.hedit select{margin-bottom:6px}
+details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="clock">
+  <div><span id="time">--:--</span><span id="ampm"></span></div>
+  <div id="date"></div>
+</div>
+
+<div class="cols"><div class="col">
+<section class="card" id="wxcard" aria-label="Weather">
+  <h2>Weather</h2>
+  <div class="wx-top">
+    <div>
+      <div id="wxtemp">--</div>
+      <div id="wxcond">Loading...</div>
+    </div>
+    <div class="wx-side small muted" id="wxside"></div>
+  </div>
+  <div class="wx-days" id="wxdays"></div>
+  <div class="wx-place">
+    <input id="placeinput" type="text" placeholder="Change city, e.g. San Jose" autocapitalize="words" autocorrect="off">
+    <button id="placebtn" type="button">Set</button>
+  </div>
+  <div class="msg" id="wxmsg"></div>
+</section>
+
+<section class="card" aria-label="Upcoming events">
+  <h2>Coming up</h2>
+  <ul id="events"></ul>
+  <button id="showall" class="ghost" type="button" style="display:none;width:100%;margin-top:6px"></button>
+  <details style="margin-top:6px">
+    <summary>Add an event</summary>
+    <form id="addform" class="addgrid" autocomplete="off">
+      <input id="evtitle" type="text" placeholder="Name, e.g. Asha's birthday" autocapitalize="sentences">
+      <select id="evtype">
+        <option value="birthday">Birthday</option>
+        <option value="anniversary">Anniversary</option>
+        <option value="appointment">Appointment</option>
+      </select>
+      <label class="small muted" for="evdate" id="evdatelabel">Date (add the birth year if you know it)</label>
+      <input id="evdate" type="date">
+      <div id="evtimewrap" style="display:none">
+        <label class="small muted" for="evtime">Time</label>
+        <input id="evtime" type="time">
+      </div>
+      <button class="primary" type="submit" style="width:100%">Add</button>
+      <div class="msg" id="evmsg"></div>
+    </form>
+  </details>
+</section>
+
+</div><div class="col">
+<section class="card" aria-label="Spotify">
+  <h2>Spotify</h2>
+  <div class="linkrow">
+    <input id="spotin" type="text" placeholder="Paste a Spotify link" autocapitalize="off" autocorrect="off">
+    <button id="spotbtn" type="button">Load</button>
+  </div>
+  <div class="msg" id="spotmsg"></div>
+  <div class="embed" id="spotembed" style="display:none"></div>
+  <p class="small" id="spotopen" style="margin-top:8px"></p>
+</section>
+
+<section class="card" aria-label="YouTube">
+  <h2>YouTube</h2>
+  <div class="linkrow">
+    <input id="ytin" type="text" placeholder="Paste a YouTube link" autocapitalize="off" autocorrect="off">
+    <button id="ytbtn" type="button">Load</button>
+  </div>
+  <div class="msg" id="ytmsg"></div>
+  <div class="embed" id="ytembed" style="display:none"></div>
+  <p class="small" id="ytopen" style="margin-top:8px"></p>
+</section>
+
+<section class="card" aria-label="Home controls">
+  <div class="row" style="justify-content:space-between;margin-bottom:6px">
+    <h2 style="margin:0">Home controls</h2>
+    <button id="hedit" class="ghost" type="button" style="min-height:36px;padding:4px 12px">Edit</button>
+  </div>
+  <div class="homegrid" id="homegrid"></div>
+  <div class="msg" id="homemsg"></div>
+  <p class="small muted">Each button calls a web link you choose (IFTTT, Home Assistant or similar). Tap Edit to set them.</p>
+</section>
+
+<section class="card">
+  <details>
+    <summary>Backup and restore</summary>
+    <p class="small muted" style="margin-bottom:8px">Everything is stored on this phone only. Copy this text somewhere safe, or paste a saved copy and tap Restore.</p>
+    <textarea id="backup" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="bkmake" class="ghost" type="button" style="margin-right:8px">Refresh text</button>
+      <button id="bkload" type="button">Restore</button>
+    </div>
+    <div class="msg" id="bkmsg"></div>
+  </details>
+</section>
+</div></div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+  function load(key, fallback) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function save(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function say(id, text, isErr) {
+    var m = $(id);
+    m.textContent = text || '';
+    m.className = 'msg' + (isErr ? ' err' : '');
+  }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function ordinal(n) {
+    var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+  function time12(hhmm) {
+    var p = hhmm.split(':'), h = +p[0], m = p[1];
+    var ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) { h = 12; }
+    return h + ':' + m + ' ' + ap;
+  }
+  function getJSON(url, cb) {
+    var x = new XMLHttpRequest(), done = false;
+    function finish(err, data) { if (!done) { done = true; cb(err, data); } }
+    x.open('GET', url, true);
+    x.timeout = 15000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) { return; }
+      if (x.status === 200) {
+        try { finish(null, JSON.parse(x.responseText)); } catch (e) { finish(e); }
+      } else { finish(new Error('HTTP ' + x.status)); }
+    };
+    x.ontimeout = function () { finish(new Error('timeout')); };
+    x.send();
+  }
+
+  /* ---------- clock ---------- */
+  var lastDay = '';
+  function tick() {
+    var d = new Date(), h = d.getHours();
+    var ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) { h = 12; }
+    $('time').textContent = h + ':' + pad(d.getMinutes());
+    $('ampm').textContent = ap;
+    $('date').textContent = DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate();
+    var key = ymd(d);
+    if (key !== lastDay) { lastDay = key; renderEvents(); }
+  }
+
+  /* ---------- weather ---------- */
+  var place = load('hub.place', { name: 'San Jose, CA', lat: 37.3382, lon: -121.8863 });
+  var WX = {
+    0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Freezing fog',
+    51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle',
+    61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain',
+    71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains',
+    80: 'Light showers', 81: 'Showers', 82: 'Heavy showers', 85: 'Snow showers', 86: 'Snow showers',
+    95: 'Thunderstorm', 96: 'Thunderstorm, hail', 99: 'Thunderstorm, hail'
+  };
+  function wxText(code) { return WX[code] || 'Unknown'; }
+
+  function loadWeather() {
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.lat + '&longitude=' + place.lon +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=4';
+    getJSON(url, function (err, data) {
+      if (err || !data || !data.current || !data.daily) {
+        say('wxmsg', 'Could not load weather. Check Wi-Fi. Trying again in 5 minutes.', true);
+        $('wxcond').textContent = place.name;
+        window.setTimeout(loadWeather, 5 * 60 * 1000);
+        return;
+      }
+      var c = data.current, d = data.daily;
+      $('wxtemp').textContent = Math.round(c.temperature_2m) + '°';
+      $('wxcond').textContent = wxText(c.weather_code) + ' · ' + place.name;
+      $('wxside').innerHTML = '';
+      $('wxside').appendChild(el('div', '', 'Feels ' + Math.round(c.apparent_temperature) + '°'));
+      $('wxside').appendChild(el('div', '', 'Humidity ' + Math.round(c.relative_humidity_2m) + '%'));
+      $('wxside').appendChild(el('div', '', 'Wind ' + Math.round(c.wind_speed_10m) + ' mph'));
+      var box = $('wxdays'); box.innerHTML = '';
+      for (var i = 0; i < d.time.length && i < 4; i++) {
+        var p = d.time[i].split('-');
+        var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+        var cell = el('div', 'wx-day');
+        cell.appendChild(el('b', '', i === 0 ? 'Today' : DAYS[dt.getDay()]));
+        cell.appendChild(el('div', '', Math.round(d.temperature_2m_max[i]) + '° / ' + Math.round(d.temperature_2m_min[i]) + '°'));
+        cell.appendChild(el('div', 'muted', wxText(d.weather_code[i])));
+        cell.appendChild(el('div', 'muted', 'Rain ' + (d.precipitation_probability_max[i] || 0) + '%'));
+        box.appendChild(cell);
+      }
+      var now = new Date();
+      say('wxmsg', 'Updated ' + time12(pad(now.getHours()) + ':' + pad(now.getMinutes())));
+    });
+  }
+  function setPlace() {
+    var q = $('placeinput').value.replace(/^\s+|\s+$/g, '');
+    if (!q) { say('wxmsg', 'Type a city name first.', true); return; }
+    say('wxmsg', 'Looking up ' + q + '...');
+    getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=' + encodeURIComponent(q), function (err, data) {
+      if (err || !data || !data.results || !data.results.length) {
+        say('wxmsg', 'City not found. Try the city name only.', true); return;
+      }
+      var r = data.results[0];
+      place = { name: r.name + (r.admin1 ? ', ' + r.admin1 : ''), lat: r.latitude, lon: r.longitude };
+      save('hub.place', place);
+      $('placeinput').value = '';
+      loadWeather();
+    });
+  }
+
+  /* ---------- events ---------- */
+  var events = load('hub.events', null);
+  if (!events) {
+    var t0 = startOfDay(new Date());
+    events = [
+      { id: 1, title: 'Example birthday (remove me)', type: 'birthday', date: ymd(addDays(t0, 3)) },
+      { id: 2, title: 'Example anniversary (remove me)', type: 'anniversary', date: ymd(addDays(t0, 12)) },
+      { id: 3, title: 'Example appointment (remove me)', type: 'appointment', date: ymd(addDays(t0, 1)), time: '10:30' }
+    ];
+    save('hub.events', events);
+  }
+  var showAll = false;
+
+  function occurrence(ev, today) {
+    var p = ev.date.split('-'), y = +p[0], m = +p[1], d = +p[2];
+    if (ev.type === 'appointment') {
+      var dt = new Date(y, m - 1, d);
+      return dt < today ? null : { date: dt, n: 0 };
+    }
+    for (var i = 0; i < 2; i++) {
+      var yy = today.getFullYear() + i, dd = d;
+      if (m === 2 && d === 29 && !isLeap(yy)) { dd = 28; }
+      var next = new Date(yy, m - 1, dd);
+      if (next >= today) { return { date: next, n: yy - y }; }
+    }
+    return null;
+  }
+
+  function renderEvents() {
+    var list = $('events'); list.innerHTML = '';
+    var today = startOfDay(new Date()), items = [], i;
+    for (i = 0; i < events.length; i++) {
+      var o = occurrence(events[i], today);
+      if (o) { items.push({ ev: events[i], o: o }); }
+    }
+    items.sort(function (a, b) { return a.o.date - b.o.date; });
+    if (!items.length) {
+      var li0 = el('li', 'empty', 'Nothing coming up. Add a birthday, anniversary or appointment below.');
+      li0.style.listStyle = 'none';
+      list.appendChild(li0);
+    }
+    var limit = showAll ? items.length : 6;
+    for (i = 0; i < items.length && i < limit; i++) { list.appendChild(buildRow(items[i], today)); }
+    var btn = $('showall');
+    if (items.length > 6) {
+      btn.style.display = 'block';
+      btn.textContent = showAll ? 'Show fewer' : 'Show all ' + items.length;
+    } else { btn.style.display = 'none'; }
+  }
+
+  function buildRow(item, today) {
+    var ev = item.ev, o = item.o;
+    var diff = Math.round((o.date - today) / 86400000);
+    var li = el('li', 'ev');
+    var when = el('div', 'when' + (diff <= 1 ? ' now' : ''));
+    if (diff === 0) { when.appendChild(el('div', 'n', 'Today')); }
+    else if (diff === 1) { when.appendChild(el('div', 'n', 'Tomorrow')); }
+    else { when.appendChild(el('div', 'n', String(diff))); when.appendChild(el('div', 'u', 'days')); }
+    li.appendChild(when);
+
+    var mid = el('div', 'grow');
+    mid.appendChild(el('div', 'title', ev.title));
+    var meta = el('div', 'small muted');
+    meta.appendChild(el('span', 'badge ' + ev.type, ev.type));
+    var bits = DAYS[o.date.getDay()] + ', ' + MONTHS[o.date.getMonth()] + ' ' + o.date.getDate();
+    if (ev.type === 'appointment' && ev.time) { bits += ' at ' + time12(ev.time); }
+    if (ev.type === 'birthday' && o.n > 0 && o.n < 130) { bits += ' · turns ' + o.n; }
+    if (ev.type === 'anniversary' && o.n > 0 && o.n < 130) { bits += ' · ' + ordinal(o.n) + ' anniversary'; }
+    meta.appendChild(document.createTextNode(bits));
+    mid.appendChild(meta);
+    li.appendChild(mid);
+
+    var rm = el('button', 'rm', '×');
+    rm.type = 'button';
+    rm.setAttribute('aria-label', 'Remove ' + ev.title);
+    rm.onclick = function () {
+      var keep = [];
+      for (var k = 0; k < events.length; k++) { if (events[k].id !== ev.id) { keep.push(events[k]); } }
+      events = keep; save('hub.events', events); renderEvents();
+    };
+    li.appendChild(rm);
+    return li;
+  }
+
+  function addEvent(e) {
+    if (e && e.preventDefault) { e.preventDefault(); }
+    var title = $('evtitle').value.replace(/^\s+|\s+$/g, '');
+    var type = $('evtype').value, date = $('evdate').value, time = $('evtime').value;
+    if (!title) { say('evmsg', 'Give the event a name.', true); return false; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { say('evmsg', 'Pick a date.', true); return false; }
+    var ev = { id: new Date().getTime(), title: title, type: type, date: date };
+    if (type === 'appointment' && time) { ev.time = time; }
+    events.push(ev);
+    if (!save('hub.events', events)) { say('evmsg', 'Added, but this browser would not save it (private mode?).', true); }
+    else { say('evmsg', 'Added.'); }
+    $('evtitle').value = '';
+    renderEvents();
+    return false;
+  }
+  function syncTypeFields() {
+    var appt = $('evtype').value === 'appointment';
+    $('evtimewrap').style.display = appt ? 'block' : 'none';
+    $('evdatelabel').textContent = appt ? 'Date' : 'Date (add the birth or wedding year if you know it)';
+  }
+
+  /* ---------- Spotify and YouTube ---------- */
+  var media = load('hub.media', { spotify: '', youtube: '' });
+
+  function parseSpotify(s) {
+    s = s.replace(/^\s+|\s+$/g, '');
+    var m = /open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/.exec(s);
+    if (!m) { m = /^spotify:(playlist|album|track|episode|show|artist):([A-Za-z0-9]+)$/.exec(s); }
+    return m ? { type: m[1], id: m[2] } : null;
+  }
+  function parseYouTube(s) {
+    s = s.replace(/^\s+|\s+$/g, '');
+    var list = /[?&]list=([A-Za-z0-9_-]+)/.exec(s);
+    var v = /(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/.exec(s);
+    if (v) { return { id: v[1], list: list ? list[1] : null }; }
+    if (list) { return { id: null, list: list[1] }; }
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) { return { id: s, list: null }; }
+    return null;
+  }
+  function showEmbed(boxId, src, height) {
+    var box = $(boxId); box.innerHTML = '';
+    var f = document.createElement('iframe');
+    f.setAttribute('frameborder', '0');
+    f.setAttribute('allowfullscreen', 'true');
+    f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
+    f.setAttribute('webkit-playsinline', '');
+    f.setAttribute('playsinline', '');
+    f.style.height = height + 'px';
+    f.src = src;
+    box.appendChild(f);
+    box.style.display = 'block';
+  }
+  function openLink(pId, href, label) {
+    var p = $(pId); p.innerHTML = '';
+    var a = document.createElement('a');
+    a.href = href; a.textContent = label;
+    p.appendChild(a);
+    p.appendChild(document.createTextNode('  If the player above stays blank, this old iOS cannot run it. Use this link instead.'));
+    p.className = 'small muted';
+  }
+  function loadSpotify(raw, fromUser) {
+    var r = parseSpotify(raw);
+    if (!r) { if (fromUser) { say('spotmsg', 'That does not look like a Spotify link. Share a playlist, album or track from Spotify and paste it here.', true); } return; }
+    say('spotmsg', '');
+    var h = (r.type === 'track' || r.type === 'episode') ? 152 : 352;
+    showEmbed('spotembed', 'https://open.spotify.com/embed/' + r.type + '/' + r.id, h);
+    openLink('spotopen', 'https://open.spotify.com/' + r.type + '/' + r.id, 'Open in Spotify');
+    media.spotify = raw; save('hub.media', media);
+  }
+  function loadYouTube(raw, fromUser) {
+    var r = parseYouTube(raw);
+    if (!r) { if (fromUser) { say('ytmsg', 'That does not look like a YouTube link. Copy the address of a video or playlist and paste it here.', true); } return; }
+    say('ytmsg', '');
+    var src;
+    if (r.id) { src = 'https://www.youtube-nocookie.com/embed/' + r.id + '?playsinline=1' + (r.list ? '&list=' + r.list : ''); }
+    else { src = 'https://www.youtube-nocookie.com/embed/videoseries?playsinline=1&list=' + r.list; }
+    showEmbed('ytembed', src, 190);
+    var href = r.id ? 'https://www.youtube.com/watch?v=' + r.id + (r.list ? '&list=' + r.list : '') : 'https://www.youtube.com/playlist?list=' + r.list;
+    openLink('ytopen', href, 'Open on YouTube');
+    media.youtube = raw; save('hub.media', media);
+  }
+
+  /* ---------- home controls ---------- */
+  var buttons = load('hub.buttons', null);
+  if (!buttons) {
+    buttons = [
+      { label: 'Lights on', url: '', method: 'GET' },
+      { label: 'Lights off', url: '', method: 'GET' },
+      { label: 'Night mode', url: '', method: 'GET' },
+      { label: 'Fan', url: '', method: 'GET' }
+    ];
+    save('hub.buttons', buttons);
+  }
+  var editing = false;
+
+  function sendHome(b) {
+    var url = b.url;
+    if (!url) { say('homemsg', '"' + b.label + '" has no link yet. Tap Edit and paste one.', true); return; }
+    if (window.location.protocol === 'https:' && /^http:/i.test(url)) {
+      say('homemsg', 'Blocked: this page is on https but the link starts with http. Use an https link, or open this page over http.', true);
+      return;
+    }
+    try {
+      if (b.method === 'POST') {
+        var x = new XMLHttpRequest();
+        x.open('POST', url, true);
+        x.setRequestHeader('Content-Type', 'text/plain');
+        x.send('{}');
+      } else {
+        var img = new Image();
+        img.src = url + (url.indexOf('?') === -1 ? '?' : '&') + '_t=' + new Date().getTime();
+      }
+      say('homemsg', 'Sent "' + b.label + '". The phone cannot confirm the result, so check the device.');
+    } catch (e) {
+      say('homemsg', 'Could not send "' + b.label + '". Check the link.', true);
+    }
+  }
+
+  function renderHome() {
+    var g = $('homegrid'); g.innerHTML = '';
+    $('hedit').textContent = editing ? 'Done' : 'Edit';
+    var i;
+    if (!editing) {
+      for (i = 0; i < buttons.length; i++) {
+        (function (b) {
+          var wrap = el('div', 'hbtn');
+          var btn = el('button', '', b.label);
+          btn.type = 'button';
+          btn.onclick = function () { sendHome(b); };
+          wrap.appendChild(btn); g.appendChild(wrap);
+        })(buttons[i]);
+      }
+      return;
+    }
+    g.style.display = 'block';
+    for (i = 0; i < buttons.length; i++) {
+      (function (b, idx) {
+        var box = el('div', 'hedit');
+        var l = el('input'); l.type = 'text'; l.value = b.label; l.placeholder = 'Button name';
+        l.oninput = function () { b.label = l.value; save('hub.buttons', buttons); };
+        var u = el('input'); u.type = 'text'; u.value = b.url; u.placeholder = 'https:// link to call'; u.setAttribute('autocapitalize', 'off'); u.setAttribute('autocorrect', 'off');
+        u.oninput = function () { b.url = u.value.replace(/^\s+|\s+$/g, ''); save('hub.buttons', buttons); };
+        var m = el('select');
+        m.innerHTML = '<option value="GET">Call with GET</option><option value="POST">Call with POST</option>';
+        m.value = b.method; m.onchange = function () { b.method = m.value; save('hub.buttons', buttons); };
+        var d = el('button', 'ghost', 'Remove this button'); d.type = 'button';
+        d.onclick = function () { buttons.splice(idx, 1); save('hub.buttons', buttons); renderHome(); };
+        box.appendChild(l); box.appendChild(u); box.appendChild(m); box.appendChild(d);
+        g.appendChild(box);
+      })(buttons[i], i);
+    }
+    var add = el('button', 'primary', 'Add a button'); add.type = 'button'; add.style.width = '100%'; add.style.marginTop = '8px';
+    add.onclick = function () { buttons.push({ label: 'New button', url: '', method: 'GET' }); save('hub.buttons', buttons); renderHome(); };
+    g.appendChild(add);
+  }
+
+  /* ---------- backup ---------- */
+  function makeBackup() {
+    $('backup').value = JSON.stringify({ events: events, buttons: buttons, place: place, media: media });
+  }
+  function restoreBackup() {
+    try {
+      var o = JSON.parse($('backup').value);
+      if (o.events && o.events.length !== undefined) { events = o.events; save('hub.events', events); }
+      if (o.buttons && o.buttons.length !== undefined) { buttons = o.buttons; save('hub.buttons', buttons); }
+      if (o.place && o.place.lat) { place = o.place; save('hub.place', place); }
+      if (o.media) { media = o.media; save('hub.media', media); }
+      renderEvents(); renderHome(); loadWeather();
+      if (media.spotify) { $('spotin').value = media.spotify; loadSpotify(media.spotify, false); }
+      if (media.youtube) { $('ytin').value = media.youtube; loadYouTube(media.youtube, false); }
+      say('bkmsg', 'Restored.');
+    } catch (e) { say('bkmsg', 'That text is not a valid backup.', true); }
+  }
+
+  /* ---------- wire up ---------- */
+  $('placebtn').onclick = setPlace;
+  $('placeinput').onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { setPlace(); } };
+  $('wxcard').onclick = function (e) { if (e.target === $('wxcard') || e.target.id === 'wxtemp') { loadWeather(); } };
+  $('addform').onsubmit = addEvent;
+  $('evtype').onchange = syncTypeFields;
+  $('showall').onclick = function () { showAll = !showAll; renderEvents(); };
+  $('spotbtn').onclick = function () { loadSpotify($('spotin').value, true); };
+  $('ytbtn').onclick = function () { loadYouTube($('ytin').value, true); };
+  $('hedit').onclick = function () { editing = !editing; $('homegrid').style.display = ''; renderHome(); };
+  $('bkmake').onclick = makeBackup;
+  $('bkload').onclick = restoreBackup;
+
+  $('evdate').value = ymd(new Date());
+  syncTypeFields();
+  tick();
+  renderHome();
+  makeBackup();
+  loadWeather();
+  if (media.spotify) { $('spotin').value = media.spotify; loadSpotify(media.spotify, false); }
+  if (media.youtube) { $('ytin').value = media.youtube; loadYouTube(media.youtube, false); }
+  window.setInterval(tick, 15000);
+  window.setInterval(loadWeather, 20 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
