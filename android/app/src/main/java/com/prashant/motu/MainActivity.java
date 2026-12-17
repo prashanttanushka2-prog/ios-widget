@@ -14,6 +14,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.speech.RecognitionListener;
 import android.speech.RecognitionService;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.media.AudioManager;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.view.View;
@@ -39,6 +42,7 @@ import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://appassets.androidplatform.net/assets/index.html";
@@ -50,6 +54,10 @@ public class MainActivity extends Activity {
     private Model voskModel;
     private SpeechService voskSvc;
     private boolean voskLoading = false;
+    private TextToSpeech tts;
+    private boolean ttsOk = false;
+    private String ttsEngine = "none";
+    private final ArrayList<String> ttsQueue = new ArrayList<String>();
 
     @Override
     protected void onCreate(Bundle b) {
@@ -87,6 +95,7 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(), "MotuNative");
+        initTts();
         web.loadUrl(HOME);
     }
 
@@ -108,6 +117,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (tts != null) { try { tts.shutdown(); } catch (Exception e) { } }
         killRecognizer();
         super.onDestroy();
     }
@@ -179,6 +189,41 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
         try { sr.startListening(i); } catch (Exception e) { running = false; js("window.__motuSR.onerror('aborted');window.__motuSR.onend();"); }
+    }
+
+    private void initTts() {
+        ttsQueue.clear();
+        ttsQueue.add("");
+        try {
+            List<ResolveInfo> l = getPackageManager().queryIntentServices(new Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0);
+            for (ResolveInfo r : l) { if (r.serviceInfo != null) { ttsQueue.add(r.serviceInfo.packageName); } }
+        } catch (Exception e) { }
+        nextTts();
+    }
+
+    private void nextTts() {
+        if (ttsQueue.isEmpty()) { ttsOk = false; ttsEngine = "none found"; return; }
+        final String eng = ttsQueue.remove(0);
+        try {
+            tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+                public void onInit(int status) {
+                    if (status == TextToSpeech.SUCCESS) {
+                        try { tts.setLanguage(Locale.US); } catch (Exception e) { }
+                        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                            public void onStart(String id) { }
+                            public void onDone(String id) { js("window.__motuTTS&&window.__motuTTS.done(" + JSONObject.quote(id) + ");"); }
+                            public void onError(String id) { js("window.__motuTTS&&window.__motuTTS.done(" + JSONObject.quote(id) + ");"); }
+                        });
+                        ttsOk = true;
+                        ttsEngine = eng.length() == 0 ? "default" : eng;
+                    } else {
+                        try { tts.shutdown(); } catch (Exception e) { }
+                        tts = null; ttsOk = false;
+                        runOnUiThread(new Runnable() { public void run() { nextTts(); } });
+                    }
+                }
+            }, eng.length() == 0 ? null : eng);
+        } catch (Exception e) { runOnUiThread(new Runnable() { public void run() { nextTts(); } }); }
     }
 
     private String jsonField(String s, String name) {
@@ -311,6 +356,28 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public boolean ttsReady() { return ttsOk && tts != null; }
+        @JavascriptInterface
+        public String ttsInfo() {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int v = am.getStreamVolume(AudioManager.STREAM_MUSIC), m = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            return "native " + ttsEngine + ", media volume " + v + "/" + m;
+        }
+        @JavascriptInterface
+        public void speak(final String text, final String id) {
+            runOnUiThread(new Runnable() { public void run() {
+                if (tts == null) { return; }
+                Bundle p = new Bundle();
+                p.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+                int r = tts.speak(text, TextToSpeech.QUEUE_FLUSH, p, id);
+                if (r != TextToSpeech.SUCCESS) { js("window.__motuTTS&&window.__motuTTS.done(" + JSONObject.quote(id) + ");"); }
+            } });
+        }
+        @JavascriptInterface
+        public void cancel() {
+            runOnUiThread(new Runnable() { public void run() { if (tts != null) { try { tts.stop(); } catch (Exception e) { } } } });
+        }
         @JavascriptInterface
         public String info() {
             ComponentName c = findService();

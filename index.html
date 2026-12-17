@@ -523,7 +523,7 @@ button.primary{background:var(--amber);color:#fff}
   <div class="msg" id="homemsg"></div>
   <p class="small muted">Each button calls a web link you choose (IFTTT, Home Assistant or similar). You can also say its name, like "turn on the lights".</p>
 </section></div>
-  <div class="panel" id="p-settings"><section class="card" aria-label="Morning briefing"><div class="row" style="margin-bottom:12px"><span class="grow">Temperature unit</span><select id="setunit" style="width:150px"><option value="c">Celsius</option><option value="f">Fahrenheit</option></select></div><h2>Good morning Motu: what I tell you</h2>
+  <div class="panel" id="p-settings"><section class="card" aria-label="Morning briefing"><div class="row" style="margin-bottom:12px"><span class="grow">Temperature unit</span><select id="setunit" style="width:150px"><option value="c">Celsius</option><option value="f">Fahrenheit</option></select></div><h2>Sound</h2><button type="button" id="soundtest" class="primary">Test sound</button><div class="msg" id="soundmsg"></div><h2 style="margin-top:14px">Good morning Motu: what I tell you</h2>
  <label class="toggle"><input id="bdate" type="checkbox">Today's date</label>
  <label class="toggle"><input id="bweather" type="checkbox">Weather</label>
  <label class="toggle"><input id="bnews" type="checkbox">News headlines</label>
@@ -568,7 +568,16 @@ onresult:function(t,fin){if(!cur||!cur.onresult){return;}if(!fin&&!cur.interimRe
 onerror:function(c){if(cur&&cur.onerror){cur.onerror({error:c});}},
 onend:function(){if(cur&&cur.onend){cur.onend();}}};
 window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
-<script>
+<script>(function(){if(!window.MotuNative||!window.MotuNative.ttsReady){return;}var orig=window.speechSynthesis,OU=window.SpeechSynthesisUtterance,cur={},seq=0;
+function U(t){this.text=t===undefined?'':String(t);this.lang='en-US';this.rate=1;this.pitch=1;this.volume=1;this.onend=null;this.onerror=null;this.onstart=null;}
+window.__motuTTS={done:function(id){var u=cur[id];delete cur[id];if(u&&u.onend){try{u.onend({});}catch(e){}}}};
+window.SpeechSynthesisUtterance=U;
+window.speechSynthesis={speaking:false,pending:false,paused:false,
+speak:function(u){var t=(u&&u.text)||'';if(!t){window.setTimeout(function(){if(u&&u.onend){u.onend({});}},0);return;}
+if(window.MotuNative.ttsReady()){var id='u'+(++seq);cur[id]=u;window.MotuNative.speak(t,id);return;}
+if(orig&&OU){try{var o=new OU(t);o.lang=u.lang;o.onend=u.onend;o.onerror=u.onerror;orig.speak(o);}catch(e){if(u.onerror){u.onerror({});}}}else if(u.onerror){u.onerror({});}},
+cancel:function(){try{window.MotuNative.cancel();}catch(e){}cur={};if(orig){try{orig.cancel();}catch(e2){}}},
+getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</script><script>
 (function () {
   'use strict';
 
@@ -1932,6 +1941,12 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
   document.addEventListener('click', function () { if (settings.wake && !wakeRec && !listening) { startWake(); } }, false);
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) { } }
   $('setunit').onchange = function () { settings.unit = this.value; save('hub.settings', settings); loadWeather(); };
+  $('soundtest').onclick = function () {
+    unlockAudio(); beep(2);
+    var info = (window.MotuNative && window.MotuNative.ttsInfo) ? window.MotuNative.ttsInfo() : 'browser voice';
+    say('soundmsg', 'Played 2 beeps, now speaking. Voice engine: ' + info, '');
+    speakThen('Hello, I am Motu. Can you hear me?', function () { });
+  };
   $('setspeak').onchange = function () { settings.speak = this.checked; save('hub.settings', settings); };
   $('setdim').onchange = function () { settings.dim = this.checked; save('hub.settings', settings); tick(); };
   $('setawake').onchange = function () { settings.awake = this.checked; save('hub.settings', settings); if (this.checked) { keepAwake(); } else if (wl) { wl.release(); } };
