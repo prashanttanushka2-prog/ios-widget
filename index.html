@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <title>Home hub</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0f1e">
+<meta name="theme-color" content="#140d16">
 <style>
-:root{--bg:#0a0f1e;--card:#16213a;--line:#25345a;--text:#eef2fb;--muted:#9aaacb;--amber:#f5b942;--bday:#ff8f7a;--anniv:#b9a2ff;--appt:#4ed6c4;--bad:#ff7b7b;--ok:#7fe3a0}
+:root{--bg:#140d16;--card:#251a2b;--line:#3d2b48;--text:#fbf3ef;--muted:#bfa9c6;--amber:#ff9f6b;--bday:#ff8f7a;--anniv:#b9a2ff;--appt:#4ed6c4;--bad:#ff7b7b;--ok:#7fe3a0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);color-scheme:dark}
 body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;min-height:100%}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:var(--text);-webkit-appearance:none;appearance:none;border-radius:12px}
-input[type=text],input[type=date],input[type=time],select,textarea{width:100%;background:#0c1530;border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;background:#1a1022;border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px}
 textarea{min-height:90px;font-family:Menlo,monospace;font-size:12px}
-button{background:#22345c;border:0;padding:10px 14px;min-height:44px;font-weight:600;cursor:pointer}
-button:active{background:#2d4478}
-button.primary{background:var(--amber);color:#1a1405}
+button{background:#3a2a48;border:0;padding:10px 14px;min-height:44px;font-weight:600;cursor:pointer}
+button:active{background:#4a3660}
+button.primary{background:var(--amber);color:#2a1204}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
@@ -31,7 +31,7 @@ a{color:var(--amber)}
 .msg.ok{color:var(--ok)}
 details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;margin:-3px}
-.chip{margin:3px;font-size:13px;padding:6px 10px;border-radius:20px;background:#0c1530;border:1px solid var(--line);color:var(--muted)}
+.chip{margin:3px;font-size:13px;padding:6px 10px;border-radius:20px;background:#1a1022;border:1px solid var(--line);color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
@@ -98,15 +98,15 @@ audio{width:100%;margin-top:8px;display:none}
 <style>
 /* Layout idea: a glowing bot on a dark aurora. Left: clock, bot, speech bubble, quick asks.
    Right: glass tiles. A dock opens full panels as bottom sheets. */
-.aurora{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;background:radial-gradient(60% 50% at 18% 8%,rgba(108,140,255,.30),transparent 70%),radial-gradient(50% 50% at 86% 24%,rgba(178,124,255,.22),transparent 70%),radial-gradient(60% 50% at 60% 98%,rgba(92,240,200,.14),transparent 70%);animation:drift 26s ease-in-out infinite alternate}
+.aurora{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;background:radial-gradient(60% 50% at 18% 8%,rgba(255,120,100,.30),transparent 70%),radial-gradient(50% 50% at 86% 24%,rgba(190,90,230,.24),transparent 70%),radial-gradient(60% 50% at 60% 98%,rgba(255,190,90,.15),transparent 70%);animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
 body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
 .app{position:relative;z-index:1;min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 22px 130px}
 .main{max-width:1180px;margin:0 auto;display:flex;flex-direction:column}
-.stage{display:flex;flex-direction:column;align-items:center;--accent:#8fb2ff;--accent-soft:rgba(143,178,255,.28);--g1:rgba(108,140,255,.9);--g2:rgba(178,124,255,.8)}
-.stage[data-state=listening]{--accent:#ffb36b;--accent-soft:rgba(255,179,107,.3);--g1:rgba(255,138,92,.9);--g2:rgba(255,207,92,.8)}
-.stage[data-state=thinking]{--accent:#7cf0ff;--accent-soft:rgba(124,240,255,.28);--g1:rgba(124,240,255,.85);--g2:rgba(108,140,255,.85)}
-.stage[data-state=speaking]{--accent:#6df2cb;--accent-soft:rgba(109,242,203,.28);--g1:rgba(92,240,200,.85);--g2:rgba(108,198,255,.8)}
+.stage{display:flex;flex-direction:column;align-items:center;--accent:#ffb38a;--accent-soft:rgba(255,179,138,.28);--g1:rgba(255,120,100,.9);--g2:rgba(200,90,230,.8)}
+.stage[data-state=listening]{--accent:#6df2cb;--accent-soft:rgba(109,242,203,.3);--g1:rgba(92,240,200,.85);--g2:rgba(90,190,255,.8)}
+.stage[data-state=thinking]{--accent:#d2b0ff;--accent-soft:rgba(210,176,255,.28);--g1:rgba(190,130,255,.9);--g2:rgba(255,120,190,.8)}
+.stage[data-state=speaking]{--accent:#ffc48f;--accent-soft:rgba(255,196,143,.3);--g1:rgba(255,150,90,.95);--g2:rgba(255,100,150,.85)}
 .stage[data-state=alert]{--accent:#ffcf5c;--accent-soft:rgba(255,207,92,.3);--g1:rgba(255,207,92,.95);--g2:rgba(255,108,108,.85)}
 .clock{text-align:center;padding:2px 0 0}
 #time{font-size:62px;font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -135,19 +135,19 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
 .ant{fill:var(--accent);filter:drop-shadow(0 0 8px var(--accent))}
 #heard{font-size:14px;color:var(--muted);min-height:20px;margin-top:12px;text-align:center;font-style:italic}
 #bubble{position:relative;width:100%;max-width:580px;margin-top:8px;padding:16px 22px;border-radius:28px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);min-height:68px;display:flex;align-items:center;justify-content:center;text-align:center}
-#bubble::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-9px;width:16px;height:16px;background:#1d2747;border-left:1px solid rgba(255,255,255,.15);border-top:1px solid rgba(255,255,255,.15);transform:rotate(45deg);border-radius:4px 0 0 0}
+#bubble::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-9px;width:16px;height:16px;background:#33223d;border-left:1px solid rgba(255,255,255,.15);border-top:1px solid rgba(255,255,255,.15);transform:rotate(45deg);border-radius:4px 0 0 0}
 #bubble.pop{animation:pop .35s ease-out}
 @keyframes pop{0%{transform:scale(.97);opacity:.4}100%{transform:scale(1);opacity:1}}
 #reply{font-size:21px;line-height:1.3;font-weight:500;position:relative}
-#reply.err{color:#ffb4b4}
-.confirm{display:none;width:100%;max-width:580px;margin-top:12px;padding:14px 16px;border-radius:22px;background:rgba(245,185,66,.14);border:1px solid rgba(245,185,66,.45)}
+#reply.err{color:#ffc0b8}
+.confirm{display:none;width:100%;max-width:580px;margin-top:12px;padding:14px 16px;border-radius:22px;background:rgba(255,159,107,.15);border:1px solid rgba(255,159,107,.5)}
 .confirm .btns{display:flex;margin-top:10px}
 .confirm .btns button{flex:1;margin-right:8px}
 .confirm .btns button:last-child{margin-right:0}
-.sugs{display:flex;flex-wrap:wrap;justify-content:center;margin:10px 0 0;max-width:620px}
-.sugs button{margin:4px;min-height:40px;padding:6px 15px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);font-weight:500;font-size:14px}
+.sugs{display:flex;flex-wrap:wrap;justify-content:center;margin:10px 0 0;max-width:700px}
+.sugs button{margin:3px;min-height:40px;padding:6px 11px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);font-weight:500;font-size:14px}
 .askbar{display:flex;align-items:center;width:100%;max-width:580px;margin-top:12px}
-.micbtn{width:58px;height:58px;min-height:58px;border-radius:50%;padding:0;flex:none;margin-right:10px;background:var(--amber);color:#1a1405;display:flex;align-items:center;justify-content:center}
+.micbtn{width:58px;height:58px;min-height:58px;border-radius:50%;padding:0;flex:none;margin-right:10px;background:var(--amber);color:#2a1204;display:flex;align-items:center;justify-content:center}
 .micbtn.live{background:var(--bad);color:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,123,123,.6)}100%{box-shadow:0 0 0 18px rgba(255,123,123,0)}}
 #cmdform{flex:1;display:flex}
@@ -167,21 +167,21 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
 .pair .tile:first-child{margin-right:14px}
 #gtimer{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums}
 #gmusic{font-size:15px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;padding:8px;border-radius:32px;background:rgba(20,28,52,.74);border:1px solid rgba(255,255,255,.15);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;padding:8px;border-radius:32px;background:rgba(38,24,48,.76);border:1px solid rgba(255,255,255,.15);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 .dock button{background:transparent;border:0;min-height:58px;width:70px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:11px;font-weight:600;border-radius:22px}
 .dock button svg{width:26px;height:26px;margin-bottom:3px}
 .dock button:active{background:rgba(255,255,255,.12);color:#fff}
 .scrim{position:fixed;left:0;top:0;right:0;bottom:0;z-index:30;background:rgba(3,6,16,.62);opacity:0;visibility:hidden;transition:opacity .25s}
 .scrim.open{opacity:1;visibility:visible}
-.sheet{position:fixed;left:50%;bottom:0;z-index:31;width:min(780px,100%);max-height:88vh;display:flex;flex-direction:column;transform:translate(-50%,105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s;background:#101830;border-radius:30px 30px 0 0;border:1px solid rgba(255,255,255,.13);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.sheet{position:fixed;left:50%;bottom:0;z-index:31;width:min(780px,100%);max-height:88vh;display:flex;flex-direction:column;transform:translate(-50%,105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s;background:#1b1125;border-radius:30px 30px 0 0;border:1px solid rgba(255,255,255,.13);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.5)}
 .sheet.open{transform:translate(-50%,0);visibility:visible}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 8px}
 .sheet-title{font-size:24px;font-weight:700}
 #sheetbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 18px calc(26px + env(safe-area-inset-bottom))}
 .sheet .card{background:rgba(255,255,255,.05)}
 .panel{display:none}
-.banner{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;width:min(560px,92vw);padding:14px 18px;border-radius:22px;background:var(--amber);color:#1a1405;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.4)}
-.banner button{margin-top:8px;background:#1a1405;color:var(--amber);min-height:36px;padding:4px 14px}
+.banner{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;width:min(560px,92vw);padding:14px 18px;border-radius:22px;background:var(--amber);color:#2a1204;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.banner button{margin-top:8px;background:#2a1204;color:var(--amber);min-height:36px;padding:4px 14px}
 @media (min-width:900px){
   .main{flex-direction:row;align-items:center;min-height:calc(100vh - 160px)}
   .stage{flex:1.35;padding-right:24px}
@@ -205,18 +205,18 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
      <button class="bot" id="bot" type="button" aria-label="Tap to talk to Hubby">
       <svg viewBox="0 0 240 250" aria-hidden="true">
        <defs>
-        <radialGradient id="hg" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#5f71c4"/><stop offset=".55" stop-color="#2b3770"/><stop offset="1" stop-color="#111936"/></radialGradient>
-        <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9bdff"/><stop offset="1" stop-color="#cfa3ff"/></linearGradient>
+        <radialGradient id="hg" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#9a5fa8"/><stop offset=".55" stop-color="#43264f"/><stop offset="1" stop-color="#1c0f26"/></radialGradient>
+        <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc7a3"/><stop offset="1" stop-color="#e6a6ff"/></linearGradient>
        </defs>
        <ellipse cx="120" cy="242" rx="58" ry="6" fill="#000" opacity=".35"/>
-       <line x1="120" y1="38" x2="120" y2="22" stroke="#7b88c8" stroke-width="4" stroke-linecap="round"/>
+       <line x1="120" y1="38" x2="120" y2="22" stroke="#c593d0" stroke-width="4" stroke-linecap="round"/>
        <circle class="ant" cx="120" cy="15" r="8"/>
-       <rect x="14" y="112" width="16" height="42" rx="8" fill="#2b3770"/>
-       <rect x="210" y="112" width="16" height="42" rx="8" fill="#2b3770"/>
+       <rect x="14" y="112" width="16" height="42" rx="8" fill="#43264f"/>
+       <rect x="210" y="112" width="16" height="42" rx="8" fill="#43264f"/>
        <circle cx="120" cy="130" r="94" fill="url(#hg)"/>
        <circle cx="120" cy="130" r="94" fill="none" stroke="url(#rg)" stroke-width="2.5" opacity=".75"/>
        <path d="M56 84 Q84 52 128 47" stroke="#fff" stroke-opacity=".2" stroke-width="7" fill="none" stroke-linecap="round"/>
-       <rect x="46" y="80" width="148" height="104" rx="46" fill="#0a1226"/>
+       <rect x="46" y="80" width="148" height="104" rx="46" fill="#0d0712"/>
        <g id="eyes"><rect class="eye" x="78" y="102" width="26" height="38" rx="13"/><rect class="eye" x="136" y="102" width="26" height="38" rx="13"/></g>
        <ellipse cx="66" cy="152" rx="11" ry="6" fill="#ff8fb0" opacity=".22"/>
        <ellipse cx="174" cy="152" rx="11" ry="6" fill="#ff8fb0" opacity=".22"/>
@@ -233,8 +233,9 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
    <div class="sugs">
     <button type="button" data-say="What's coming up?">What's coming up?</button>
     <button type="button" data-say="What's the weather?">Weather</button>
-    <button type="button" data-say="Set a timer for 10 minutes">10 minute timer</button>
-    <button type="button" data-say="briefing">Read my briefing</button>
+    <button type="button" data-say="Set a timer for 10 minutes">10 min timer</button>
+    <button type="button" data-say="briefing">Briefing</button>
+    <button type="button" data-say="speaker">Speaker</button>
    </div>
    <div class="askbar">
     <button id="mic" class="micbtn" type="button" aria-label="Talk to the hub">
@@ -326,7 +327,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     <button type="button" data-min="60">1 hour</button>
   </div>
 </section></div>
-  <div class="panel" id="p-music"><section class="card" aria-label="Music">
+  <div class="panel" id="p-music"><section class="card" aria-label="Speaker"><h2>Play on a speaker</h2><button type="button" class="primary" id="spkbtn">Choose speaker</button><p class="small muted" style="margin-top:10px">Shows AirPlay speakers and Bluetooth speakers already paired in Settings. Songs here play on the one you pick. Google Nest speakers appear only if they support AirPlay.</p></section><section class="card" aria-label="Music">
   <h2>Music</h2>
   <div class="row np" id="np">
     <img class="art" id="npart" alt="" width="72" height="72">
@@ -1456,6 +1457,13 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     $('gmusic').textContent = np ? np : 'Say \u201Cplay \u2026\u201D';
   }
 
+  function pickSpeaker() {
+    var p = $('player');
+    if (p.webkitShowPlaybackTargetPicker) {
+      try { p.webkitShowPlaybackTargetPicker(); return; } catch (e) { }
+    }
+    reply('This browser cannot show the speaker list. Use Control Center on the iPad and tap the AirPlay icon in the music box.', true, true);
+  }
   function idleLines() {
     var L = [], h = new Date().getHours(), items = upcoming();
     L.push((h < 12 ? 'Good morning.' : (h < 18 ? 'Good afternoon.' : 'Good evening.')) + ' Tap me and tell me what you need.');
@@ -1537,6 +1545,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
 
   $('bot').onclick = startListening;
   $('sheetclose').onclick = closeSheet;
+  $('spkbtn').onclick = pickSpeaker;
   $('scrim').onclick = closeSheet;
   var dockBtns = document.querySelectorAll('[data-sheet]');
   for (var db = 0; db < dockBtns.length; db++) {
@@ -1548,7 +1557,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     sugs[sg].onclick = function () {
       unlockAudio();
       var t = this.getAttribute('data-say');
-      if (t === 'briefing') { $('brief').onclick(); } else { runCommand(t); }
+      if (t === 'speaker') { pickSpeaker(); } else if (t === 'briefing') { $('brief').onclick(); } else { runCommand(t); }
     };
   }
   document.addEventListener('touchmove', function (e) { if (e.touches && e.touches[0]) { look(e.touches[0].clientX, e.touches[0].clientY); } }, false);
