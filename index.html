@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Motu</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#140d16">
+<meta name="theme-color" content="#fff6ea">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -72,18 +72,18 @@ details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:point
 .tbtns{display:flex;flex-wrap:wrap;margin-top:8px}
 .tbtns button{margin:0 8px 8px 0;min-height:40px;padding:6px 14px}
 .np{display:none;margin-bottom:10px}
-.np .art{width:72px;height:72px;border-radius:10px;background:#0a1020;flex:none;margin-right:12px}
+.np .art{width:72px;height:72px;border-radius:10px;background:#f3e4d2;flex:none;margin-right:12px}
 .np .tt{font-weight:700}
 audio{width:100%;margin-top:8px;display:none}
 .trk{display:flex;align-items:center;padding:6px 0;border-top:1px solid var(--line);list-style:none}
 .trk .grow{font-size:14px}
 .trk button{min-height:36px;padding:4px 12px;margin-left:8px}
-.embed{margin-top:10px;border-radius:12px;overflow:hidden;background:#0a1020}
+.embed{margin-top:10px;border-radius:12px;overflow:hidden;background:#f3e4d2}
 .embed iframe{display:block;width:100%;border:0}
 .linkrow{display:flex;margin-top:6px}
 .linkrow input{margin-right:8px}
 .tabs{display:flex;margin-bottom:8px}
-.tabs button{flex:1;margin-right:8px;background:#0e1830;border:1px solid var(--line);color:var(--muted)}
+.tabs button{flex:1;margin-right:8px;background:#fffdf9;border:1px solid var(--line);color:var(--muted)}
 .tabs button:last-child{margin-right:0}
 .tabs button.on{background:var(--amber);color:#1a1405;border-color:var(--amber)}
 .li{display:flex;align-items:center;padding:4px 0;border-top:1px solid var(--line);list-style:none}
@@ -198,6 +198,50 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
 .nrow{display:block;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.1);color:var(--text);text-decoration:none;font-size:16px;line-height:1.35}
 .toggle{display:flex;align-items:center;min-height:44px}
 .toggle input{margin-right:12px;width:22px;height:22px;flex:none}
+
+/* ---- light theme ---- */
+:root{--bg:#fff6ea;--card:#ffffff;--line:#f0dcc4;--text:#3d2b1f;--muted:#8c7462;--amber:#e0701f;--bday:#ff7a6b;--anniv:#9a7cf5;--appt:#16b3a0;--bad:#d64545;--ok:#1e9e5a;color-scheme:light}
+html,body{background:var(--bg);color:var(--text)}
+input[type=text],input[type=date],input[type=time],select,textarea{background:#fffdf9;color:var(--text);border:1px solid var(--line)}
+button{background:#f6e6d3;color:var(--text)}
+button:active{background:#efd7bb}
+button.primary{background:var(--amber);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.card{background:#fff;box-shadow:0 4px 18px rgba(180,120,60,.08)}
+.chip{background:#fff7ee;border:1px solid var(--line);color:var(--muted)}
+.aurora{background:radial-gradient(60% 50% at 15% 6%,rgba(255,196,140,.65),transparent 70%),radial-gradient(50% 50% at 90% 20%,rgba(150,205,255,.55),transparent 70%),radial-gradient(60% 50% at 55% 100%,rgba(255,170,190,.45),transparent 70%)}
+body.night .app,body.night .aurora,body.night .dock{filter:brightness(.6)}
+.stage{--accent:#ff9a4a;--accent-soft:rgba(255,154,74,.3);--g1:rgba(255,190,110,.95);--g2:rgba(255,150,170,.8)}
+.stage[data-state=listening]{--accent:#2dbf9d;--accent-soft:rgba(45,191,157,.3);--g1:rgba(90,220,190,.9);--g2:rgba(120,190,255,.8)}
+.stage[data-state=thinking]{--accent:#8b7cf6;--accent-soft:rgba(139,124,246,.3);--g1:rgba(160,140,255,.9);--g2:rgba(255,150,200,.8)}
+.stage[data-state=speaking]{--accent:#ff7f50;--accent-soft:rgba(255,127,80,.3);--g1:rgba(255,150,100,.95);--g2:rgba(255,110,150,.85)}
+.stage[data-state=alert]{--accent:#f2b01e;--accent-soft:rgba(242,176,30,.3);--g1:rgba(255,210,80,.95);--g2:rgba(255,120,100,.85)}
+.halo{opacity:.65}
+.eye{filter:none}
+#mouth{stroke:#7a3b22;filter:none;stroke-width:4.5}
+#mouth.open{fill:#ff8f8f}
+.ear{transform-box:fill-box;transform-origin:50% 90%}
+.stage[data-state=listening] .ear.l{animation:earl .5s ease-in-out infinite alternate}
+.stage[data-state=listening] .ear.r{animation:earr .5s ease-in-out infinite alternate}
+@keyframes earl{from{transform:rotate(-10deg)}to{transform:rotate(6deg)}}
+@keyframes earr{from{transform:rotate(10deg)}to{transform:rotate(-6deg)}}
+#bubble{background:rgba(255,255,255,.88);border:1px solid rgba(160,110,60,.18);box-shadow:0 8px 30px rgba(180,120,60,.15)}
+#bubble::before{background:#fff;border-left:1px solid rgba(160,110,60,.18);border-top:1px solid rgba(160,110,60,.18)}
+#reply.err{color:#c0392b}
+.confirm{background:rgba(224,112,31,.1);border:1px solid rgba(224,112,31,.4)}
+.sugs button{background:rgba(255,255,255,.8);border:1px solid rgba(160,110,60,.2)}
+#cmdform input{background:#fff;border-color:rgba(160,110,60,.2)}
+.micbtn{background:var(--amber);color:#fff}
+.tile{background:rgba(255,255,255,.75);border:1px solid rgba(160,110,60,.15);box-shadow:0 6px 24px rgba(180,120,60,.12)}
+.dock{background:rgba(255,255,255,.9);border:1px solid rgba(160,110,60,.18);box-shadow:0 10px 36px rgba(150,95,40,.22)}
+.dock button{background:transparent;color:var(--muted)}
+.dock button:active{background:rgba(224,112,31,.14);color:var(--amber)}
+.scrim{background:rgba(60,35,15,.35)}
+.sheet{background:#fffaf2;border:1px solid rgba(160,110,60,.2);border-bottom:0;box-shadow:0 -20px 60px rgba(120,70,20,.25)}
+.sheet .card{background:#fff}
+.banner{background:var(--amber);color:#fff}
+.banner button{background:#fff;color:var(--amber)}
+.nrow{border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -213,22 +257,31 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
      <button class="bot" id="bot" type="button" aria-label="Tap to talk to Motu">
       <svg viewBox="0 0 240 250" aria-hidden="true">
        <defs>
-        <radialGradient id="hg" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#9a5fa8"/><stop offset=".55" stop-color="#43264f"/><stop offset="1" stop-color="#1c0f26"/></radialGradient>
-        <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc7a3"/><stop offset="1" stop-color="#e6a6ff"/></linearGradient>
+        <radialGradient id="fur" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffe49a"/><stop offset="1" stop-color="#ffc24d"/></radialGradient>
+        <radialGradient id="mn" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#f7a443"/><stop offset="1" stop-color="#d9701f"/></radialGradient>
        </defs>
-       <ellipse cx="120" cy="242" rx="58" ry="6" fill="#000" opacity=".35"/>
-       <line x1="120" y1="38" x2="120" y2="22" stroke="#c593d0" stroke-width="4" stroke-linecap="round"/>
-       <circle class="ant" cx="120" cy="15" r="8"/>
-       <rect x="14" y="112" width="16" height="42" rx="8" fill="#43264f"/>
-       <rect x="210" y="112" width="16" height="42" rx="8" fill="#43264f"/>
-       <circle cx="120" cy="130" r="94" fill="url(#hg)"/>
-       <circle cx="120" cy="130" r="94" fill="none" stroke="url(#rg)" stroke-width="2.5" opacity=".75"/>
-       <path d="M56 84 Q84 52 128 47" stroke="#fff" stroke-opacity=".2" stroke-width="7" fill="none" stroke-linecap="round"/>
-       <rect x="46" y="80" width="148" height="104" rx="46" fill="#0d0712"/>
-       <g id="eyes"><rect class="eye" x="78" y="102" width="26" height="38" rx="13"/><rect class="eye" x="136" y="102" width="26" height="38" rx="13"/></g>
-       <ellipse cx="66" cy="152" rx="11" ry="6" fill="#ff8fb0" opacity=".22"/>
-       <ellipse cx="174" cy="152" rx="11" ry="6" fill="#ff8fb0" opacity=".22"/>
+       <ellipse cx="120" cy="243" rx="56" ry="6" fill="#a0642a" opacity=".22"/>
+       <path d="M170 222 Q214 214 210 180" stroke="#ffc24d" stroke-width="10" fill="none" stroke-linecap="round"/>
+       <circle cx="210" cy="178" r="11" fill="#d9701f"/>
+       <ellipse cx="120" cy="212" rx="46" ry="32" fill="url(#fur)"/>
+       <ellipse cx="120" cy="218" rx="26" ry="19" fill="#fff3dc"/>
+       <g fill="url(#mn)"><circle cx="200.0" cy="128.0" r="25"/><circle cx="191.9" cy="163.1" r="25"/><circle cx="169.3" cy="191.0" r="25"/><circle cx="136.6" cy="206.3" r="25"/><circle cx="100.6" cy="205.6" r="25"/><circle cx="68.6" cy="189.3" r="25"/><circle cx="46.9" cy="160.5" r="25"/><circle cx="40.0" cy="125.2" r="25"/><circle cx="49.4" cy="90.4" r="25"/><circle cx="73.0" cy="63.3" r="25"/><circle cx="106.1" cy="49.2" r="25"/><circle cx="142.1" cy="51.1" r="25"/><circle cx="173.5" cy="68.5" r="25"/><circle cx="194.2" cy="98.0" r="25"/></g>
+       <g class="ear l"><circle cx="62" cy="62" r="23" fill="url(#fur)"/><circle cx="62" cy="64" r="12" fill="#ffb3a3"/></g>
+       <g class="ear r"><circle cx="178" cy="62" r="23" fill="url(#fur)"/><circle cx="178" cy="64" r="12" fill="#ffb3a3"/></g>
+       <circle cx="120" cy="130" r="68" fill="url(#fur)"/>
+       <path d="M106 66 Q110 48 120 62 Q130 48 134 66 Q120 76 106 66Z" fill="#e48a2c"/>
+       <ellipse cx="120" cy="158" rx="35" ry="25" fill="#fff3dc"/>
+       <ellipse cx="76" cy="150" rx="12" ry="8" fill="#ff8f9c" opacity=".5"/>
+       <ellipse cx="164" cy="150" rx="12" ry="8" fill="#ff8f9c" opacity=".5"/>
+       <g id="eyes">
+        <g class="eye"><ellipse cx="92" cy="122" rx="10" ry="13" fill="#3a2418"/><circle cx="95.5" cy="116.5" r="4.2" fill="#fff"/><circle cx="88.5" cy="127.5" r="2" fill="#fff"/></g>
+        <g class="eye"><ellipse cx="148" cy="122" rx="10" ry="13" fill="#3a2418"/><circle cx="151.5" cy="116.5" r="4.2" fill="#fff"/><circle cx="144.5" cy="127.5" r="2" fill="#fff"/></g>
+       </g>
+       <path d="M111 143 Q120 138 129 143 Q126 152 120 154 Q114 152 111 143Z" fill="#d9667a"/>
        <path id="mouth" d="M100 158 Q120 172 140 158"/>
+       <g fill="#d9a066"><circle cx="98" cy="150" r="1.6"/><circle cx="92" cy="154" r="1.6"/><circle cx="142" cy="150" r="1.6"/><circle cx="148" cy="154" r="1.6"/></g>
+       <ellipse cx="96" cy="228" rx="21" ry="13" fill="url(#fur)"/><ellipse cx="144" cy="228" rx="21" ry="13" fill="url(#fur)"/>
+       <path d="M88 232 v-5 M96 233 v-6 M104 232 v-5 M136 232 v-5 M144 233 v-6 M152 232 v-5" stroke="#e0a24a" stroke-width="2" stroke-linecap="round"/>
       </svg>
      </button>
    </div>
@@ -339,7 +392,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     <button type="button" data-min="60">1 hour</button>
   </div>
 </section></div>
-  <div class="panel" id="p-music"><section class="card" aria-label="Speaker"><h2>Play on a speaker</h2><button type="button" class="primary" id="spkbtn">Choose speaker</button><p class="small muted" style="margin-top:10px">Shows AirPlay speakers and Bluetooth speakers already paired in Settings. Songs here play on the one you pick. Google Nest speakers appear only if they support AirPlay.</p></section><section class="card" aria-label="Music">
+  <div class="panel" id="p-music"><section class="card" aria-label="Speaker"><h2>Play on a speaker</h2><button type="button" class="primary" id="spkbtn">Choose speaker</button><p class="small muted" style="margin-top:10px">Opens the Android sound output switcher, where you can pick a Bluetooth speaker. Music plays through whichever speaker is connected. Google Nest speakers cannot be picked here: use the Google Home app (Cast my audio) or Spotify Connect.</p><div class="row" style="margin-top:10px"><button type="button" id="spkbt" class="ghost" style="margin-right:8px">Bluetooth settings</button><button type="button" id="spkgh" class="ghost">Open Google Home</button></div></section><section class="card" aria-label="Music">
   <h2>Music</h2>
   <div class="row np" id="np">
     <img class="art" id="npart" alt="" width="72" height="72">
@@ -423,7 +476,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
    <section class="card" aria-label="Help">
     <h2>What can I say?</h2>
     <div class="chips" id="examples"></div>
-    <p class="small muted" style="margin-top:12px">Voice works in a normal Safari tab. Apple does not allow it from a Home Screen icon, so use the box with the keyboard's microphone key if you launch from the icon. It also needs Dictation turned on in Settings, General, Keyboard.</p>
+    <p class="small muted" style="margin-top:12px">Voice uses the Android speech service, so it needs the microphone permission and an internet connection. You can always type a command in the box instead.</p>
    </section>
   </div>
  </div>
@@ -1323,7 +1376,7 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
     entertainment: ['Entertainment', 'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml']
   };
   function cleanHead(t) { return String(t || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
-  function getJSON(url, cb) {
+  function getText(url, cb) {
     var x = new XMLHttpRequest(), done = false;
     function fin(ok, v) { if (!done) { done = true; cb(ok, v); } }
     try {
@@ -1337,7 +1390,7 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
     var f = FEEDS[topic] || FEEDS.top, hit = newsCache[topic], now = new Date().getTime();
     if (hit && now - hit.at < 600000) { cb(hit.items, f[0]); return; }
     function ok(items) { newsCache[topic] = { at: now, items: items }; cb(items, f[0]); }
-    getJSON('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f[1]), function (good, txt) {
+    getText('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f[1]), function (good, txt) {
       if (good) {
         try {
           var o = JSON.parse(txt), items = [], i;
@@ -1345,7 +1398,7 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
           if (items.length) { ok(items); return; }
         } catch (e) { }
       }
-      getJSON('https://api.allorigins.win/raw?url=' + encodeURIComponent(f[1]), function (good2, xml) {
+      getText('https://api.allorigins.win/raw?url=' + encodeURIComponent(f[1]), function (good2, xml) {
         if (good2) {
           try {
             var doc = new DOMParser().parseFromString(xml, 'text/xml'), nodes = doc.getElementsByTagName('item'), items2 = [], j;
@@ -1680,11 +1733,10 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
   }
 
   function pickSpeaker() {
+    if (window.MotuNative && window.MotuNative.openAudioOutput) { window.MotuNative.openAudioOutput(); return; }
     var p = $('player');
-    if (p.webkitShowPlaybackTargetPicker) {
-      try { p.webkitShowPlaybackTargetPicker(); return; } catch (e) { }
-    }
-    reply('This browser cannot show the speaker list. Use Control Center on the iPad and tap the AirPlay icon in the music box.', true, true);
+    if (p.webkitShowPlaybackTargetPicker) { try { p.webkitShowPlaybackTargetPicker(); return; } catch (e) { } }
+    reply('To choose a speaker, pair it in Android Settings, Connected devices, Bluetooth. Sound then plays through it automatically.', false, true);
   }
   function idleLines() {
     var L = [], h = new Date().getHours(), items = upcoming();
@@ -1783,6 +1835,8 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
   $('bot').onclick = startListening;
   $('sheetclose').onclick = closeSheet;
   $('spkbtn').onclick = pickSpeaker;
+  $('spkbt').onclick = function () { if (window.MotuNative && window.MotuNative.openBluetooth) { window.MotuNative.openBluetooth(); } else { say('setmsg', 'Open Android Settings, Connected devices, Bluetooth.', ''); reply('Open Android Settings, then Connected devices, then Bluetooth.', false, true); } };
+  $('spkgh').onclick = function () { if (window.MotuNative && window.MotuNative.openApp) { window.MotuNative.openApp('com.google.android.apps.chromecast.app'); } else { window.open('https://play.google.com/store/apps/details?id=com.google.android.apps.chromecast.app', '_blank'); } };
   $('scrim').onclick = closeSheet;
   var dockBtns = document.querySelectorAll('[data-sheet]');
   for (var db = 0; db < dockBtns.length; db++) {

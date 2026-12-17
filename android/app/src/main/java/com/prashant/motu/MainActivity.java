@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.RecognitionListener;
@@ -51,7 +52,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        web.setBackgroundColor(0xFF140d16);
+        web.setBackgroundColor(0xFFfff6ea);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -190,6 +191,34 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { public void run() {
                 cont = false;
                 if (sr != null) { try { sr.stopListening(); } catch (Exception e) { } }
+            } });
+        }
+        @JavascriptInterface
+        public void openAudioOutput() {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = new Intent("com.android.settings.panel.action.MEDIA_OUTPUT");
+                    i.putExtra("com.android.settings.panel.extra.PACKAGE_NAME", getPackageName());
+                    startActivity(i);
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception e2) { }
+                }
+            } });
+        }
+        @JavascriptInterface
+        public void openBluetooth() {
+            runOnUiThread(new Runnable() { public void run() {
+                try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception e) { }
+            } });
+        }
+        @JavascriptInterface
+        public void openApp(final String pkg) {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (i == null) { i = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg)); }
+                    startActivity(i);
+                } catch (Exception e) { }
             } });
         }
         @JavascriptInterface
