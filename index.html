@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Home hub</title>
+<title>Motu</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#140d16">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#140d16;--card:#251a2b;--line:#3d2b48;--text:#fbf3ef;--muted:#bfa9c6;--amber:#ff9f6b;--bday:#ff8f7a;--anniv:#b9a2ff;--appt:#4ed6c4;--bad:#ff7b7b;--ok:#7fe3a0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -190,6 +194,10 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
   .botwrap{width:min(330px,30vw)}
 }
 @media (max-width:520px){.dock button{width:46px}.dock button span{display:none}.app{padding-left:14px;padding-right:14px}}
+
+.nrow{display:block;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.1);color:var(--text);text-decoration:none;font-size:16px;line-height:1.35}
+.toggle{display:flex;align-items:center;min-height:44px}
+.toggle input{margin-right:12px;width:22px;height:22px;flex:none}
 </style>
 </head>
 <body>
@@ -202,7 +210,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
    <div class="clock"><div><span id="time">--:--</span><span id="ampm"></span></div><div id="date"></div></div>
    <div class="botwrap">
      <div class="halo"></div><div class="ripple r1"></div><div class="ripple r2"></div>
-     <button class="bot" id="bot" type="button" aria-label="Tap to talk to Hubby">
+     <button class="bot" id="bot" type="button" aria-label="Tap to talk to Motu">
       <svg viewBox="0 0 240 250" aria-hidden="true">
        <defs>
         <radialGradient id="hg" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#9a5fa8"/><stop offset=".55" stop-color="#43264f"/><stop offset="1" stop-color="#1c0f26"/></radialGradient>
@@ -224,7 +232,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
       </svg>
      </button>
    </div>
-   <div id="heard">Tap Hubby or the mic and say a command.</div>
+   <div id="heard">Tap Motu or the mic and say a command.</div>
    <div id="bubble"><div id="reply" aria-live="polite"></div></div>
    <div class="confirm" id="confirm">
     <div id="confirmtext"></div>
@@ -235,6 +243,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     <button type="button" data-say="What's the weather?">Weather</button>
     <button type="button" data-say="Set a timer for 10 minutes">10 min timer</button>
     <button type="button" data-say="briefing">Briefing</button>
+    <button type="button" data-say="news">News</button>
     <button type="button" data-say="speaker">Speaker</button>
    </div>
    <div class="askbar">
@@ -263,13 +272,16 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
  </div>
 </main>
 
-<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
+<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
  <div class="sheet-head"><div class="sheet-title" id="sheettitle"></div><button id="sheetclose" class="primary" type="button">Done</button></div>
  <div id="sheetbody">
-  <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
+  <div class="panel" id="p-news"><section class="card" aria-label="News"><h2>News</h2>
+ <div class="row" style="margin-bottom:10px"><select id="newstopic" aria-label="News topic" class="grow" style="margin-right:8px"><option value="top">Top stories</option><option value="world">World</option><option value="us">US</option><option value="technology">Technology</option><option value="business">Business</option><option value="science">Science</option><option value="health">Health</option><option value="sports">Sports</option><option value="entertainment">Entertainment</option></select><button id="newsread" type="button" class="primary">Read it to me</button></div>
+ <div class="small muted" id="newslabel">Tap Read it to me to load the headlines.</div><div id="newslist"></div></section></div>
+ <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
     <button id="brief" class="ghost" type="button" style="min-height:36px;padding:4px 12px">Read my briefing</button>
@@ -381,7 +393,17 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
   <div class="msg" id="homemsg"></div>
   <p class="small muted">Each button calls a web link you choose (IFTTT, Home Assistant or similar). You can also say its name, like "turn on the lights".</p>
 </section></div>
-  <div class="panel" id="p-settings"><section class="card" aria-label="Settings">
+  <div class="panel" id="p-settings"><section class="card" aria-label="Morning briefing"><h2>Good morning Motu: what I tell you</h2>
+ <label class="toggle"><input id="bdate" type="checkbox">Today's date</label>
+ <label class="toggle"><input id="bweather" type="checkbox">Weather</label>
+ <label class="toggle"><input id="bnews" type="checkbox">News headlines</label>
+ <div class="row" style="margin:6px 0 10px"><select id="bcount" class="grow" aria-label="Number of headlines" style="margin-right:8px"><option value="3">3 headlines</option><option value="5">5 headlines</option><option value="7">7 headlines</option><option value="10">10 headlines</option></select><select id="btopic" class="grow" aria-label="News topic for briefing"><option value="top">Top stories</option><option value="world">World</option><option value="us">US</option><option value="technology">Technology</option><option value="business">Business</option><option value="science">Science</option><option value="health">Health</option><option value="sports">Sports</option><option value="entertainment">Entertainment</option></select></div>
+ <label class="toggle"><input id="bevents" type="checkbox">Birthdays and appointments</label>
+ <label class="toggle"><input id="blists" type="checkbox">Shopping and to-do lists</label>
+ <button type="button" id="bpreview" class="primary" style="margin-top:8px">Preview briefing</button>
+ <label class="toggle" style="margin-top:14px"><input id="setwake" type="checkbox">Always listen for "Hey Motu" or "Good morning Motu"</label>
+ <div class="msg" id="wakemsg"></div>
+ <p class="small muted">Always-listening works in Chrome on Android while the screen is on and the app is open. Chrome may click each time it restarts the microphone.</p></section><section class="card" aria-label="Settings">
   <h2>Settings</h2>
   <label class="toggle"><input id="setspeak" type="checkbox">Speak answers out loud</label>
   <label class="toggle"><input id="setdim" type="checkbox">Dim the screen from 10 pm to 6 am (tap to wake)</label>
@@ -603,6 +625,15 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     var raw = text.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
     var s = norm(raw), m;
     if (!s) { return { intent: 'none' }; }
+    var wk = /^(?:(?:hey|hi|hello|ok|okay)\s+)?(?:good (morning|afternoon|evening)\s+)?(?:motu|moto|mo tu|mo too|mo to)\b[\s,]*(.*)$/.exec(s);
+    if (wk) {
+      var rest = wk[2].replace(/^(?:please\s+)?/, '');
+      if (!rest) { return wk[1] ? { intent: 'briefing' } : { intent: 'wake' }; }
+      if (/^good (?:morning|afternoon|evening)$/.test(rest)) { return { intent: 'briefing' }; }
+      return parseCommand(rest, now, buttons);
+    }
+    if (/^good (?:morning|afternoon|evening)$/.test(s)) { return { intent: 'briefing' }; }
+    if (/^(?:stop reading|stop talking|be quiet|quiet|shut up|enough|that's enough|thats enough|skip)$/.test(s)) { return { intent: 'stopspeak' }; }
     if (/^(yes|yeah|yep|confirm|add it|okay|ok|sure|do it|correct)$/.test(s)) { return { intent: 'confirm' }; }
     if (/^(no|nope|cancel|never mind|nevermind|don't|dont)$/.test(s)) { return { intent: 'cancel' }; }
     if (/^(?:stop|pause)(?: the)?(?: music| song| playing| playback)?$/.test(s)) { return { intent: 'stopmusic' }; }
@@ -635,10 +666,17 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
       }
       if (best !== -1 && (/^(?:please )?(?:turn|switch|set|activate|run|start|toggle|trigger|press|tap|dim)\b/.test(s) || tokens.length <= bs + 3)) { return { intent: 'home', index: best }; }
     }
+    if (/\b(briefing|morning report|daily report|daily update|my update)\b/.test(n)) { return { intent: 'briefing' }; }
+    if (/\b(news|headlines)\b/.test(n)) {
+      var topic = 'top', tm = /\b(world|international|tech|technology|business|economy|science|health|sports?|us|national|entertainment)\b/.exec(n);
+      if (tm) { topic = { international: 'world', tech: 'technology', economy: 'business', sport: 'sports', national: 'us' }[tm[1]] || tm[1]; }
+      var cm = /\b(?:top|first|latest)?\s*(\d+)\b/.exec(n);
+      return { intent: 'news', topic: topic, count: cm ? Math.min(10, Math.max(1, +cm[1])) : 0 };
+    }
     if (/\b(weather|temperature|forecast|umbrella|raining)\b/.test(n)) { return { intent: 'weather' }; }
     if (/\b(what time is it|what's the time|current time|what is the time)\b/.test(n)) { return { intent: 'time' }; }
     if (/\b(what day is it|what's the date|today's date|what is the date|what is today)\b/.test(n)) { return { intent: 'date' }; }
-    if (/\b(briefing|agenda|what's on|what's coming|what's happening|what do i have|what is on|what is coming|upcoming|coming up|my schedule|any events|anything today)\b/.test(n)) { return { intent: 'agenda' }; }
+    if (/\b(agenda|what's on|what's coming|what's happening|what do i have|what is on|what is coming|upcoming|coming up|my schedule|any events|anything today)\b/.test(n)) { return { intent: 'agenda' }; }
     if (hasEvtWord || /\b(reminder|remind|event|schedule)\b/.test(n) || /^(?:add|create|book|set up|new)\b/.test(n)) { return parseEvent(n, now); }
     return { intent: 'unknown' };
   }
@@ -646,6 +684,11 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
 
   /* ======================= settings, speech, audio ======================= */
   var settings = load('hub.settings', { speak: true, dim: true, awake: false });
+  (function () {
+    var d = { speak: true, dim: true, awake: false, bDate: true, bWeather: true, bNews: true, bEvents: true, bLists: false, newsCount: 5, newsTopic: 'top', wake: false };
+    for (var k in d) { if (d.hasOwnProperty(k) && settings[k] === undefined) { settings[k] = d[k]; } }
+  })();
+  var speechToken = 0, newsCache = {}, newsItems = [];
   var audioUnlocked = false, actx = null;
   var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
   var player = $('player');
@@ -1257,15 +1300,141 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     fr.readAsText(file);
   }
 
+
+  /* ======================= news, briefing sequence ======================= */
+  var FEEDS = {
+    top: ['Top stories', 'https://feeds.bbci.co.uk/news/rss.xml'],
+    world: ['World', 'https://feeds.bbci.co.uk/news/world/rss.xml'],
+    us: ['US', 'https://feeds.npr.org/1001/rss.xml'],
+    technology: ['Technology', 'https://feeds.bbci.co.uk/news/technology/rss.xml'],
+    business: ['Business', 'https://feeds.bbci.co.uk/news/business/rss.xml'],
+    science: ['Science', 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml'],
+    health: ['Health', 'https://feeds.bbci.co.uk/news/health/rss.xml'],
+    sports: ['Sports', 'https://feeds.bbci.co.uk/sport/rss.xml'],
+    entertainment: ['Entertainment', 'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml']
+  };
+  function cleanHead(t) { return String(t || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+  function getJSON(url, cb) {
+    var x = new XMLHttpRequest(), done = false;
+    function fin(ok, v) { if (!done) { done = true; cb(ok, v); } }
+    try {
+      x.open('GET', url, true); x.timeout = 12000;
+      x.onload = function () { if (x.status >= 200 && x.status < 300) { fin(true, x.responseText); } else { fin(false); } };
+      x.onerror = x.ontimeout = function () { fin(false); };
+      x.send();
+    } catch (e) { fin(false); }
+  }
+  function fetchNews(topic, cb) {
+    var f = FEEDS[topic] || FEEDS.top, hit = newsCache[topic], now = new Date().getTime();
+    if (hit && now - hit.at < 600000) { cb(hit.items, f[0]); return; }
+    function ok(items) { newsCache[topic] = { at: now, items: items }; cb(items, f[0]); }
+    getJSON('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f[1]), function (good, txt) {
+      if (good) {
+        try {
+          var o = JSON.parse(txt), items = [], i;
+          for (i = 0; o.items && i < o.items.length; i++) { items.push({ t: cleanHead(o.items[i].title), u: o.items[i].link }); }
+          if (items.length) { ok(items); return; }
+        } catch (e) { }
+      }
+      getJSON('https://api.allorigins.win/raw?url=' + encodeURIComponent(f[1]), function (good2, xml) {
+        if (good2) {
+          try {
+            var doc = new DOMParser().parseFromString(xml, 'text/xml'), nodes = doc.getElementsByTagName('item'), items2 = [], j;
+            for (j = 0; j < nodes.length; j++) {
+              var te = nodes[j].getElementsByTagName('title')[0], le = nodes[j].getElementsByTagName('link')[0];
+              if (te) { items2.push({ t: cleanHead(te.textContent), u: le ? le.textContent : '' }); }
+            }
+            if (items2.length) { ok(items2); return; }
+          } catch (e2) { }
+        }
+        cb(null, f[0]);
+      });
+    });
+  }
+  function renderNews(items, label) {
+    var box = $('newslist'), i; box.innerHTML = '';
+    $('newslabel').textContent = label || '';
+    for (i = 0; i < items.length; i++) {
+      var a = document.createElement('a'); a.href = items[i].u || '#'; a.target = '_blank'; a.rel = 'noopener';
+      a.className = 'nrow'; a.textContent = items[i].t; box.appendChild(a);
+    }
+  }
+  function stopSeq() {
+    speechToken++;
+    try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } } catch (e) { }
+  }
+  function speakThen(text, done) {
+    var fired = false;
+    function fin() { if (!fired) { fired = true; done(); } }
+    if (!settings.speak || !window.speechSynthesis) { window.setTimeout(fin, Math.min(9000, 1800 + text.length * 55)); return; }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 1;
+      u.onend = u.onerror = fin;
+      window.speechSynthesis.speak(u);
+      window.setTimeout(fin, 4000 + text.length * 90);
+    } catch (e) { fin(); }
+  }
+  function playSeq(steps, cb) {
+    var token = ++speechToken, idx = 0;
+    function next() {
+      if (token !== speechToken) { return; }
+      if (idx >= steps.length) { setBot('idle'); lastTouch = new Date().getTime(); if (cb) { cb(); } return; }
+      var st = steps[idx++];
+      if (st && st.news) {
+        setBubble('Getting the headlines...', false); setBot('thinking');
+        fetchNews(st.topic, function (items, label) {
+          if (token !== speechToken) { return; }
+          if (!items) { steps.splice(idx, 0, 'I could not load the news. Check the Wi-Fi.'); next(); return; }
+          renderNews(items, label);
+          var n = Math.min(st.count, items.length), add = [label === 'Top stories' ? 'Top stories.' : label + ' headlines.'], k;
+          for (k = 0; k < n; k++) { add.push((k + 1) + '. ' + items[k].t); }
+          Array.prototype.splice.apply(steps, [idx, 0].concat(add));
+          next();
+        });
+        return;
+      }
+      setBubble(st, false); setBot('speaking');
+      speakThen(st, next);
+    }
+    next();
+  }
+  function listsSentence() {
+    var out = [], i, k, names = { shopping: 'Shopping list', todo: 'To-do list' };
+    for (k in names) {
+      if (!names.hasOwnProperty(k)) { continue; }
+      var open = [];
+      for (i = 0; i < lists[k].length; i++) { if (!lists[k][i].done) { open.push(lists[k][i].t); } }
+      if (open.length) { out.push(names[k] + ': ' + open.slice(0, 6).join(', ') + '.'); }
+    }
+    return out.join(' ');
+  }
+  function runBriefing() {
+    var d = new Date(), h = d.getHours(), steps = [];
+    var greet = h < 12 ? 'Good morning.' : (h < 18 ? 'Good afternoon.' : 'Good evening.');
+    steps.push(greet + (settings.bDate ? ' Today is ' + DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() + '.' : ''));
+    if (settings.bWeather) { steps.push(weatherSentence()); }
+    if (settings.bNews) { steps.push({ news: true, topic: settings.newsTopic, count: settings.newsCount }); }
+    if (settings.bEvents) { steps.push(agendaSentence()); }
+    if (settings.bLists) { var ls = listsSentence(); if (ls) { steps.push(ls); } }
+    $('heard').textContent = 'Briefing'; $('heard').className = 'muted';
+    playSeq(steps);
+  }
+  function readNews(topic, count) {
+    $('heard').textContent = 'News'; $('heard').className = 'muted';
+    playSeq([{ news: true, topic: topic, count: count || settings.newsCount }]);
+  }
+
   /* ======================= command handling ======================= */
   var EXAMPLES = [
     'Add Asha\'s birthday on December 20', 'Dentist appointment tomorrow at 3 pm', 'Remind me to call Mom on Friday at 5',
     'Play Shape of You', 'Set a timer for 10 minutes', 'Add milk to the shopping list', 'Turn on the lights',
-    'What\'s the weather?', 'What\'s coming up?', 'Stop the music', 'What time is it?'
+    'Good morning Motu', 'Read the news', 'Tech news', 'What\'s the weather?', 'What\'s coming up?', 'Stop the music', 'What time is it?'
   ];
   function runCommand(text) {
     $('heard').textContent = text ? '“' + text + '”' : '';
     $('heard').className = '';
+    stopSeq();
     var c = parseCommand(text, new Date(), buttons);
     lastTouch = new Date().getTime();
     setBot('thinking');
@@ -1273,7 +1442,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
       case 'none': setBot('idle'); return;
       case 'confirm': confirmPending(); return;
       case 'cancel': if (pending) { hideConfirm(); reply('Cancelled.', false); } else { reply('Nothing to cancel.', false, true); } return;
-      case 'stopmusic': try { player.pause(); } catch (e) { } reply('Music stopped.', false); return;
+      case 'stopmusic': try { player.pause(); } catch (e) { } reply('Okay, stopped.', false, true); return;
       case 'resumemusic': try { player.play(); } catch (e2) { } reply('Resuming.', false); return;
       case 'cleartimers': timers = []; save('hub.timers', timers); renderTimers(); reply('All timers cleared.', false); return;
       case 'timer': startTimer(c.secs); reply('Timer set for ' + speakDur(c.secs) + '.', false); return;
@@ -1294,6 +1463,10 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
         if (sendHome(b)) { reply('Okay, ' + b.label + '.', false); } else { reply($('homemsg').textContent, true); }
         return;
       }
+      case 'briefing': runBriefing(); return;
+      case 'news': readNews(c.topic, c.count); return;
+      case 'wake': reply('Yes? I am listening.', false, true); window.setTimeout(startListening, 250); return;
+      case 'stopspeak': reply('Okay.', false, true); return;
       case 'weather': reply(weatherSentence(), false); return;
       case 'time': { var n = new Date(); reply('It is ' + time12(pad(n.getHours()) + ':' + pad(n.getMinutes())) + '.', false); return; }
       case 'date': { var d = new Date(); reply('Today is ' + DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() + '.', false); return; }
@@ -1316,8 +1489,43 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     $('mic').className = 'micbtn' + (on ? ' live' : '');
     $('mic').setAttribute('aria-label', on ? 'Stop listening' : 'Talk to the hub');
   }
+
+  /* ======================= always-on wake phrase ======================= */
+  var wakeRec = null, wakeRun = false, wakeTimer = null;
+  var WAKE_RE = /\b(motu|moto|mo tu|mo too)\b/i;
+  function stopWake() {
+    wakeRun = false;
+    if (wakeTimer) { window.clearTimeout(wakeTimer); wakeTimer = null; }
+    if (wakeRec) { try { wakeRec.onend = null; wakeRec.abort(); } catch (e) { } wakeRec = null; }
+  }
+  function startWake() {
+    if (!SR || !settings.wake || listening || wakeRec) { return; }
+    wakeRun = true;
+    var r = new SR();
+    r.lang = 'en-US'; r.continuous = true; r.interimResults = false; r.maxAlternatives = 1;
+    r.onresult = function (e) {
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (!e.results[i].isFinal) { continue; }
+        var txt = e.results[i][0].transcript;
+        if (WAKE_RE.test(txt)) { unlockAudio(); lastTouch = new Date().getTime(); runCommand(txt); }
+      }
+    };
+    r.onerror = function (e) {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        wakeRun = false; settings.wake = false; save('hub.settings', settings); syncSettings();
+        say('wakemsg', 'The microphone is blocked, so wake phrase listening is off. Allow the microphone for this site, then turn it on again.', true);
+      }
+    };
+    r.onend = function () {
+      wakeRec = null;
+      if (wakeRun && settings.wake && !listening) { wakeTimer = window.setTimeout(startWake, 500); }
+    };
+    wakeRec = r;
+    try { r.start(); say('wakemsg', 'Listening for \u201CHey Motu\u201D or \u201CGood morning Motu\u201D.', 'ok'); } catch (e2) { wakeRec = null; }
+  }
   function startListening() {
     unlockAudio();
+    stopWake();
     if (listening && rec) { try { rec.stop(); } catch (e) { } return; }
     if (window.navigator.standalone) {
       reply('Voice does not work from a Home Screen icon. Open this page in Safari, or type in the box and use the keyboard microphone.', true, true);
@@ -1341,8 +1549,8 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     rec.onerror = function (e) {
       handled = true;
       var msgs = {
-        'not-allowed': 'The microphone is blocked. In Safari, tap the aA button, then Website Settings, and allow the microphone.',
-        'service-not-allowed': 'Voice is turned off. Turn on Dictation in Settings, General, Keyboard, and open this page in Safari.',
+        'not-allowed': 'The microphone is blocked. Allow it in the browser site settings (the lock icon next to the address), then try again.',
+        'service-not-allowed': 'Voice input is turned off or not available. Check the browser microphone permission and Google voice typing.',
         'no-speech': 'I did not hear anything. Tap the mic and try again.',
         'audio-capture': 'No microphone found.',
         'network': 'Voice needs an internet connection.'
@@ -1351,6 +1559,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     };
     rec.onend = function () {
       setListening(false);
+      if (settings.wake) { window.setTimeout(startWake, 700); }
       if (finalText && !handled) { handled = true; runCommand(finalText); }
       else if (!handled && !finalText) { $('heard').textContent = 'Tap the mic and say a command.'; $('heard').className = 'muted'; }
     };
@@ -1360,11 +1569,11 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
   /* ======================= settings, wake lock, backup ======================= */
   var wl = null;
   function keepAwake() {
-    if (!window.navigator.wakeLock) { say('setmsg', 'This iPadOS version cannot hold the screen on from a web page. Set Auto-Lock to Never in Settings, Display and Brightness.', true); return; }
+    if (!window.navigator.wakeLock) { say('setmsg', 'This browser cannot hold the screen on. Set the screen timeout to the longest option in the device settings.', true); return; }
     window.navigator.wakeLock.request('screen').then(function (l) {
       wl = l; say('setmsg', 'The screen will stay on while this page is open.', 'ok');
       l.addEventListener('release', function () { wl = null; });
-    }).catch(function () { say('setmsg', 'Could not keep the screen on. Set Auto-Lock to Never in Settings.', true); });
+    }).catch(function () { say('setmsg', 'Could not keep the screen on. Set the screen timeout to the longest option in the device settings.', true); });
   }
   function makeBackup() {
     $('backup').value = JSON.stringify({ events: events, buttons: buttons, place: place, media: media, lists: lists, settings: settings });
@@ -1388,6 +1597,10 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     $('setspeak').checked = !!settings.speak;
     $('setdim').checked = !!settings.dim;
     $('setawake').checked = !!settings.awake;
+    $('bdate').checked = !!settings.bDate; $('bweather').checked = !!settings.bWeather; $('bnews').checked = !!settings.bNews;
+    $('bevents').checked = !!settings.bEvents; $('blists').checked = !!settings.bLists;
+    $('bcount').value = String(settings.newsCount); $('btopic').value = settings.newsTopic; $('newstopic').value = settings.newsTopic;
+    $('setwake').checked = !!settings.wake;
   }
 
   /* ======================= bot, glance tiles, sheets ======================= */
@@ -1472,6 +1685,8 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
       L.push('Next up: ' + it.ev.title + ' ' + whenWord(it.diff) + (it.ev.type === 'appointment' && it.ev.time ? ' at ' + time12(it.ev.time) : '') + '.');
     }
     if (lastWx) { L.push('It is ' + Math.round(lastWx.current.temperature_2m) + ' degrees and ' + wxText(lastWx.current.weather_code).toLowerCase() + ' outside.'); }
+    L.push('Try saying: \u201CGood morning Motu\u201D.');
+    L.push('Try saying: \u201CRead the news\u201D.');
     L.push('Try saying: \u201CPlay Shape of You\u201D.');
     L.push('Try saying: \u201CSet a timer for 10 minutes\u201D.');
     L.push('Try saying: \u201CAdd milk to the shopping list\u201D.');
@@ -1486,7 +1701,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
 
   var SHEETS = {
     weather: ['p-weather', 'Weather'], events: ['p-events', 'Calendar'], timers: ['p-timers', 'Timers'],
-    music: ['p-music', 'Music'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
+    news: ['p-news', 'News'], music: ['p-music', 'Music'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
   };
   function openSheet(name) {
     var def = SHEETS[name]; if (!def) { return; }
@@ -1511,7 +1726,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
   $('confirmyes').onclick = function () { unlockAudio(); confirmPending(); };
   $('confirmno').onclick = function () { hideConfirm(); reply('Cancelled.', false, true); };
   $('bannerok').onclick = function () { $('banner').style.display = 'none'; };
-  $('brief').onclick = function () { unlockAudio(); var t = briefing(); $('heard').textContent = 'Briefing'; $('heard').className = 'muted'; reply(t, false); };
+  $('brief').onclick = function () { unlockAudio(); stopSeq(); runBriefing(); };
   $('placebtn').onclick = setPlace;
   $('placeinput').onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { setPlace(); } };
   $('addform').onsubmit = addEventForm;
@@ -1533,6 +1748,19 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
   };
   $('bkmake').onclick = makeBackup;
   $('bkload').onclick = restoreBackup;
+  function bind(id, key, isBool) { $(id).onchange = function () { settings[key] = isBool ? this.checked : (key === 'newsCount' ? +this.value : this.value); save('hub.settings', settings); syncSettings(); }; }
+  bind('bdate', 'bDate', true); bind('bweather', 'bWeather', true); bind('bnews', 'bNews', true); bind('bevents', 'bEvents', true); bind('blists', 'bLists', true);
+  bind('bcount', 'newsCount', false); bind('btopic', 'newsTopic', false);
+  $('bpreview').onclick = function () { unlockAudio(); stopSeq(); runBriefing(); };
+  $('newstopic').onchange = function () { settings.newsTopic = this.value; save('hub.settings', settings); syncSettings(); stopSeq(); readNews(this.value, settings.newsCount); };
+  $('newsread').onclick = function () { unlockAudio(); stopSeq(); readNews(settings.newsTopic, settings.newsCount); };
+  $('setwake').onchange = function () {
+    settings.wake = this.checked; save('hub.settings', settings); unlockAudio();
+    if (this.checked) { if (!SR) { say('wakemsg', 'This browser has no voice input. Use Chrome on Android.', true); this.checked = false; settings.wake = false; save('hub.settings', settings); } else { startWake(); } }
+    else { stopWake(); say('wakemsg', 'Wake phrase is off.', ''); }
+  };
+  document.addEventListener('click', function () { if (settings.wake && !wakeRec && !listening) { startWake(); } }, false);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) { } }
   $('setspeak').onchange = function () { settings.speak = this.checked; save('hub.settings', settings); };
   $('setdim').onchange = function () { settings.dim = this.checked; save('hub.settings', settings); tick(); };
   $('setawake').onchange = function () { settings.awake = this.checked; save('hub.settings', settings); if (this.checked) { keepAwake(); } else if (wl) { wl.release(); } };
@@ -1557,7 +1785,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
     sugs[sg].onclick = function () {
       unlockAudio();
       var t = this.getAttribute('data-say');
-      if (t === 'speaker') { pickSpeaker(); } else if (t === 'briefing') { $('brief').onclick(); } else { runCommand(t); }
+      if (t === 'speaker') { pickSpeaker(); } else if (t === 'briefing') { $('brief').onclick(); } else if (t === 'news') { stopSeq(); readNews(settings.newsTopic, settings.newsCount); } else { runCommand(t); }
     };
   }
   document.addEventListener('touchmove', function (e) { if (e.touches && e.touches[0]) { look(e.touches[0].clientX, e.touches[0].clientY); } }, false);
@@ -1570,7 +1798,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
   $('evdate').value = ymd(new Date());
   syncTypeFields(); syncSettings();
   renderTimers(); renderList(); renderHome(); makeBackup();
-  setBot('idle'); setBubble(idleLines()[0], false);
+  setBot('idle'); setBubble(idleLines()[0], false); if (settings.wake) { startWake(); }
   tick(); loadWeather();
   if (media.spotify) { $('spotin').value = media.spotify; loadSpotify(media.spotify, false); }
   if (media.youtube) { $('ytin').value = media.youtube; loadYouTube(media.youtube, false); }
