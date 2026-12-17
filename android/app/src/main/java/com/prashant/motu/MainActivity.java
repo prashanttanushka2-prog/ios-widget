@@ -2,14 +2,18 @@ package com.prashant.motu;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.RecognitionListener;
+import android.speech.RecognitionService;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.view.View;
@@ -28,6 +32,7 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://appassets.androidplatform.net/assets/index.html";
@@ -116,10 +121,16 @@ public class MainActivity extends Activity {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             running = false; js("window.__motuSR.onerror('not-allowed');window.__motuSR.onend();"); return;
         }
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            running = false; js("window.__motuSR.onerror('service-not-allowed');window.__motuSR.onend();"); return;
+        if (sr == null) {
+            ComponentName cn = findService();
+            if (cn != null) {
+                try { sr = SpeechRecognizer.createSpeechRecognizer(this, cn); } catch (Exception e) { sr = null; }
+            }
+            if (sr == null && SpeechRecognizer.isRecognitionAvailable(this)) {
+                try { sr = SpeechRecognizer.createSpeechRecognizer(this); } catch (Exception e) { sr = null; }
+            }
         }
-        if (sr == null) { sr = SpeechRecognizer.createSpeechRecognizer(this); }
+        if (sr == null) { fallbackActivity(); return; }
         sr.setRecognitionListener(new RecognitionListener() {
             public void onReadyForSpeech(Bundle p) { js("window.__motuSR.onstart();"); }
             public void onBeginningOfSpeech() { }
@@ -160,6 +171,52 @@ public class MainActivity extends Activity {
         try { sr.startListening(i); } catch (Exception e) { running = false; js("window.__motuSR.onerror('aborted');window.__motuSR.onend();"); }
     }
 
+    private ComponentName findService() {
+        try {
+            List<ResolveInfo> l = getPackageManager().queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0);
+            ComponentName any = null;
+            for (ResolveInfo r : l) {
+                if (r.serviceInfo == null) { continue; }
+                ComponentName c = new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name);
+                if (r.serviceInfo.packageName.contains("google")) { return c; }
+                if (any == null) { any = c; }
+            }
+            return any;
+        } catch (Exception e) { return null; }
+    }
+
+    private Intent speechIntent() {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        return i;
+    }
+
+    private void fallbackActivity() {
+        Intent i = speechIntent();
+        if (!cont && i.resolveActivity(getPackageManager()) != null) {
+            try {
+                js("window.__motuSR.onstart();");
+                startActivityForResult(i, 77);
+                return;
+            } catch (Exception e) { }
+        }
+        running = false;
+        js("window.__motuSR.onerror('service-not-allowed');window.__motuSR.onend();");
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != 77) { return; }
+        running = false;
+        if (res == RESULT_OK && data != null) {
+            ArrayList<String> l = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (l != null && l.size() > 0) { js("window.__motuSR.onresult(" + JSONObject.quote(l.get(0)) + ",true);"); }
+        }
+        js("window.__motuSR.onend();");
+    }
+
     private void finishOrRestart(long delay) {
         if (cont && running) {
             h.postDelayed(new Runnable() { public void run() { listen(); } }, delay);
@@ -177,6 +234,12 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public String info() {
+            ComponentName c = findService();
+            boolean act = speechIntent().resolveActivity(getPackageManager()) != null;
+            return "recognizer: " + (c == null ? "none" : c.getPackageName()) + ", voice dialog: " + (act ? "yes" : "no") + ", Android " + Build.VERSION.SDK_INT;
+        }
         @JavascriptInterface
         public void start(final String l, final boolean c) {
             runOnUiThread(new Runnable() { public void run() {

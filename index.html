@@ -193,6 +193,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
   #time{font-size:84px}
   .botwrap{width:min(330px,30vw)}
 }
+@media (max-width:760px){.dock button{width:50px}.dock button span{display:none}}
 @media (max-width:520px){.dock button{width:46px}.dock button span{display:none}.app{padding-left:14px;padding-right:14px}}
 
 .nrow{display:block;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.1);color:var(--text);text-decoration:none;font-size:16px;line-height:1.35}
@@ -233,7 +234,7 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.6)}
 #cmdform input{background:#fff;border-color:rgba(160,110,60,.2)}
 .micbtn{background:var(--amber);color:#fff}
 .tile{background:rgba(255,255,255,.75);border:1px solid rgba(160,110,60,.15);box-shadow:0 6px 24px rgba(180,120,60,.12)}
-.dock{background:rgba(255,255,255,.9);border:1px solid rgba(160,110,60,.18);box-shadow:0 10px 36px rgba(150,95,40,.22)}
+.dock{width:max-content;max-width:calc(100vw - 16px);overflow-x:auto;background:rgba(255,255,255,.9);border:1px solid rgba(160,110,60,.18);box-shadow:0 10px 36px rgba(150,95,40,.22)}
 .dock button{background:transparent;color:var(--muted)}
 .dock button:active{background:rgba(224,112,31,.14);color:var(--amber)}
 .scrim{background:rgba(60,35,15,.35)}
@@ -1612,12 +1613,12 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
       handled = true;
       var msgs = {
         'not-allowed': 'The microphone is blocked. Allow it in the browser site settings (the lock icon next to the address), then try again.',
-        'service-not-allowed': 'Voice input is turned off or not available. Check the browser microphone permission and Google voice typing.',
+        'service-not-allowed': 'Voice recognition is not available on this device. Update the Google app and pick it under Settings, Apps, Default apps, Voice input. You can type commands meanwhile.',
         'no-speech': 'I did not hear anything. Tap the mic and try again.',
         'audio-capture': 'No microphone found.',
         'network': 'Voice needs an internet connection.'
       };
-      if (e.error !== 'aborted') { reply(msgs[e.error] || 'Voice input failed (' + e.error + '). You can type the command instead.', true, true); }
+      if (e.error !== 'aborted') { reply((msgs[e.error] || 'Voice input failed (' + e.error + '). You can type the command instead.') + ((e.error === 'service-not-allowed' && window.MotuNative && window.MotuNative.info) ? ' [' + window.MotuNative.info() + ']' : ''), true, true); }
     };
     rec.onend = function () {
       setListening(false);

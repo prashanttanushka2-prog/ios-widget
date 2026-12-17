@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <queries>
         <intent><action android:name="android.speech.RecognitionService"/></intent>
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent>
         <package android:name="com.google.android.apps.chromecast.app"/>
     </queries>
     <application android:label="Motu" android:icon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="true">
