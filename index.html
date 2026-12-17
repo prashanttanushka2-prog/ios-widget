@@ -200,6 +200,19 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
 .toggle{display:flex;align-items:center;min-height:44px}
 .toggle input{margin-right:12px;width:22px;height:22px;flex:none}
 
+/* ---- header: clock beside weather ---- */
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1180px;margin:0 auto 8px}
+.top .clock{text-align:left;padding:0;margin-right:20px}
+.wxtile{margin:0;flex:0 1 480px;min-width:280px}
+.gdays{display:flex;margin-top:12px;border-top:1px solid rgba(160,110,60,.15);padding-top:10px}
+.gd{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:13px}
+.gd b{font-size:13px;color:var(--muted);font-weight:600}
+.gd .ic{font-size:24px;line-height:1.5}
+.gd .hl{font-weight:600}
+.gd .rn{font-size:11px;color:var(--muted)}
+.botwrap{width:min(300px,64vw,30vh)!important}
+@media (min-width:900px){.main{min-height:0;align-items:flex-start}.glance{margin-top:6px}.botwrap{margin-top:0}}
+@media (max-width:700px){.top{justify-content:center}.top .clock{text-align:center;margin-right:0;width:100%}.wxtile{flex:1 1 100%;margin-top:6px}}
 /* ---- light theme ---- */
 :root{--bg:#fff6ea;--card:#ffffff;--line:#f0dcc4;--text:#3d2b1f;--muted:#8c7462;--amber:#e0701f;--bday:#ff7a6b;--anniv:#9a7cf5;--appt:#16b3a0;--bad:#d64545;--ok:#1e9e5a;color-scheme:light}
 html,body{background:var(--bg);color:var(--text)}
@@ -250,9 +263,12 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.6)}
 <div class="banner" id="banner" role="alert"><div id="bannertext"></div><button id="bannerok" type="button">Dismiss</button></div>
 
 <main class="app">
+ <header class="top">
+  <div class="clock"><div><span id="time">--:--</span><span id="ampm"></span></div><div id="date"></div></div>
+  <div class="tile wxtile" data-sheet="weather" role="button" tabindex="0"><div class="gwxrow"><div id="gwx">--</div><div><div id="gwxc">Loading...</div><div id="gwxh" class="muted small"></div></div></div><div id="gdays" class="gdays"></div></div>
+ </header>
  <div class="main">
   <section class="stage" id="stage" data-state="idle" data-sleep="0" aria-label="Assistant">
-   <div class="clock"><div><span id="time">--:--</span><span id="ampm"></span></div><div id="date"></div></div>
    <div class="botwrap">
      <div class="halo"></div><div class="ripple r1"></div><div class="ripple r2"></div>
      <button class="bot" id="bot" type="button" aria-label="Tap to talk to Motu">
@@ -314,9 +330,6 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.6)}
   <aside class="glance" aria-label="At a glance">
    <div class="tile" data-sheet="events" role="button" tabindex="0"><div class="tl">Next up</div>
     <div id="gnext"><div class="gl"><span class="gw"></span><span class="gt"></span></div><div class="gl"><span class="gw"></span><span class="gt"></span></div><div class="gl"><span class="gw"></span><span class="gt"></span></div></div>
-   </div>
-   <div class="tile" data-sheet="weather" role="button" tabindex="0"><div class="tl">Weather</div>
-    <div class="gwxrow"><div id="gwx">--</div><div><div id="gwxc">Loading...</div><div id="gwxh" class="muted small"></div></div></div>
    </div>
    <div class="pair">
     <div class="tile" data-sheet="timers" role="button" tabindex="0"><div class="tl">Timer</div><div id="gtimer">None</div></div>
@@ -1708,6 +1721,19 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+  function wxEmoji(c) {
+    if (c === 0) { return '\u2600\uFE0F'; }
+    if (c <= 2) { return '\uD83C\uDF24\uFE0F'; }
+    if (c === 3) { return '\u2601\uFE0F'; }
+    if (c === 45 || c === 48) { return '\uD83C\uDF2B\uFE0F'; }
+    if (c >= 51 && c <= 57) { return '\uD83C\uDF26\uFE0F'; }
+    if (c >= 61 && c <= 67) { return '\uD83C\uDF27\uFE0F'; }
+    if (c >= 71 && c <= 77) { return '\u2744\uFE0F'; }
+    if (c >= 80 && c <= 82) { return '\uD83C\uDF26\uFE0F'; }
+    if (c === 85 || c === 86) { return '\u2744\uFE0F'; }
+    if (c >= 95) { return '\u26C8\uFE0F'; }
+    return '\uD83C\uDF25\uFE0F';
+  }
   function renderGlance() {
     var items = upcoming(), rows = $('gnext').children, i;
     for (i = 0; i < 3; i++) {
@@ -1723,8 +1749,23 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
     }
     if (lastWx) {
       $('gwx').textContent = Math.round(lastWx.current.temperature_2m) + '\u00B0';
-      $('gwxc').textContent = wxText(lastWx.current.weather_code);
+      $('gwx').setAttribute('title', wxEmoji(lastWx.current.weather_code));
+      $('gwxc').textContent = wxEmoji(lastWx.current.weather_code) + ' ' + wxText(lastWx.current.weather_code);
       $('gwxh').textContent = 'High ' + Math.round(lastWx.daily.temperature_2m_max[0]) + '\u00B0  Low ' + Math.round(lastWx.daily.temperature_2m_min[0]) + '\u00B0  \u00B7 ' + place.name.split(',')[0];
+    }
+    var gd = $('gdays');
+    if (lastWx && lastWx.daily) {
+      gd.innerHTML = '';
+      for (i = 0; i < 4 && i < lastWx.daily.time.length; i++) {
+        var pp = lastWx.daily.time[i].split('-'), dd = new Date(+pp[0], +pp[1] - 1, +pp[2]), cell = document.createElement('div');
+        cell.className = 'gd';
+        cell.innerHTML = '<b></b><span class="ic"></span><span class="hl"></span><span class="rn"></span>';
+        cell.children[0].textContent = i === 0 ? 'Today' : DAYS[dd.getDay()];
+        cell.children[1].textContent = wxEmoji(lastWx.daily.weather_code[i]);
+        cell.children[2].textContent = Math.round(lastWx.daily.temperature_2m_max[i]) + '\u00B0 / ' + Math.round(lastWx.daily.temperature_2m_min[i]) + '\u00B0';
+        cell.children[3].textContent = (lastWx.daily.precipitation_probability_max[i] || 0) + '% rain';
+        gd.appendChild(cell);
+      }
     }
     var active = null;
     for (i = 0; i < timers.length; i++) { if (!active || (!timers[i].done && timers[i].end < active.end)) { active = timers[i]; } }
