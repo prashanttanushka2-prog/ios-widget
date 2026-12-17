@@ -429,6 +429,15 @@ body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
  </div>
 </div>
 
+<script>(function(){if(!window.MotuNative||window.SpeechRecognition){return;}var cur=null;function SR(){this.lang='en-US';this.continuous=false;this.interimResults=false;this.maxAlternatives=1;}
+SR.prototype.start=function(){cur=this;window.MotuNative.start(this.lang,!!this.continuous);};
+SR.prototype.stop=function(){window.MotuNative.stop();};
+SR.prototype.abort=function(){window.MotuNative.abort();};
+window.__motuSR={onstart:function(){if(cur&&cur.onstart){cur.onstart();}},
+onresult:function(t,fin){if(!cur||!cur.onresult){return;}if(!fin&&!cur.interimResults){return;}var r=[{0:{transcript:t,confidence:0.9},length:1,isFinal:!!fin}];cur.onresult({resultIndex:0,results:r});},
+onerror:function(c){if(cur&&cur.onerror){cur.onerror({error:c});}},
+onend:function(){if(cur&&cur.onend){cur.onend();}}};
+window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
 <script>
 (function () {
   'use strict';
