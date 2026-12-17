@@ -18,6 +18,12 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets
           cp index.html android/app/src/main/assets/index.html
+      - name: Fetch offline speech model
+        run: |
+          curl -sSL -o model.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+          unzip -q model.zip
+          mv vosk-model-small-en-us-0.15 android/app/src/main/assets/model-en-us
+          uuidgen > android/app/src/main/assets/model-en-us/uuid
       - name: Build APK
         working-directory: android
         run: gradle --no-daemon assembleRelease

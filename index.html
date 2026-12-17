@@ -764,7 +764,7 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
     var raw = text.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
     var s = norm(raw), m;
     if (!s) { return { intent: 'none' }; }
-    var wk = /^(?:(?:hey|hi|hello|ok|okay)\s+)?(?:good (morning|afternoon|evening)\s+)?(?:motu|moto|mo tu|mo too|mo to)\b[\s,]*(.*)$/.exec(s);
+    var wk = /^(?:(?:hey|hi|hello|ok|okay)\s+)?(?:good (morning|afternoon|evening)\s+)?(?:motu|moto|motto|mo tu|mo too|mo to|mow to|mode too|mode to)\b[\s,]*(.*)$/.exec(s);
     if (wk) {
       var rest = wk[2].replace(/^(?:please\s+)?/, '');
       if (!rest) { return wk[1] ? { intent: 'briefing' } : { intent: 'wake' }; }
@@ -1632,7 +1632,7 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
 
   /* ======================= always-on wake phrase ======================= */
   var wakeRec = null, wakeRun = false, wakeTimer = null;
-  var WAKE_RE = /\b(motu|moto|mo tu|mo too)\b/i;
+  var WAKE_RE = /\b(motu|moto|motto|mo tu|mo too|mo to|mow to|mode too|mode to)\b/i, GM_RE = /\bgood (morning|afternoon|evening)\b/i, quietUntil = 0;
   function stopWake() {
     wakeRun = false;
     if (wakeTimer) { window.clearTimeout(wakeTimer); wakeTimer = null; }
@@ -1647,7 +1647,8 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
       for (var i = e.resultIndex; i < e.results.length; i++) {
         if (!e.results[i].isFinal) { continue; }
         var txt = e.results[i][0].transcript;
-        if (WAKE_RE.test(txt)) { unlockAudio(); lastTouch = new Date().getTime(); runCommand(txt); }
+        var talking = (botState === 'speaking' || botState === 'alert' || new Date().getTime() < quietUntil);
+        if (WAKE_RE.test(txt) || (!talking && GM_RE.test(txt))) { unlockAudio(); lastTouch = new Date().getTime(); runCommand(txt); }
       }
     };
     r.onerror = function (e) {
@@ -1759,6 +1760,7 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;})();</script>
     $('eyes').setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
   }
   function setBot(state) {
+    if ((botState === 'speaking' || botState === 'alert') && state !== botState) { quietUntil = new Date().getTime() + 1800; }
     botState = state;
     $('stage').setAttribute('data-state', state);
     if (mouthTimer) { window.clearInterval(mouthTimer); mouthTimer = null; }

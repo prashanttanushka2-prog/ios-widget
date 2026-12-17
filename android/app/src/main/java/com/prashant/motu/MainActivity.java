@@ -30,6 +30,12 @@ import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
 
 import org.json.JSONObject;
+import org.vosk.Model;
+import org.vosk.Recognizer;
+import org.vosk.android.SpeechService;
+import org.vosk.android.StorageService;
+
+import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +47,9 @@ public class MainActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private boolean cont = false, running = false;
     private String lang = "en-US";
+    private Model voskModel;
+    private SpeechService voskSvc;
+    private boolean voskLoading = false;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -109,6 +118,7 @@ public class MainActivity extends Activity {
 
     private void killRecognizer() {
         running = false;
+        if (voskSvc != null) { try { voskSvc.cancel(); voskSvc.shutdown(); } catch (Exception e) { } voskSvc = null; }
         h.removeCallbacksAndMessages(null);
         if (sr != null) {
             try { sr.setRecognitionListener(null); sr.cancel(); sr.destroy(); } catch (Exception e) { }
@@ -130,7 +140,7 @@ public class MainActivity extends Activity {
                 try { sr = SpeechRecognizer.createSpeechRecognizer(this); } catch (Exception e) { sr = null; }
             }
         }
-        if (sr == null) { fallbackActivity(); return; }
+        if (sr == null) { startVosk(); return; }
         sr.setRecognitionListener(new RecognitionListener() {
             public void onReadyForSpeech(Bundle p) { js("window.__motuSR.onstart();"); }
             public void onBeginningOfSpeech() { }
@@ -169,6 +179,73 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
         try { sr.startListening(i); } catch (Exception e) { running = false; js("window.__motuSR.onerror('aborted');window.__motuSR.onend();"); }
+    }
+
+    private String jsonField(String s, String name) {
+        try { return new JSONObject(s).optString(name, ""); } catch (Exception e) { return ""; }
+    }
+
+    private void emitText(String t, boolean fin) {
+        js("window.__motuSR.onresult(" + JSONObject.quote(t) + "," + fin + ");");
+    }
+
+    private void endVosk() {
+        running = false;
+        final SpeechService svc = voskSvc;
+        voskSvc = null;
+        if (svc != null) {
+            h.post(new Runnable() { public void run() { try { svc.cancel(); svc.shutdown(); } catch (Exception e) { } } });
+        }
+        js("window.__motuSR.onend();");
+    }
+
+    private void startVosk() {
+        if (voskModel == null) {
+            if (voskLoading) { return; }
+            voskLoading = true;
+            js("var hh=document.getElementById('heard');if(hh){hh.textContent='Preparing offline voice (first time only)...';}");
+            StorageService.unpack(this, "model-en-us", "model",
+                new StorageService.Callback<Model>() {
+                    public void onComplete(Model m) { voskModel = m; voskLoading = false; if (running) { beginVosk(); } }
+                },
+                new StorageService.Callback<IOException>() {
+                    public void onComplete(IOException e) { voskLoading = false; fallbackActivity(); }
+                });
+            return;
+        }
+        beginVosk();
+    }
+
+    private void beginVosk() {
+        final boolean c = cont;
+        try {
+            Recognizer rec = new Recognizer(voskModel, 16000.0f);
+            voskSvc = new SpeechService(rec, 16000.0f);
+            org.vosk.android.RecognitionListener l = new org.vosk.android.RecognitionListener() {
+                public void onPartialResult(String hyp) {
+                    String t = jsonField(hyp, "partial");
+                    if (t.length() > 0) { emitText(t, false); }
+                }
+                public void onResult(String hyp) {
+                    String t = jsonField(hyp, "text");
+                    if (t.length() == 0) { return; }
+                    emitText(t, true);
+                    if (!c) { endVosk(); }
+                }
+                public void onFinalResult(String hyp) {
+                    String t = jsonField(hyp, "text");
+                    if (t.length() > 0 && running) { emitText(t, true); }
+                    endVosk();
+                }
+                public void onError(Exception e) { js("window.__motuSR.onerror('audio-capture');"); endVosk(); }
+                public void onTimeout() { js("window.__motuSR.onerror('no-speech');"); endVosk(); }
+            };
+            js("window.__motuSR.onstart();");
+            if (c) { voskSvc.startListening(l); } else { voskSvc.startListening(l, 9000); }
+        } catch (IOException e) {
+            voskSvc = null;
+            fallbackActivity();
+        }
     }
 
     private ComponentName findService() {
@@ -253,7 +330,8 @@ public class MainActivity extends Activity {
         public void stop() {
             runOnUiThread(new Runnable() { public void run() {
                 cont = false;
-                if (sr != null) { try { sr.stopListening(); } catch (Exception e) { } }
+                if (voskSvc != null) { try { voskSvc.stop(); } catch (Exception e) { } }
+                else if (sr != null) { try { sr.stopListening(); } catch (Exception e) { } }
             } });
         }
         @JavascriptInterface
