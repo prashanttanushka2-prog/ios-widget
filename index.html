@@ -3,27 +3,24 @@
 <head>
 <meta charset="utf-8">
 <title>Home hub</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1e">
 <style>
-/* Layout idea: a dark control column for a tablet on a stand. A voice bar sits under the clock,
-   then two columns of cards that stack on narrow screens. */
-:root{--bg:#0e1626;--card:#16213a;--line:#25345a;--text:#e9eef8;--muted:#94a4c4;--amber:#f5b942;--bday:#ff8f7a;--anniv:#b9a2ff;--appt:#4ed6c4;--bad:#ff7b7b;--ok:#7fe3a0}
+:root{--bg:#0a0f1e;--card:#16213a;--line:#25345a;--text:#eef2fb;--muted:#9aaacb;--amber:#f5b942;--bday:#ff8f7a;--anniv:#b9a2ff;--appt:#4ed6c4;--bad:#ff7b7b;--ok:#7fe3a0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);color-scheme:dark}
-body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;padding:12px 12px 40px;transition:filter .6s}
-body.night{filter:brightness(.38)}
-.wrap{max-width:560px;margin:0 auto}
+body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;min-height:100%}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
 p{margin:0}
-button,input,select,textarea{font:inherit;color:var(--text);-webkit-appearance:none;appearance:none;border-radius:10px}
-input[type=text],input[type=date],input[type=time],select,textarea{width:100%;background:#0e1830;border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px}
+button,input,select,textarea{font:inherit;color:var(--text);-webkit-appearance:none;appearance:none;border-radius:12px}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;background:#0c1530;border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px}
 textarea{min-height:90px;font-family:Menlo,monospace;font-size:12px}
 button{background:#22345c;border:0;padding:10px 14px;min-height:44px;font-weight:600;cursor:pointer}
 button:active{background:#2d4478}
 button.primary{background:var(--amber);color:#1a1405}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
-:focus{outline:2px solid var(--amber);outline-offset:1px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
 .muted{color:var(--muted)}
 .small{font-size:13px}
 .row{display:flex;align-items:center}
@@ -33,30 +30,9 @@ a{color:var(--amber)}
 .msg.err{color:var(--bad)}
 .msg.ok{color:var(--ok)}
 details summary{min-height:44px;line-height:44px;color:var(--muted);cursor:pointer}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<style>
-.clock{text-align:center;padding:10px 0 12px}
-#time{font-size:72px;font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#ampm{font-size:20px;font-weight:500;color:var(--muted);margin-left:6px}
-#date{font-size:18px;color:var(--muted);margin-top:6px}
-.voice{display:flex;align-items:center}
-.micbtn{width:64px;height:64px;min-height:64px;border-radius:50%;padding:0;flex:none;margin-right:12px;background:var(--amber);color:#1a1405;display:flex;align-items:center;justify-content:center}
-.micbtn.live{background:var(--bad);color:#fff;animation:pulse 1.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,123,123,.6)}100%{box-shadow:0 0 0 18px rgba(255,123,123,0)}}
-.cmdrow{display:flex;margin-top:8px}
-.cmdrow input{margin-right:8px}
-#heard{font-size:15px;min-height:22px;color:var(--text)}
-#reply{font-size:14px;min-height:20px;color:var(--ok)}
-#reply.err{color:var(--bad)}
-.confirm{margin-top:10px;padding:12px;border-radius:12px;background:#1d2d52;display:none}
-.confirm .btns{display:flex;margin-top:10px}
-.confirm .btns button{flex:1;margin-right:8px}
-.confirm .btns button:last-child{margin-right:0}
-.banner{display:none;margin-bottom:12px;padding:12px 14px;border-radius:14px;background:var(--amber);color:#1a1405;font-weight:700}
-.banner button{margin-top:8px;background:#1a1405;color:var(--amber);min-height:36px;padding:4px 14px}
 .chips{display:flex;flex-wrap:wrap;margin:-3px}
-.chip{margin:3px;font-size:13px;padding:6px 10px;border-radius:20px;background:#0e1830;border:1px solid var(--line);color:var(--muted)}
+.chip{margin:3px;font-size:13px;padding:6px 10px;border-radius:20px;background:#0c1530;border:1px solid var(--line);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
 .wx-top{display:flex;align-items:flex-end;justify-content:space-between}
@@ -118,54 +94,181 @@ audio{width:100%;margin-top:8px;display:none}
 .hedit input,.hedit select{margin-bottom:6px}
 .toggle{display:flex;align-items:center;min-height:44px}
 .toggle input{width:24px;height:24px;min-height:24px;margin:0 12px 0 0;-webkit-appearance:checkbox;appearance:auto}
-@media (min-width:700px){
-  body{padding:20px 24px 48px}
-  .wrap{max-width:1100px}
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-  #time{font-size:104px}
-  #date{font-size:22px}
-  .card{padding:18px}
+</style>
+<style>
+/* Layout idea: a glowing bot on a dark aurora. Left: clock, bot, speech bubble, quick asks.
+   Right: glass tiles. A dock opens full panels as bottom sheets. */
+.aurora{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;background:radial-gradient(60% 50% at 18% 8%,rgba(108,140,255,.30),transparent 70%),radial-gradient(50% 50% at 86% 24%,rgba(178,124,255,.22),transparent 70%),radial-gradient(60% 50% at 60% 98%,rgba(92,240,200,.14),transparent 70%);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+body.night .app,body.night .aurora,body.night .dock{filter:brightness(.4)}
+.app{position:relative;z-index:1;min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 22px 130px}
+.main{max-width:1180px;margin:0 auto;display:flex;flex-direction:column}
+.stage{display:flex;flex-direction:column;align-items:center;--accent:#8fb2ff;--accent-soft:rgba(143,178,255,.28);--g1:rgba(108,140,255,.9);--g2:rgba(178,124,255,.8)}
+.stage[data-state=listening]{--accent:#ffb36b;--accent-soft:rgba(255,179,107,.3);--g1:rgba(255,138,92,.9);--g2:rgba(255,207,92,.8)}
+.stage[data-state=thinking]{--accent:#7cf0ff;--accent-soft:rgba(124,240,255,.28);--g1:rgba(124,240,255,.85);--g2:rgba(108,140,255,.85)}
+.stage[data-state=speaking]{--accent:#6df2cb;--accent-soft:rgba(109,242,203,.28);--g1:rgba(92,240,200,.85);--g2:rgba(108,198,255,.8)}
+.stage[data-state=alert]{--accent:#ffcf5c;--accent-soft:rgba(255,207,92,.3);--g1:rgba(255,207,92,.95);--g2:rgba(255,108,108,.85)}
+.clock{text-align:center;padding:2px 0 0}
+#time{font-size:62px;font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#ampm{font-size:20px;font-weight:500;color:var(--muted);margin-left:6px}
+#date{font-size:18px;color:var(--muted);margin-top:4px}
+.botwrap{position:relative;width:min(300px,64vw);aspect-ratio:240/250;margin:10px 0 2px}
+.halo{position:absolute;left:-20%;top:-14%;width:140%;height:132%;border-radius:50%;background:radial-gradient(circle at 35% 40%,var(--g1),transparent 55%),radial-gradient(circle at 65% 60%,var(--g2),transparent 58%);filter:blur(34px);opacity:.5;animation:breathe 5s ease-in-out infinite;transition:opacity .4s}
+.stage[data-state=speaking] .halo,.stage[data-state=alert] .halo{animation-duration:1.3s;opacity:.85}
+.stage[data-state=listening] .halo{animation-duration:1.8s;opacity:.75}
+.stage[data-sleep="1"] .halo{opacity:.25;animation-duration:9s}
+@keyframes breathe{0%,100%{transform:scale(.94)}50%{transform:scale(1.06)}}
+.ripple{position:absolute;left:8%;top:8%;right:8%;bottom:8%;border-radius:50%;border:2px solid var(--accent);opacity:0}
+.stage[data-state=listening] .ripple{animation:ripple 2s ease-out infinite}
+.stage[data-state=listening] .ripple.r2{animation-delay:1s}
+@keyframes ripple{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.botwrap .bot{position:absolute;left:0;top:0;width:100%;height:100%;min-height:0;padding:0;background:none;border:0;cursor:pointer;border-radius:50%}
+.bot svg{display:block;width:100%;height:100%;overflow:visible;animation:bob 4.5s ease-in-out infinite}
+.stage[data-state=alert] .bot svg{animation:wiggle .5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.eye{fill:var(--accent);transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite;filter:drop-shadow(0 0 6px var(--accent))}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.stage[data-sleep="1"] .eye{animation:none;transform:scaleY(.08)}
+#mouth{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px var(--accent))}
+#mouth.open{fill:var(--accent-soft)}
+.ant{fill:var(--accent);filter:drop-shadow(0 0 8px var(--accent))}
+#heard{font-size:14px;color:var(--muted);min-height:20px;margin-top:12px;text-align:center;font-style:italic}
+#bubble{position:relative;width:100%;max-width:580px;margin-top:8px;padding:16px 22px;border-radius:28px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);min-height:68px;display:flex;align-items:center;justify-content:center;text-align:center}
+#bubble::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-9px;width:16px;height:16px;background:#1d2747;border-left:1px solid rgba(255,255,255,.15);border-top:1px solid rgba(255,255,255,.15);transform:rotate(45deg);border-radius:4px 0 0 0}
+#bubble.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.97);opacity:.4}100%{transform:scale(1);opacity:1}}
+#reply{font-size:21px;line-height:1.3;font-weight:500;position:relative}
+#reply.err{color:#ffb4b4}
+.confirm{display:none;width:100%;max-width:580px;margin-top:12px;padding:14px 16px;border-radius:22px;background:rgba(245,185,66,.14);border:1px solid rgba(245,185,66,.45)}
+.confirm .btns{display:flex;margin-top:10px}
+.confirm .btns button{flex:1;margin-right:8px}
+.confirm .btns button:last-child{margin-right:0}
+.sugs{display:flex;flex-wrap:wrap;justify-content:center;margin:10px 0 0;max-width:620px}
+.sugs button{margin:4px;min-height:40px;padding:6px 15px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);font-weight:500;font-size:14px}
+.askbar{display:flex;align-items:center;width:100%;max-width:580px;margin-top:12px}
+.micbtn{width:58px;height:58px;min-height:58px;border-radius:50%;padding:0;flex:none;margin-right:10px;background:var(--amber);color:#1a1405;display:flex;align-items:center;justify-content:center}
+.micbtn.live{background:var(--bad);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,123,123,.6)}100%{box-shadow:0 0 0 18px rgba(255,123,123,0)}}
+#cmdform{flex:1;display:flex}
+#cmdform input{margin-right:8px;border-radius:29px;padding-left:18px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+#cmdform button{border-radius:29px;padding:10px 20px}
+.glance{margin-top:22px;display:flex;flex-direction:column}
+.tile{padding:16px 18px;border-radius:26px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);margin-bottom:14px;cursor:pointer}
+.tl{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.gl{display:flex;align-items:baseline;padding:5px 0}
+.gw{width:94px;flex:none;color:var(--amber);font-weight:700;font-size:14px}
+.gt{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.gwxrow{display:flex;align-items:center}
+#gwx{font-size:52px;font-weight:200;line-height:1;margin-right:16px}
+#gwxc{font-size:18px;font-weight:600}
+.pair{display:flex}
+.pair .tile{flex:1;min-width:0}
+.pair .tile:first-child{margin-right:14px}
+#gtimer{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums}
+#gmusic{font-size:15px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;padding:8px;border-radius:32px;background:rgba(20,28,52,.74);border:1px solid rgba(255,255,255,.15);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.dock button{background:transparent;border:0;min-height:58px;width:70px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:11px;font-weight:600;border-radius:22px}
+.dock button svg{width:26px;height:26px;margin-bottom:3px}
+.dock button:active{background:rgba(255,255,255,.12);color:#fff}
+.scrim{position:fixed;left:0;top:0;right:0;bottom:0;z-index:30;background:rgba(3,6,16,.62);opacity:0;visibility:hidden;transition:opacity .25s}
+.scrim.open{opacity:1;visibility:visible}
+.sheet{position:fixed;left:50%;bottom:0;z-index:31;width:min(780px,100%);max-height:88vh;display:flex;flex-direction:column;transform:translate(-50%,105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s;background:#101830;border-radius:30px 30px 0 0;border:1px solid rgba(255,255,255,.13);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.sheet.open{transform:translate(-50%,0);visibility:visible}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 8px}
+.sheet-title{font-size:24px;font-weight:700}
+#sheetbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 18px calc(26px + env(safe-area-inset-bottom))}
+.sheet .card{background:rgba(255,255,255,.05)}
+.panel{display:none}
+.banner{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;width:min(560px,92vw);padding:14px 18px;border-radius:22px;background:var(--amber);color:#1a1405;font-weight:700;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.banner button{margin-top:8px;background:#1a1405;color:var(--amber);min-height:36px;padding:4px 14px}
+@media (min-width:900px){
+  .main{flex-direction:row;align-items:center;min-height:calc(100vh - 160px)}
+  .stage{flex:1.35;padding-right:24px}
+  .glance{flex:1;max-width:430px;margin-top:0}
+  #time{font-size:84px}
+  .botwrap{width:min(330px,30vw)}
 }
+@media (max-width:520px){.dock button{width:46px}.dock button span{display:none}.app{padding-left:14px;padding-right:14px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<div class="clock">
-  <div><span id="time">--:--</span><span id="ampm"></span></div>
-  <div id="date"></div>
-</div>
-
+<div class="aurora" aria-hidden="true"></div>
 <div class="banner" id="banner" role="alert"><div id="bannertext"></div><button id="bannerok" type="button">Dismiss</button></div>
 
-<section class="card" aria-label="Voice and commands">
-  <div class="voice">
-    <button id="mic" class="micbtn" type="button" aria-label="Talk to the hub">
-      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
-    </button>
-    <div class="grow">
-      <div id="heard" class="muted">Tap the mic and say a command.</div>
-      <div id="reply" aria-live="polite"></div>
-    </div>
-  </div>
-  <form id="cmdform" class="cmdrow" autocomplete="off">
-    <input id="cmdin" type="text" placeholder="Or type a command" autocapitalize="off" autocorrect="off" aria-label="Type a command">
-    <button type="submit">Go</button>
-  </form>
-  <div class="confirm" id="confirm">
+<main class="app">
+ <div class="main">
+  <section class="stage" id="stage" data-state="idle" data-sleep="0" aria-label="Assistant">
+   <div class="clock"><div><span id="time">--:--</span><span id="ampm"></span></div><div id="date"></div></div>
+   <div class="botwrap">
+     <div class="halo"></div><div class="ripple r1"></div><div class="ripple r2"></div>
+     <button class="bot" id="bot" type="button" aria-label="Tap to talk to Hubby">
+      <svg viewBox="0 0 240 250" aria-hidden="true">
+       <defs>
+        <radialGradient id="hg" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#5f71c4"/><stop offset=".55" stop-color="#2b3770"/><stop offset="1" stop-color="#111936"/></radialGradient>
+        <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9bdff"/><stop offset="1" stop-color="#cfa3ff"/></linearGradient>
+       </defs>
+       <ellipse cx="120" cy="242" rx="58" ry="6" fill="#000" opacity=".35"/>
+       <line x1="120" y1="38" x2="120" y2="22" stroke="#7b88c8" stroke-width="4" stroke-linecap="round"/>
+       <circle class="ant" cx="120" cy="15" r="8"/>
+       <rect x="14" y="112" width="16" height="42" rx="8" fill="#2b3770"/>
+       <rect x="210" y="112" width="16" height="42" rx="8" fill="#2b3770"/>
+       <circle cx="120" cy="130" r="94" fill="url(#hg)"/>
+       <circle cx="120" cy="130" r="94" fill="none" stroke="url(#rg)" stroke-width="2.5" opacity=".75"/>
+       <path d="M56 84 Q84 52 128 47" stroke="#fff" stroke-opacity=".2" stroke-width="7" fill="none" stroke-linecap="round"/>
+       <rect x="46" y="80" width="148" height="104" rx="46" fill="#0a1226"/>
+       <g id="eyes"><rect class="eye" x="78" y="102" width="26" height="38" rx="13"/><rect class="eye" x="136" y="102" width="26" height="38" rx="13"/></g>
+       <ellipse cx="66" cy="152" rx="11" ry="6" fill="#ff8fb0" opacity=".22"/>
+       <ellipse cx="174" cy="152" rx="11" ry="6" fill="#ff8fb0" opacity=".22"/>
+       <path id="mouth" d="M100 158 Q120 172 140 158"/>
+      </svg>
+     </button>
+   </div>
+   <div id="heard">Tap Hubby or the mic and say a command.</div>
+   <div id="bubble"><div id="reply" aria-live="polite"></div></div>
+   <div class="confirm" id="confirm">
     <div id="confirmtext"></div>
     <div class="btns"><button id="confirmyes" class="primary" type="button">Add it</button><button id="confirmno" class="ghost" type="button">Cancel</button></div>
-  </div>
-  <details style="margin-top:6px">
-    <summary>What can I say?</summary>
-    <div class="chips" id="examples"></div>
-    <p class="small muted" style="margin-top:10px">Voice works in a normal Safari tab. Apple does not allow it from a Home Screen icon, so use the box above with the keyboard's microphone key if you launch from the icon. It also needs Dictation turned on in Settings, General, Keyboard.</p>
-  </details>
-</section>
+   </div>
+   <div class="sugs">
+    <button type="button" data-say="What's coming up?">What's coming up?</button>
+    <button type="button" data-say="What's the weather?">Weather</button>
+    <button type="button" data-say="Set a timer for 10 minutes">10 minute timer</button>
+    <button type="button" data-say="briefing">Read my briefing</button>
+   </div>
+   <div class="askbar">
+    <button id="mic" class="micbtn" type="button" aria-label="Talk to the hub">
+     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+    </button>
+    <form id="cmdform" autocomplete="off">
+     <input id="cmdin" type="text" placeholder="Or type a command" autocapitalize="off" autocorrect="off" aria-label="Type a command">
+     <button type="submit">Go</button>
+    </form>
+   </div>
+  </section>
 
-<div class="cols"><div class="col">
+  <aside class="glance" aria-label="At a glance">
+   <div class="tile" data-sheet="events" role="button" tabindex="0"><div class="tl">Next up</div>
+    <div id="gnext"><div class="gl"><span class="gw"></span><span class="gt"></span></div><div class="gl"><span class="gw"></span><span class="gt"></span></div><div class="gl"><span class="gw"></span><span class="gt"></span></div></div>
+   </div>
+   <div class="tile" data-sheet="weather" role="button" tabindex="0"><div class="tl">Weather</div>
+    <div class="gwxrow"><div id="gwx">--</div><div><div id="gwxc">Loading...</div><div id="gwxh" class="muted small"></div></div></div>
+   </div>
+   <div class="pair">
+    <div class="tile" data-sheet="timers" role="button" tabindex="0"><div class="tl">Timer</div><div id="gtimer">None</div></div>
+    <div class="tile" data-sheet="music" role="button" tabindex="0"><div class="tl">Music</div><div id="gmusic"></div></div>
+   </div>
+  </aside>
+ </div>
+</main>
 
-<section class="card" id="wxcard" aria-label="Weather">
+<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
+ <div class="sheet-head"><div class="sheet-title" id="sheettitle"></div><button id="sheetclose" class="primary" type="button">Done</button></div>
+ <div id="sheetbody">
+  <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
     <button id="brief" class="ghost" type="button" style="min-height:36px;padding:4px 12px">Read my briefing</button>
@@ -180,9 +283,8 @@ audio{width:100%;margin-top:8px;display:none}
     <button id="placebtn" type="button">Set</button>
   </div>
   <div class="msg" id="wxmsg"></div>
-</section>
-
-<section class="card" aria-label="Upcoming events">
+</section></div>
+  <div class="panel" id="p-events"><section class="card" aria-label="Upcoming events">
   <h2>Coming up</h2>
   <ul id="events"></ul>
   <button id="showall" class="ghost" type="button" style="display:none;width:100%;margin-top:6px"></button>
@@ -211,9 +313,8 @@ audio{width:100%;margin-top:8px;display:none}
     <input id="icsfile" type="file" accept=".ics,text/calendar">
     <div class="msg" id="icsmsg"></div>
   </details>
-</section>
-
-<section class="card" aria-label="Timers">
+</section></div>
+  <div class="panel" id="p-timers"><section class="card" aria-label="Timers">
   <h2>Timers</h2>
   <div id="timers"></div>
   <p class="empty" id="notimers">No timers running. Say "set a timer for 10 minutes".</p>
@@ -224,11 +325,8 @@ audio{width:100%;margin-top:8px;display:none}
     <button type="button" data-min="30">30 min</button>
     <button type="button" data-min="60">1 hour</button>
   </div>
-</section>
-
-</div><div class="col">
-
-<section class="card" aria-label="Music">
+</section></div>
+  <div class="panel" id="p-music"><section class="card" aria-label="Music">
   <h2>Music</h2>
   <div class="row np" id="np">
     <img class="art" id="npart" alt="" width="72" height="72">
@@ -241,9 +339,7 @@ audio{width:100%;margin-top:8px;display:none}
   </div>
   <div class="msg" id="songmsg">Plays a 30 second preview. Open the full song in Spotify or YouTube from the links.</div>
   <ul id="tracks"></ul>
-</section>
-
-<section class="card" aria-label="Spotify">
+</section><section class="card" aria-label="Spotify">
   <h2>Spotify player</h2>
   <div class="linkrow">
     <input id="spotin" type="text" placeholder="Paste a Spotify playlist or album link" autocapitalize="off" autocorrect="off">
@@ -252,9 +348,7 @@ audio{width:100%;margin-top:8px;display:none}
   <div class="msg" id="spotmsg"></div>
   <div class="embed" id="spotembed" style="display:none"></div>
   <p class="small" id="spotopen" style="margin-top:8px"></p>
-</section>
-
-<section class="card" aria-label="YouTube">
+</section><section class="card" aria-label="YouTube">
   <h2>YouTube</h2>
   <div class="linkrow">
     <input id="ytin" type="text" placeholder="Paste a YouTube link" autocapitalize="off" autocorrect="off">
@@ -263,9 +357,8 @@ audio{width:100%;margin-top:8px;display:none}
   <div class="msg" id="ytmsg"></div>
   <div class="embed" id="ytembed" style="display:none"></div>
   <p class="small" id="ytopen" style="margin-top:8px"></p>
-</section>
-
-<section class="card" aria-label="Lists">
+</section></div>
+  <div class="panel" id="p-lists"><section class="card" aria-label="Lists">
   <h2>Lists</h2>
   <div class="tabs">
     <button id="tabshop" class="on" type="button">Shopping</button>
@@ -277,9 +370,8 @@ audio{width:100%;margin-top:8px;display:none}
     <button type="submit">Add</button>
   </form>
   <button id="listclear" class="ghost" type="button" style="margin-top:8px;min-height:36px;padding:4px 12px">Clear checked items</button>
-</section>
-
-<section class="card" aria-label="Home controls">
+</section></div>
+  <div class="panel" id="p-home"><section class="card" aria-label="Home controls">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Home controls</h2>
     <button id="hedit" class="ghost" type="button" style="min-height:36px;padding:4px 12px">Edit</button>
@@ -287,9 +379,8 @@ audio{width:100%;margin-top:8px;display:none}
   <div class="homegrid" id="homegrid"></div>
   <div class="msg" id="homemsg"></div>
   <p class="small muted">Each button calls a web link you choose (IFTTT, Home Assistant or similar). You can also say its name, like "turn on the lights".</p>
-</section>
-
-<section class="card" aria-label="Settings">
+</section></div>
+  <div class="panel" id="p-settings"><section class="card" aria-label="Settings">
   <h2>Settings</h2>
   <label class="toggle"><input id="setspeak" type="checkbox">Speak answers out loud</label>
   <label class="toggle"><input id="setdim" type="checkbox">Dim the screen from 10 pm to 6 am (tap to wake)</label>
@@ -306,8 +397,13 @@ audio{width:100%;margin-top:8px;display:none}
     <div class="msg" id="bkmsg"></div>
   </details>
 </section>
-
-</div></div>
+   <section class="card" aria-label="Help">
+    <h2>What can I say?</h2>
+    <div class="chips" id="examples"></div>
+    <p class="small muted" style="margin-top:12px">Voice works in a normal Safari tab. Apple does not allow it from a Home Screen icon, so use the box with the keyboard's microphone key if you launch from the icon. It also needs Dictation turned on in Settings, General, Keyboard.</p>
+   </section>
+  </div>
+ </div>
 </div>
 
 <script>
@@ -584,14 +680,19 @@ audio{width:100%;margin-top:8px;display:none}
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US'; u.rate = 1;
+      u.onend = u.onerror = function () { if (botState === 'speaking') { setBot('idle'); } };
       window.speechSynthesis.speak(u);
     } catch (e) { }
   }
+  var lastTouch = new Date().getTime();
   function reply(text, isErr, silent) {
-    var r = $('reply');
-    r.textContent = text;
-    r.className = isErr ? 'err' : '';
-    if (!silent) { speak(text); }
+    lastTouch = new Date().getTime();
+    setBubble(text, isErr);
+    if (silent || !text) { setBot('idle'); return; }
+    var canSpeak = settings.speak && window.speechSynthesis;
+    var est = Math.min(9000, 800 + text.length * 70);
+    botTalk(canSpeak ? est + 4000 : est);
+    speak(text);
   }
 
   /* ======================= clock, banner, night mode ======================= */
@@ -608,6 +709,9 @@ audio{width:100%;margin-top:8px;display:none}
     var hr = d.getHours();
     var night = settings.dim && (hr >= 22 || hr < 6) && (new Date().getTime() - touchedAt > 60000);
     document.body.className = night ? 'night' : '';
+    $('stage').setAttribute('data-sleep', night ? '1' : '0');
+    if (night !== sleeping) { sleeping = night; setBot(botState); }
+    renderGlance();
     checkSoon(d);
     tickTimers();
   }
@@ -625,7 +729,7 @@ audio{width:100%;margin-top:8px;display:none}
       if (mins >= 0 && mins <= 30) {
         notified[ev.id] = true;
         var msg = ev.title + (mins === 0 ? ' is starting now.' : ' starts in ' + mins + ' minutes, at ' + time12(ev.time) + '.');
-        showBanner(msg); beep(3); speak(msg);
+        showBanner(msg); beep(3); setBubble(msg, false); speak(msg);
       }
     }
   }
@@ -885,6 +989,7 @@ audio{width:100%;margin-top:8px;display:none}
         t.done = true; changed = true;
         beep(5); speak('Your ' + speakDur(t.secs) + ' timer is done.');
         showBanner('Timer done: ' + speakDur(t.secs));
+        botAlert('Timer done: ' + speakDur(t.secs));
       }
     }
     if (changed) { save('hub.timers', timers); renderTimers(); return; }
@@ -1161,8 +1266,10 @@ audio{width:100%;margin-top:8px;display:none}
     $('heard').textContent = text ? '“' + text + '”' : '';
     $('heard').className = '';
     var c = parseCommand(text, new Date(), buttons);
+    lastTouch = new Date().getTime();
+    setBot('thinking');
     switch (c.intent) {
-      case 'none': return;
+      case 'none': setBot('idle'); return;
       case 'confirm': confirmPending(); return;
       case 'cancel': if (pending) { hideConfirm(); reply('Cancelled.', false); } else { reply('Nothing to cancel.', false, true); } return;
       case 'stopmusic': try { player.pause(); } catch (e) { } reply('Music stopped.', false); return;
@@ -1204,6 +1311,7 @@ audio{width:100%;margin-top:8px;display:none}
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false;
   function setListening(on) {
     listening = on;
+    setBot(on ? 'listening' : 'idle');
     $('mic').className = 'micbtn' + (on ? ' live' : '');
     $('mic').setAttribute('aria-label', on ? 'Stop listening' : 'Talk to the hub');
   }
@@ -1222,7 +1330,7 @@ audio{width:100%;margin-top:8px;display:none}
     rec = new SR();
     rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
     var finalText = '', handled = false;
-    rec.onstart = function () { setListening(true); $('heard').textContent = 'Listening...'; $('heard').className = 'muted'; reply('', false, true); };
+    rec.onstart = function () { setListening(true); $('heard').textContent = 'Listening...'; $('heard').className = 'muted'; setBubble('I am listening...', false); };
     rec.onresult = function (e) {
       var txt = '', fin = false;
       for (var i = e.resultIndex; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) { fin = true; } }
@@ -1281,6 +1389,114 @@ audio{width:100%;margin-top:8px;display:none}
     $('setawake').checked = !!settings.awake;
   }
 
+  /* ======================= bot, glance tiles, sheets ======================= */
+  var MOUTH = {
+    smile: 'M100 158 Q120 172 140 158', flat: 'M106 160 L134 160', sleep: 'M110 160 Q120 164 130 160',
+    o: 'M112 162 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0', t1: 'M104 156 Q120 168 136 156 Q120 162 104 156Z', t2: 'M102 154 Q120 182 138 154 Q120 160 102 154Z'
+  };
+  var botState = 'idle', mouthTimer = null, speakTimer = null, mouthFlip = 0, lookX = 0, lookY = 0, sleeping = false, sheetOpen = false, idleIdx = 0;
+  function setMouth(name, open) {
+    var m = $('mouth'); m.setAttribute('d', MOUTH[name]); m.setAttribute('class', open ? 'open' : '');
+  }
+  function applyLook() {
+    var x = lookX, y = lookY;
+    if (botState === 'thinking') { x = 9; y = -8; }
+    $('eyes').setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+  }
+  function setBot(state) {
+    botState = state;
+    $('stage').setAttribute('data-state', state);
+    if (mouthTimer) { window.clearInterval(mouthTimer); mouthTimer = null; }
+    if (state === 'speaking' || state === 'alert') {
+      mouthTimer = window.setInterval(function () { mouthFlip = (mouthFlip + 1) % 4; setMouth(['t1', 't2', 't1', 'smile'][mouthFlip], mouthFlip !== 3); }, 140);
+    } else if (state === 'listening') { setMouth('o', true); }
+    else if (state === 'thinking') { setMouth('flat', false); }
+    else { setMouth(sleeping ? 'sleep' : 'smile', false); }
+    applyLook();
+  }
+  function botTalk(ms) {
+    setBot('speaking');
+    if (speakTimer) { window.clearTimeout(speakTimer); }
+    speakTimer = window.setTimeout(function () { if (botState === 'speaking') { setBot('idle'); } }, ms);
+  }
+  function botAlert(text) {
+    setBubble(text, false); setBot('alert');
+    if (speakTimer) { window.clearTimeout(speakTimer); }
+    speakTimer = window.setTimeout(function () { setBot('idle'); }, 8000);
+  }
+  function setBubble(text, isErr) {
+    $('reply').textContent = text;
+    $('reply').className = isErr ? 'err' : '';
+    var b = $('bubble'); b.className = ''; void b.offsetWidth; b.className = 'pop';
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function renderGlance() {
+    var items = upcoming(), rows = $('gnext').children, i;
+    for (i = 0; i < 3; i++) {
+      var r = rows[i], it = items[i];
+      if (!it) {
+        r.style.display = i === 0 ? 'flex' : 'none';
+        if (i === 0) { r.children[0].textContent = ''; r.children[1].textContent = 'Nothing coming up'; }
+        continue;
+      }
+      r.style.display = 'flex';
+      r.children[0].textContent = cap(whenWord(it.diff));
+      r.children[1].textContent = it.ev.title + (it.ev.type === 'appointment' && it.ev.time ? ' \u00B7 ' + time12(it.ev.time) : '');
+    }
+    if (lastWx) {
+      $('gwx').textContent = Math.round(lastWx.current.temperature_2m) + '\u00B0';
+      $('gwxc').textContent = wxText(lastWx.current.weather_code);
+      $('gwxh').textContent = 'High ' + Math.round(lastWx.daily.temperature_2m_max[0]) + '\u00B0  Low ' + Math.round(lastWx.daily.temperature_2m_min[0]) + '\u00B0  \u00B7 ' + place.name.split(',')[0];
+    }
+    var active = null;
+    for (i = 0; i < timers.length; i++) { if (!active || (!timers[i].done && timers[i].end < active.end)) { active = timers[i]; } }
+    $('gtimer').textContent = !active ? 'None' : (active.done ? 'Done' : fmtDur(Math.max(0, Math.ceil((active.end - new Date().getTime()) / 1000))));
+    var np = $('nptitle').textContent;
+    $('gmusic').textContent = np ? np : 'Say \u201Cplay \u2026\u201D';
+  }
+
+  function idleLines() {
+    var L = [], h = new Date().getHours(), items = upcoming();
+    L.push((h < 12 ? 'Good morning.' : (h < 18 ? 'Good afternoon.' : 'Good evening.')) + ' Tap me and tell me what you need.');
+    if (items.length) {
+      var it = items[0];
+      L.push('Next up: ' + it.ev.title + ' ' + whenWord(it.diff) + (it.ev.type === 'appointment' && it.ev.time ? ' at ' + time12(it.ev.time) : '') + '.');
+    }
+    if (lastWx) { L.push('It is ' + Math.round(lastWx.current.temperature_2m) + ' degrees and ' + wxText(lastWx.current.weather_code).toLowerCase() + ' outside.'); }
+    L.push('Try saying: \u201CPlay Shape of You\u201D.');
+    L.push('Try saying: \u201CSet a timer for 10 minutes\u201D.');
+    L.push('Try saying: \u201CAdd milk to the shopping list\u201D.');
+    return L;
+  }
+  function idleTick() {
+    if (new Date().getTime() - lastTouch < 25000 || botState !== 'idle' || sheetOpen || pending) { return; }
+    var L = idleLines(); idleIdx = (idleIdx + 1) % L.length;
+    setBubble(L[idleIdx], false);
+    $('heard').textContent = '';
+  }
+
+  var SHEETS = {
+    weather: ['p-weather', 'Weather'], events: ['p-events', 'Calendar'], timers: ['p-timers', 'Timers'],
+    music: ['p-music', 'Music'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
+  };
+  function openSheet(name) {
+    var def = SHEETS[name]; if (!def) { return; }
+    var panels = document.querySelectorAll('.panel');
+    for (var i = 0; i < panels.length; i++) { panels[i].style.display = panels[i].id === def[0] ? 'block' : 'none'; }
+    $('sheettitle').textContent = def[1];
+    $('sheet').className = 'sheet open'; $('scrim').className = 'scrim open';
+    sheetOpen = true; $('sheetbody').scrollTop = 0;
+  }
+  function closeSheet() { $('sheet').className = 'sheet'; $('scrim').className = 'scrim'; sheetOpen = false; }
+  function look(x, y) {
+    var r = $('bot').getBoundingClientRect();
+    var dx = (x - (r.left + r.width / 2)) / Math.max(220, window.innerWidth / 2);
+    var dy = (y - (r.top + r.height / 2)) / Math.max(220, window.innerHeight / 2);
+    lookX = Math.max(-1, Math.min(1, dx)) * 8; lookY = Math.max(-1, Math.min(1, dy)) * 5;
+    applyLook();
+  }
+
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -1319,12 +1535,33 @@ audio{width:100%;margin-top:8px;display:none}
   document.addEventListener('touchstart', function () { touchedAt = new Date().getTime(); document.body.className = ''; }, false);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && settings.awake) { keepAwake(); } });
 
+  $('bot').onclick = startListening;
+  $('sheetclose').onclick = closeSheet;
+  $('scrim').onclick = closeSheet;
+  var dockBtns = document.querySelectorAll('[data-sheet]');
+  for (var db = 0; db < dockBtns.length; db++) {
+    dockBtns[db].onclick = function () { openSheet(this.getAttribute('data-sheet')); };
+    dockBtns[db].onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { openSheet(this.getAttribute('data-sheet')); } };
+  }
+  var sugs = document.querySelectorAll('.sugs button');
+  for (var sg = 0; sg < sugs.length; sg++) {
+    sugs[sg].onclick = function () {
+      unlockAudio();
+      var t = this.getAttribute('data-say');
+      if (t === 'briefing') { $('brief').onclick(); } else { runCommand(t); }
+    };
+  }
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches[0]) { look(e.touches[0].clientX, e.touches[0].clientY); } }, false);
+  document.addEventListener('touchstart', function (e) { if (e.touches && e.touches[0]) { look(e.touches[0].clientX, e.touches[0].clientY); } }, false);
+  document.addEventListener('mousemove', function (e) { look(e.clientX, e.clientY); }, false);
+  window.setInterval(idleTick, 13000);
   var exBox = $('examples');
   for (var ex = 0; ex < EXAMPLES.length; ex++) { exBox.appendChild(el('span', 'chip', EXAMPLES[ex])); }
 
   $('evdate').value = ymd(new Date());
   syncTypeFields(); syncSettings();
   renderTimers(); renderList(); renderHome(); makeBackup();
+  setBot('idle'); setBubble(idleLines()[0], false);
   tick(); loadWeather();
   if (media.spotify) { $('spotin').value = media.spotify; loadSpotify(media.spotify, false); }
   if (media.youtube) { $('ytin').value = media.youtube; loadYouTube(media.youtube, false); }
