@@ -1,8 +1,8 @@
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#fff6ea</item>
-        <item name="android:statusBarColor">#fff6ea</item>
-        <item name="android:navigationBarColor">#fff6ea</item>
+        <item name="android:windowBackground">#eef2ff</item>
+        <item name="android:statusBarColor">#eef2ff</item>
+        <item name="android:navigationBarColor">#eef2ff</item>
         <item name="android:windowFullscreen">true</item>
     </style>
 </resources>
