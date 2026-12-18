@@ -397,6 +397,18 @@ html.tod-night .dock{background:rgba(25,30,87,.92)}
 html.tod-night #bubble{background:rgba(255,255,255,.1);color:#e6e9ff}
 html.tod-night input,html.tod-night select,html.tod-night textarea{background:#1a1f5a;color:#e6e9ff;border-color:#363e8a}
 html.tod-night .scene .drop{background:rgba(200,215,255,.6)}
+html.tod-night .card,html.tod-night section.card{background:#222968!important;color:#e6e9ff}
+html.tod-night .card h2{color:#aab2f5}
+html.tod-night .toggle,html.tod-night .row,html.tod-night .small,html.tod-night .muted{color:#c9cfff}
+html.tod-night .srow,html.tod-night .nrow,html.tod-night .hedit{border-color:#363e8a;color:#e6e9ff}
+html.tod-night .hatile.on{background:var(--amber);color:#10143c}
+html.tod-night .msg{color:#c9cfff}html.tod-night .msg.ok{color:#8ff0b8}html.tod-night .msg.err{color:#ff9b9b}
+html.tod-night .confirm{background:rgba(143,157,255,.15);border-color:rgba(143,157,255,.4);color:#e6e9ff}
+html.tod-night .ghost{background:transparent;color:#c9cfff;border-color:#4a53a8}
+html.tod-night .chip.on{background:var(--amber);color:#10143c}
+select{text-overflow:ellipsis}
+input[type=password]{width:100%;background:#fffdf9;color:var(--text);border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px;border-radius:12px}
+html.tod-night input[type=password]{background:#1a1f5a;color:#e6e9ff;border-color:#363e8a}
 </style>
 </head>
 <body>
@@ -638,13 +650,13 @@ html.tod-night .scene .drop{background:rgba(200,215,255,.6)}
  <p class="small muted">In Home Assistant open your profile, Security, Long-lived access tokens, Create token. Motu talks to it over your Wi-Fi. Then say &ldquo;turn on the kitchen light&rdquo; or tap a tile.</p></section>
 </div>
   <div class="panel" id="p-settings"><section class="card" aria-label="Look"><h2>Look</h2>
- <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:190px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option></select></div>
+ <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:240px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option></select></div>
  <label class="toggle"><input id="setmoods" type="checkbox">Show weather, birthday and bedtime scenes around Motu</label></section>
 <section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
  <label class="toggle"><input id="sson" type="checkbox">Show photos and a big clock when idle</label>
- <div class="row" style="margin:6px 0"><span class="grow">Start after</span><select id="ssmins" style="width:170px"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div>
- <div class="row" style="margin:6px 0"><span class="grow">Photos from</span><select id="sssrc" style="width:170px"><option value="online">Online nature photos</option><option value="mine">My photos</option></select></div>
- <div class="row" style="margin:6px 0"><span class="grow">Change photo every</span><select id="sssecs" style="width:170px"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
+ <div class="row" style="margin:6px 0"><span class="grow">Start after</span><select id="ssmins" style="width:230px"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div>
+ <div class="row" style="margin:6px 0"><span class="grow">Photos from</span><select id="sssrc" style="width:230px"><option value="online">Online nature photos</option><option value="mine">My photos</option></select></div>
+ <div class="row" style="margin:6px 0"><span class="grow">Change photo every</span><select id="sssecs" style="width:230px"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
  <label class="toggle"><input id="ssnight" type="checkbox">Black screen with a dim clock from 10 pm to 6 am</label>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" id="sspick">Add my photos</button><button type="button" id="ssclear">Remove my photos</button><button type="button" id="sspreview" class="primary">Preview</button></div>
  <div class="msg" id="ssmsg"></div>
