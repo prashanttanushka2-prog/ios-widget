@@ -737,6 +737,11 @@ public class MainActivity extends Activity {
         }
         private String spotifyPkg() {
             try {
+                String known = "com.facebook.aloha.spotifystandalone";
+                getPackageManager().getPackageInfo(known, 0);
+                return known;
+            } catch (Exception e) { }
+            try {
                 Intent v = new Intent(Intent.ACTION_VIEW, Uri.parse("spotify:"));
                 android.content.pm.ResolveInfo ri = getPackageManager().resolveActivity(v, 0);
                 if (ri != null && ri.activityInfo != null) { return ri.activityInfo.packageName; }

@@ -19,6 +19,7 @@
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="spotify"/></intent>
         <package android:name="com.spotify.music"/>
+        <package android:name="com.facebook.aloha.spotifystandalone"/>
     </queries>
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
     <application android:label="Motu" android:icon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="true" android:usesCleartextTraffic="true">
