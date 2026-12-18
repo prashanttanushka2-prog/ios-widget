@@ -4013,6 +4013,52 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('voicetest').onclick = function () { vfails = 0; say('voicemsg', 'Speaking...', ''); speak('Hi, I am Nova. This is how I sound. Good morning, and I hope you have a lovely day.'); };
     $('voiceoff').onclick = function () { vcfg.key = ''; save('hub.voice', vcfg); $('voicekey').value = ''; say('voicemsg', 'Natural voice off. Using the built-in voice.', 'ok'); };
   }
+
+  /* ======================= phase 16: prefer the Portal as the Spotify speaker ======================= */
+  var PORTAL_RE = /portal|motu|nova/i;
+  function spResolveDev(cb) {
+    if (spot.devMode === 'manual') { cb(); return; }
+    spApi('GET', '/me/player/devices', null, function (st, j) {
+      var i, d, found = null;
+      if (st === 200 && j && j.devices) {
+        for (i = 0; i < j.devices.length; i++) { d = j.devices[i]; if (PORTAL_RE.test(d.name || '')) { found = d; break; } }
+      }
+      spot.dev = found ? found.id : '';
+      if (found && !found.is_active) { spApi('PUT', '/me/player', { device_ids: [found.id], play: false }, function () { cb(); }); return; }
+      cb();
+    });
+  }
+  var spPlay16 = spPlay;
+  spPlay = function (it, label) {
+    if (!spot.tok) { spPlay16(it, label); return; }
+    spResolveDev(function () { spPlay16(it, label); });
+  };
+  spDevices = function () {
+    if (!spot.tok) { return; }
+    spApi('GET', '/me/player/devices', null, function (st, j) {
+      var sel = $('spdev'); if (!sel || st !== 200 || !j) { return; }
+      sel.innerHTML = '';
+      var o = document.createElement('option'); o.value = ''; o.textContent = 'This Portal (automatic)'; sel.appendChild(o);
+      o = document.createElement('option'); o.value = '__active'; o.textContent = 'Whichever speaker is active'; sel.appendChild(o);
+      var i, d, hasPortal = false;
+      for (i = 0; i < (j.devices || []).length; i++) {
+        d = j.devices[i]; o = document.createElement('option'); o.value = d.id; o.textContent = d.name + ' (' + d.type + ')' + (d.is_active ? ' - playing' : ''); sel.appendChild(o);
+        if (PORTAL_RE.test(d.name || '')) { hasPortal = true; }
+      }
+      sel.value = spot.devMode === 'manual' ? (spot.dev || '__active') : '';
+      $('spdevhint').textContent = !(j.devices || []).length ? 'No speakers found. Open the Spotify app on the Portal once, sign in, then tap Refresh.' : (spot.devMode !== 'manual' && !hasPortal ? 'Could not tell which one is the Portal. Pick it from the list once and Motu will remember.' : '');
+    });
+  };
+  function initSpDev() {
+    var sel = $('spdev'); if (!sel) { return; }
+    sel.onchange = function () {
+      var v = this.value;
+      if (v === '') { spot.devMode = 'auto'; spot.dev = ''; }
+      else if (v === '__active') { spot.devMode = 'manual'; spot.dev = ''; }
+      else { spot.devMode = 'manual'; spot.dev = v; spApi('PUT', '/me/player', { device_ids: [v], play: false }, null); }
+      save('hub.spot', spot);
+    };
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -4101,6 +4147,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initStocks();
   initHome();
   initSpw();
+  initSpDev();
   initRadio();
   initVoice();
   initFaces();
