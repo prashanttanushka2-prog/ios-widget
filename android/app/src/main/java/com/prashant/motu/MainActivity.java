@@ -258,6 +258,17 @@ public class MainActivity extends Activity {
                 public void onInit(int status) {
                     if (status == TextToSpeech.SUCCESS) {
                         try { tts.setLanguage(Locale.US); } catch (Exception e) { }
+                        try {
+                            android.speech.tts.Voice best = null;
+                            for (android.speech.tts.Voice vv : tts.getVoices()) {
+                                if (vv == null || vv.getLocale() == null || !"en".equals(vv.getLocale().getLanguage())) { continue; }
+                                if (vv.getFeatures() != null && vv.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) { continue; }
+                                if (best == null || vv.getQuality() > best.getQuality()) { best = vv; }
+                            }
+                            if (best != null) { tts.setVoice(best); }
+                            tts.setSpeechRate(0.92f);
+                            tts.setPitch(1.0f);
+                        } catch (Exception e) { }
                         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                             public void onStart(String id) { }
                             public void onDone(String id) { js("window.__motuTTS&&window.__motuTTS.done(" + JSONObject.quote(id) + ");"); }

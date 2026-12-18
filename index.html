@@ -588,6 +588,10 @@ html[data-screen=hub] .glance .pair,html[data-screen=hub] .glance .tile.stk{disp
 
 .radiorow{display:block;width:100%;text-align:left;margin-bottom:6px;min-height:44px;padding:8px 14px}
 .radiorow.on{background:linear-gradient(135deg,#7c5cff,#22d3ee)!important;color:#05060c!important;font-weight:700}
+
+html.touring .scrim{background:rgba(3,4,10,.55);pointer-events:none}
+html.touring .sheet{left:0!important;right:0!important;top:0!important;bottom:0!important;margin:auto!important;width:min(760px,86vw)!important;height:fit-content!important;max-height:72vh!important;border-radius:32px!important;border:1px solid rgba(255,255,255,.14)!important;transform:none!important;opacity:0;transition:opacity .35s ease!important;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+html.touring .sheet.open{opacity:1}
 </style>
 </head>
 <body>
@@ -762,6 +766,12 @@ html[data-screen=hub] .glance .pair,html[data-screen=hub] .glance .tile.stk{disp
  <div class="msg" id="radiomsg"></div>
  <div id="radiolist" style="margin-top:8px"></div>
  <p class="small muted">Free internet radio from the open Radio Browser directory. Say &ldquo;play bhajan radio&rdquo;, &ldquo;old Hindi radio&rdquo;, &ldquo;salon radio&rdquo; or &ldquo;stop radio&rdquo;.</p></section></div>
+ <div class="panel" id="p-voice"><section class="card" aria-label="Natural voice"><h2>Natural voice (optional)</h2>
+ <p class="small muted">The Portal's built-in voice sounds robotic. For a much more human voice, paste an OpenAI API key (platform.openai.com &rarr; API keys, with a few dollars of credit). Motu sends only the text it is about to say. If it fails, the built-in voice is used.</p>
+ <input id="voicekey" type="text" placeholder="OpenAI API key (sk-...)" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="OpenAI key">
+ <select id="voicepick" aria-label="Voice" style="margin-bottom:6px"><option value="nova">Nova (warm, female)</option><option value="shimmer">Shimmer (soft, female)</option><option value="coral">Coral (friendly, female)</option><option value="alloy">Alloy (neutral)</option><option value="onyx">Onyx (deep, male)</option><option value="echo">Echo (male)</option></select>
+ <div class="row" style="gap:8px"><button type="button" id="voicesave" class="primary">Save</button><button type="button" id="voicetest">Test voice</button><button type="button" id="voiceoff" class="ghost">Turn off</button></div>
+ <div class="msg" id="voicemsg"></div></section></div>
  <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
@@ -897,6 +907,7 @@ html[data-screen=hub] .glance .pair,html[data-screen=hub] .glance .tile.stk{disp
  <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="girl">Nova, glossy bot</option><option value="photo">My photo</option></select></div>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px"><button type="button" id="setface">Choose photo for Motu</button></div><div class="msg" id="charmsg"></div>
  <div style="margin:4px 0 4px" class="small muted">Nova faces (tap to preview, or say &ldquo;look happy&rdquo;)</div><div id="exprow" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div><button type="button" data-sheet="ask" style="margin-bottom:8px">Ask Nova setup (answers any question)</button>
+ <button type="button" data-sheet="voice" style="margin-bottom:8px">Natural voice setup (more human)</button>
  <label class="toggle"><input id="setmoods" type="checkbox">Show weather, birthday and bedtime scenes around Motu</label></section>
 <section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
  <label class="toggle"><input id="sson" type="checkbox">Show photos and a big clock when idle</label>
@@ -2302,7 +2313,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   var SHEETS = {
     weather: ['p-weather', 'Weather'], events: ['p-events', 'Calendar'], timers: ['p-timers', 'Timers'],
-    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], spot: ['p-spot', 'Spotify'], radio: ['p-radio', 'Radio'], apps: ['p-apps', 'Apps'], ask: ['p-ask', 'Ask Nova'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
+    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], spot: ['p-spot', 'Spotify'], voice: ['p-voice', 'Natural voice'], radio: ['p-radio', 'Radio'], apps: ['p-apps', 'Apps'], ask: ['p-ask', 'Ask Nova'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
   };
   function openSheet(name) {
     var def = SHEETS[name]; if (!def) { return; }
@@ -3627,7 +3638,11 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     }, 60);
   }
   function normT(raw) { return raw.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+  var tourStartedAt = 0;
   function runTour(only) {
+    var nowT = new Date().getTime();
+    if (!only && touring && nowT - tourStartedAt < 25000) { return; }
+    if (!only) { tourStartedAt = nowT; }
     var tk = ++speechToken, d = new Date(), h = d.getHours(), steps = [];
     tourGen++; touring = true; spotAskUntil = 0; stopScroll();
     try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } } catch (e) { }
@@ -3661,7 +3676,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
           var rows = $('newslist').children, j;
           for (j = 0; j < rows.length; j++) { rows[j].className = 'nrow' + (j === k ? ' nsel' : ''); }
           try { if (rows[k] && rows[k].scrollIntoView) { rows[k].scrollIntoView({ block: 'center', behavior: 'smooth' }); } } catch (e) { }
-          var t = (k === 0 ? (label === 'Top stories' ? 'Top stories. ' : label + ' headlines. ') : '') + (k + 1) + '. ' + items[k].t;
+          var t = (k === 0 ? (label === 'Top stories' ? 'Top stories. ' : label + ' headlines. ') : '') + (ORD[k] || 'Next,') + ' ' + items[k].t;
           setBubble(items[k].t, false); setBot('speaking'); k++;
           speakThen(t, one);
         }
@@ -3893,6 +3908,102 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (radioOn && radioAu) { radioAu.volume = 0.12; window.clearTimeout(radioTimer); radioTimer = window.setTimeout(function () { if (radioAu) { radioAu.volume = parseFloat($('radiovol').value); } }, 12000); }
     startListening14();
   };
+
+  /* ======================= phase 15: human voice, news dedupe ======================= */
+  var vcfg = load('hub.voice', { key: '', voice: 'nova' }), vtoken = 0, vau = null, vfails = 0;
+  function humanize(t) {
+    return String(t).replace(/\u00b0\s*C/g, ' degrees').replace(/\u00b0\s*F/g, ' degrees Fahrenheit').replace(/\u00b0/g, ' degrees')
+      .replace(/km\/h/g, ' kilometres per hour').replace(/%/g, ' percent').replace(/&/g, ' and ').replace(/\bvs\.?\s/gi, 'versus ')
+      .replace(/\s+[-\u2013\u2014]\s+/g, ', ').replace(/["\u201c\u201d]/g, '').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+  }
+  function vstopCloud() { if (vau) { try { vau.pause(); vau.removeAttribute('src'); } catch (e) { } vau.onended = vau.onerror = null; } }
+  (function () {
+    var sc = window.speechSynthesis;
+    if (sc && sc.cancel) { var oc = sc.cancel; sc.cancel = function () { vtoken++; vstopCloud(); return oc.apply(sc, arguments); }; }
+  })();
+  function nativeSay(text, done, tok) {
+    var parts = humanize(text).match(/[^.!?;]+[.!?;]*/g) || [text], i = 0, fin = false;
+    function end() { if (!fin) { fin = true; done(); } }
+    function next() {
+      if (tok !== vtoken) { return; }
+      if (i >= parts.length) { end(); return; }
+      var p = parts[i++].replace(/^\s+|\s+$/g, '');
+      if (!p) { next(); return; }
+      var u = new SpeechSynthesisUtterance(p), moved = false;
+      u.lang = 'en-US'; u.rate = 0.96; u.pitch = 1.02;
+      function adv() { if (moved) { return; } moved = true; window.setTimeout(next, /[,:]$/.test(p) ? 120 : 260); }
+      u.onend = u.onerror = adv;
+      try { window.speechSynthesis.speak(u); } catch (e) { adv(); return; }
+      window.setTimeout(adv, 3000 + p.length * 90);
+    }
+    next();
+  }
+  function cloudSay(text, done, tok) {
+    try {
+      var x = new XMLHttpRequest();
+      x.open('POST', 'https://api.openai.com/v1/audio/speech', true);
+      x.responseType = 'arraybuffer'; x.timeout = 15000;
+      x.setRequestHeader('Authorization', 'Bearer ' + vcfg.key); x.setRequestHeader('Content-Type', 'application/json');
+      function bad(why) { vfails++; say('voicemsg', 'Natural voice failed (' + why + '). Using the built-in voice.', true); nativeSay(text, done, tok); }
+      x.onload = function () {
+        if (tok !== vtoken) { return; }
+        if (x.status !== 200) { bad(x.status === 401 ? 'key rejected' : 'HTTP ' + x.status); return; }
+        try {
+          if (!vau) { vau = document.createElement('audio'); document.body.appendChild(vau); }
+          vau.src = URL.createObjectURL(new Blob([x.response], { type: 'audio/mpeg' }));
+          vau.onended = function () { done(); }; vau.onerror = function () { bad('playback'); };
+          var pr = vau.play(); if (pr && pr.catch) { pr.catch(function () { bad('playback'); }); }
+          vfails = 0;
+        } catch (e) { bad('playback'); }
+      };
+      x.onerror = x.ontimeout = function () { if (tok === vtoken) { bad('network'); } };
+      x.send(JSON.stringify({ model: 'tts-1', voice: vcfg.voice || 'nova', input: humanize(text).slice(0, 3500), speed: 0.98, response_format: 'mp3' }));
+    } catch (e) { nativeSay(text, done, tok); }
+  }
+  function voiceSay(text, done) {
+    if (!settings.speak || !window.speechSynthesis) { window.setTimeout(done, Math.min(9000, 1800 + text.length * 55)); return; }
+    try { window.speechSynthesis.cancel(); } catch (e) { }
+    var tok = ++vtoken;
+    if (vcfg.key && vfails < 3) { cloudSay(text, done, tok); } else { nativeSay(text, done, tok); }
+  }
+  speak = function (text) { voiceSay(text, function () { if (botState === 'speaking') { setBot('idle'); } }); };
+  speakThen = function (text, done) {
+    var fired = false;
+    function fin() { if (!fired) { fired = true; done(); } }
+    voiceSay(text, fin);
+    window.setTimeout(fin, 20000 + text.length * 90);
+  };
+  function normNews(t) { return String(t).toLowerCase().replace(/\s+[-\u2013\u2014|]\s+[^-\u2013\u2014|]+$/, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+  function dedupeNews(items) {
+    var out = [], i, j, a, b, ta, tb, hit, c, k;
+    for (i = 0; i < items.length; i++) {
+      a = normNews(items[i].t); ta = a.split(' '); hit = false;
+      for (j = 0; j < out.length && !hit; j++) {
+        b = out[j]._n; tb = b.split(' ');
+        if (a === b || a.slice(0, 40) === b.slice(0, 40)) { hit = true; break; }
+        c = 0; var sa = 0, sb = 0; for (k = 0; k < ta.length; k++) { if (ta[k].length > 3) { sa++; if ((' ' + b + ' ').indexOf(' ' + ta[k] + ' ') >= 0) { c++; } } }
+        for (k = 0; k < tb.length; k++) { if (tb[k].length > 3) { sb++; } }
+        if (c >= 3 && c / Math.max(1, Math.min(sa, sb)) >= 0.7) { hit = true; }
+      }
+      if (!hit) { items[i]._n = a; out.push(items[i]); }
+    }
+    return out;
+  }
+  var fetchNews15 = fetchNews;
+  fetchNews = function (topic, cb) { fetchNews15(topic, function (items, label) { cb(items ? dedupeNews(items) : items, label); }); };
+  var ORD = ['First,', 'Next,', 'Then,', 'After that,', 'Also,', 'And finally,'];
+  function initVoice() {
+    $('voicekey').value = vcfg.key ? '********' : '';
+    $('voicepick').value = vcfg.voice || 'nova';
+    $('voicesave').onclick = function () {
+      var v = $('voicekey').value.replace(/\s/g, '');
+      if (v && v !== '********') { vcfg.key = v; }
+      vcfg.voice = $('voicepick').value; vfails = 0; save('hub.voice', vcfg);
+      $('voicekey').value = vcfg.key ? '********' : ''; say('voicemsg', 'Saved on this device.', 'ok');
+    };
+    $('voicetest').onclick = function () { vfails = 0; say('voicemsg', 'Speaking...', ''); speak('Hi, I am Nova. This is how I sound. Good morning, and I hope you have a lovely day.'); };
+    $('voiceoff').onclick = function () { vcfg.key = ''; save('hub.voice', vcfg); $('voicekey').value = ''; say('voicemsg', 'Natural voice off. Using the built-in voice.', 'ok'); };
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -3982,6 +4093,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initHome();
   initSpw();
   initRadio();
+  initVoice();
   initFaces();
   initAsk();
   initSpot();
@@ -4001,7 +4113,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.setInterval(loadWeather, 20 * 60 * 1000);
 
   /* test hook, used only by the automated tests */
-  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, radioCommand: radioCommand, radioFind: radioFind, wakeFix: wakeFix, spwRender: spwRender, goHub: goHub, goHome: goHome, runTour: runTour, tourCommand: tourCommand, screen: function () { return screenMode; }, touring: function () { return touring; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
+  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, dedupeNews: dedupeNews, humanize: humanize, voiceSay: voiceSay, radioCommand: radioCommand, radioFind: radioFind, wakeFix: wakeFix, spwRender: spwRender, goHub: goHub, goHome: goHome, runTour: runTour, tourCommand: tourCommand, screen: function () { return screenMode; }, touring: function () { return touring; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
 })();
 </script>
 </body>
