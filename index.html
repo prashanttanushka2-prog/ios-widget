@@ -2011,6 +2011,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('heard').textContent = text ? '“' + text + '”' : '';
     $('heard').className = '';
     if (screenMode === 'home') { goHub(); }
+    if (convBye(text)) { lastTouch = new Date().getTime(); return; }
+    convOn(); convTurns++;
     if (radioCommand(text)) { lastTouch = new Date().getTime(); return; }
     if (wakeFix(text)) { lastTouch = new Date().getTime(); return; }
     if (tourCommand(text)) { lastTouch = new Date().getTime(); return; }
@@ -2047,7 +2049,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       }
       case 'briefing': runBriefing(); return;
       case 'news': readNews(c.topic, c.count); return;
-      case 'wake': reply('Yes? I am listening.', false, true); window.setTimeout(startListening, 250); return;
+      case 'wake': convGreet(); return;
       case 'stopspeak': reply('Okay.', false, true); return;
       case 'weather': reply(weatherSentence(), false); return;
       case 'time': { var n = new Date(); reply('It is ' + time12(pad(n.getHours()) + ':' + pad(n.getMinutes())) + '.', false); return; }
@@ -2131,6 +2133,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     };
     rec.onerror = function (e) {
       handled = true;
+      var wasConv = convActive(); convUntil = 0;
       var msgs = {
         'not-allowed': 'The microphone is blocked. Allow it in the browser site settings (the lock icon next to the address), then try again.',
         'service-not-allowed': 'Voice recognition is not available on this device. Update the Google app and pick it under Settings, Apps, Default apps, Voice input. You can type commands meanwhile.',
@@ -2138,13 +2141,14 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         'audio-capture': 'No microphone found.',
         'network': 'Voice needs an internet connection.'
       };
-      if (e.error !== 'aborted') { reply((msgs[e.error] || 'Voice input failed (' + e.error + '). You can type the command instead.') + ((e.error === 'service-not-allowed' && window.MotuNative && window.MotuNative.info) ? ' [' + window.MotuNative.info() + ']' : ''), true, true); }
+      if (e.error === 'no-speech' && wasConv) { setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); }
+      else if (e.error !== 'aborted') { reply((msgs[e.error] || 'Voice input failed (' + e.error + '). You can type the command instead.') + ((e.error === 'service-not-allowed' && window.MotuNative && window.MotuNative.info) ? ' [' + window.MotuNative.info() + ']' : ''), true, true); }
     };
     rec.onend = function () {
       setListening(false);
       if (settings.wake) { window.setTimeout(startWake, 700); }
       if (finalText && !handled) { handled = true; runCommand(finalText); }
-      else if (!handled && !finalText) { $('heard').textContent = 'Tap the mic and say a command.'; $('heard').className = 'muted'; }
+      else if (!handled && !finalText) { convUntil = 0; $('heard').textContent = 'Tap the mic and say a command.'; $('heard').className = 'muted'; }
     };
     try { rec.start(); } catch (e3) { setListening(false); reply('Could not start the microphone. Try again.', true, true); }
   }
@@ -3759,7 +3763,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (last !== k) {
       try { window.localStorage.setItem('hub.briefDay', k); } catch (e2) { }
       runBriefing();
-    } else { goHub(); reply('Yes? I am listening.', false, true); window.setTimeout(startListening, 250); }
+    } else { goHub(); convGreet(); }
   }
   function wakeFix(raw) {
     var t = normT(raw);
@@ -4074,6 +4078,25 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       else { spot.devMode = 'manual'; spot.dev = v; spApi('PUT', '/me/player', { device_ids: [v], play: false }, null); }
       save('hub.spot', spot);
     };
+  }
+
+  /* ======================= phase 17: conversation mode ======================= */
+  var convUntil = 0, convTurns = 0;
+  var GREETS = ['Yes? I am listening.', 'Hi there! What can I do for you?', 'I am all ears. What do you need?', 'Hello! How can I help?'], greetIdx = 0;
+  function convActive() { return new Date().getTime() < convUntil && convTurns < 10; }
+  function convOn() { convUntil = new Date().getTime() + 25000; }
+  function convGreet() { convTurns = 0; convOn(); greetIdx = (greetIdx + 1) % GREETS.length; reply(GREETS[greetIdx], false, false); }
+  function afterSpeech() {
+    if (convActive() && !touring && !listening && !!SR) { window.setTimeout(function () { if (convActive() && !touring && !listening) { startListening(); } }, 350); }
+  }
+  speak = function (text) { voiceSay(text, function () { if (botState === 'speaking') { setBot('idle'); } afterSpeech(); }); };
+  var BYE_RE = /^(?:thanks|thank you|thank you motu|thanks motu|that is all|thats all|bye|bye bye|goodbye|never mind|nevermind|nothing|no thanks|no thank you|ok thanks|okay thanks|okay bye|ok bye|stop listening)$/;
+  function convBye(raw) {
+    var t = normT(raw).replace(/'/g, '');
+    if (!BYE_RE.test(t)) { return false; }
+    convUntil = 0; convTurns = 0;
+    reply('You are welcome. Just say Hi Motu when you need me.', false, false);
+    return true;
   }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
