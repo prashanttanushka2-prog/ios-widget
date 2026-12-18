@@ -463,6 +463,26 @@ html[data-char=photo] .stage[data-state=speaking] .vbars rect:nth-child(2){anima
 html[data-char=photo] .stage[data-state=speaking] .vbars rect:nth-child(3){animation-delay:.3s}
 html[data-char=photo] .stage[data-state=speaking] .vbars rect:nth-child(4){animation-delay:.45s}
 @keyframes vbar{from{transform:scaleY(.3)}to{transform:scaleY(1.3)}}
+
+.stkrow{gap:4px}
+.stkrow .t b{font-size:17px}
+.glance .tile.stk{background:linear-gradient(135deg,#d8f6e6,#cfe3ff)}
+html.tod-night .glance .tile.stk{background:linear-gradient(135deg,#1f3a5e,#27407a);color:#e6e9ff}
+html.tod-sunrise .glance .tile.stk{background:linear-gradient(135deg,#e6f6dc,#ffe6cf)}
+html.tod-dusk .glance .tile.stk{background:linear-gradient(135deg,#d6e6ff,#e6d4ff)}
+#gstocks .gl{display:flex;justify-content:space-between;padding:2px 0;font-size:15px}
+.dock button svg{width:36px;height:36px;padding:8px;border-radius:12px;color:#fff;margin-bottom:3px;box-shadow:0 4px 10px rgba(40,40,100,.28),inset 0 1px 0 rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 55%),linear-gradient(135deg,#8a96ff,#6a5cff)}
+.dock button[data-sheet=weather] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#ffc24d,#ff7a3d)}
+.dock button[data-sheet=events] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#ff7a94,#e0457b)}
+.dock button[data-sheet=timers] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#55d6ff,#3d7bff)}
+.dock button[data-sheet=news] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#7a96ff,#7a4bff)}
+.dock button[data-sheet=food] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#ffa24d,#ff5a3d)}
+.dock button[data-sheet=stocks] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#43dd8c,#12a05a)}
+.dock button[data-sheet=music] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#ff6fb0,#b24bff)}
+.dock button[data-sheet=lists] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#4de3a6,#1fa98a)}
+.dock button[data-sheet=home] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#ffdc5a,#ffa11f)}
+.dock button[data-sheet=settings] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#a4aecc,#6b78a0)}
+.dock button{padding:6px 8px}
 </style>
 </head>
 <body>
@@ -546,11 +566,12 @@ html[data-char=photo] .stage[data-state=speaking] .vbars rect:nth-child(4){anima
     <div class="tile" data-sheet="timers" role="button" tabindex="0"><div class="tl">Timer</div><div id="gtimer">None</div></div>
     <div class="tile" data-sheet="music" role="button" tabindex="0"><div class="tl">Music</div><div id="gmusic"></div></div>
    </div>
+   <div class="tile stk" data-sheet="stocks" role="button" tabindex="0"><div class="tl">Stocks</div><div id="gstocks"></div></div>
   </aside>
  </div>
 </main>
 
-<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
+<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
 
 <div id="schedyt" style="display:none;position:fixed;left:12px;bottom:100px;width:240px;height:135px;z-index:15;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#000"><iframe id="schedytf" allow="autoplay; encrypted-media" title="Music video" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="ss" class="ss" style="display:none" role="button" aria-label="Screensaver. Tap to wake."><div class="ssimg" id="ssa"></div><div class="ssimg" id="ssb"></div><div class="ssshade"></div>
@@ -587,6 +608,12 @@ html[data-char=photo] .stage[data-state=speaking] .vbars rect:nth-child(4){anima
  <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="nettest" class="primary">Test now</button><button type="button" id="netloc">Show Wi-Fi name</button></div>
  <div class="msg" id="netmsg"></div>
  <p class="small muted">Each test downloads about 1.5 MB. Motu also checks that you are online once a minute using almost no data. Say &ldquo;how is my internet&rdquo; for a spoken result.</p></section></div>
+ <div class="panel" id="p-stocks"><section class="card" aria-label="Stocks"><h2>Stocks</h2><div id="stklist"></div>
+ <div class="srow"><div class="t"><b>Anthropic</b><div class="small muted">Private company</div></div><div class="small muted" style="text-align:right">Not publicly traded,<br>so no share price</div></div>
+ <div class="row" style="margin-top:12px"><input id="stksym" type="text" placeholder="Add a ticker, e.g. TSLA" class="grow" style="margin-right:8px" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Ticker symbol"><button type="button" id="stkadd">Add</button></div>
+ <div style="margin-top:8px"><button type="button" id="stkrefresh" class="primary">Refresh now</button></div>
+ <div class="msg" id="stkmsg"></div>
+ <p class="small muted">Prices come from Yahoo Finance (or Stooq) and can be delayed. For information only, not financial advice. Say &ldquo;how are my stocks&rdquo;.</p></section></div>
  <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
@@ -2121,7 +2148,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   var SHEETS = {
     weather: ['p-weather', 'Weather'], events: ['p-events', 'Calendar'], timers: ['p-timers', 'Timers'],
-    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
+    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
   };
   function openSheet(name) {
     var def = SHEETS[name]; if (!def) { return; }
@@ -2559,6 +2586,13 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       runUpdateCheck(false);
       return true;
     }
+    if (/^(?:how are |what about |check )?(?:my )?(?:stocks|shares|stock market|portfolio)$/.test(t)) { reply(stockSummary(), false); refreshStocks(); return true; }
+    var sm = /^(?:what(?:s| is) )?(?:the )?(?:(?:stock|share) price (?:of|for) |price of )(.+)$/.exec(t) || /^(.+?) (?:stock|shares|share price|stock price)$/.exec(t);
+    if (sm) {
+      var nm = sm[1].replace(/^(?:the |my )/, ''), k;
+      if (/^anthropic$/.test(nm)) { reply('Anthropic is a private company, so it has no public share price.', false); return true; }
+      for (k = 0; k < stocks.list.length; k++) { if (stocks.list[k].n.toLowerCase() === nm || stocks.list[k].s.toLowerCase() === nm) { var qq = stocks.q[stocks.list[k].s]; reply(qq ? stocks.list[k].n + ' is ' + (stkChg(qq) >= 0 ? 'up ' : 'down ') + Math.abs(stkChg(qq)).toFixed(1) + ' percent at ' + qq.p.toFixed(2) + '.' : 'I do not have a price for ' + stocks.list[k].n + ' yet.', false); return true; } }
+    }
     if (/^(?:how(?:s| is) (?:my |the )?(?:internet|wi ?fi)|(?:internet|wi ?fi) speed|speed test|test my (?:internet|wi ?fi))$/.test(t)) { reply('Testing your internet.', false, true); netTest(function (ok) { reply(ok ? 'Your internet is running at ' + netNow.mbps + ' megabits per second, with ' + netNow.ping + ' milliseconds ping.' : 'I could not get a connection.', !ok); }); return true; }
     if (/^(?:order (?:some |me )?(?:food|dinner|lunch|breakfast|takeout|takeaway)|open door ?dash|door ?dash)$/.test(t)) { reply('Opening DoorDash.', false, true); openDoorDash(); return true; }
     if (/^(?:track|where is|check) (?:my )?(?:food|order|delivery|door ?dash(?: order)?)$/.test(t)) { reply('Opening your order.', false, true); trackOrder(); return true; }
@@ -2907,6 +2941,109 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     window.setTimeout(function () { netTick(); }, 4000);
     window.setInterval(netTick, 60000);
   }
+
+  /* ======================= phase 7: stocks, better avatar ======================= */
+  HUMAN_HTML = "<svg viewBox=\"0 0 240 250\" aria-hidden=\"true\" class=\"human\">\n<defs>\n<radialGradient id=\"skin\" cx=\".45\" cy=\".35\" r=\".75\"><stop offset=\"0\" stop-color=\"#f8d6b8\"/><stop offset=\".7\" stop-color=\"#ebb890\"/><stop offset=\"1\" stop-color=\"#dba07a\"/></radialGradient>\n<linearGradient id=\"hairG\" x1=\"0\" y1=\"0\" x2=\".6\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6a3b2c\"/><stop offset=\".5\" stop-color=\"#3b1e16\"/><stop offset=\"1\" stop-color=\"#22100c\"/></linearGradient>\n<linearGradient id=\"flc\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8a5043\"/><stop offset=\"1\" stop-color=\"#58302a\"/></linearGradient>\n<radialGradient id=\"iris\" cx=\".5\" cy=\".4\" r=\".6\"><stop offset=\"0\" stop-color=\"#9a6a42\"/><stop offset=\".6\" stop-color=\"#5a3520\"/><stop offset=\"1\" stop-color=\"#2a150c\"/></radialGradient>\n<radialGradient id=\"blush\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#ff7f8a\" stop-opacity=\".5\"/><stop offset=\"1\" stop-color=\"#ff7f8a\" stop-opacity=\"0\"/></radialGradient>\n<linearGradient id=\"neckS\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c98d68\"/><stop offset=\"1\" stop-color=\"#e6ac86\"/></linearGradient>\n</defs>\n<ellipse cx=\"120\" cy=\"246\" rx=\"74\" ry=\"5\" fill=\"#2b1a40\" opacity=\".25\"/>\n<path d=\"M48 118 C38 44 86 22 120 22 C154 22 202 44 192 118 C198 160 192 198 178 218 C160 206 148 202 120 202 C92 202 80 206 62 218 C48 198 42 160 48 118Z\" fill=\"url(#hairG)\"/>\n<path d=\"M24 250 C28 214 72 198 104 194 L136 194 C168 198 212 214 216 250Z\" fill=\"url(#flc)\"/>\n<g fill=\"#9a5c4e\" opacity=\".9\"><circle cx=\"38\" cy=\"240\" r=\"6\"/><circle cx=\"52\" cy=\"226\" r=\"6.5\"/><circle cx=\"70\" cy=\"214\" r=\"6.5\"/><circle cx=\"90\" cy=\"205\" r=\"6.5\"/><circle cx=\"150\" cy=\"205\" r=\"6.5\"/><circle cx=\"170\" cy=\"214\" r=\"6.5\"/><circle cx=\"188\" cy=\"226\" r=\"6.5\"/><circle cx=\"202\" cy=\"240\" r=\"6\"/><circle cx=\"110\" cy=\"199\" r=\"6\"/><circle cx=\"130\" cy=\"199\" r=\"6\"/></g>\n<g fill=\"#5e342d\" opacity=\".7\"><circle cx=\"60\" cy=\"236\" r=\"5\"/><circle cx=\"84\" cy=\"224\" r=\"5\"/><circle cx=\"180\" cy=\"236\" r=\"5\"/><circle cx=\"156\" cy=\"224\" r=\"5\"/><circle cx=\"120\" cy=\"222\" r=\"5\"/></g>\n<path d=\"M101 158 L139 158 L141 196 C128 210 112 210 99 196Z\" fill=\"url(#neckS)\"/>\n<ellipse cx=\"120\" cy=\"184\" rx=\"26\" ry=\"9\" fill=\"#a8704f\" opacity=\".35\"/>\n<ellipse cx=\"61\" cy=\"130\" rx=\"8\" ry=\"12\" fill=\"#e9b28c\"/><ellipse cx=\"179\" cy=\"130\" rx=\"8\" ry=\"12\" fill=\"#e9b28c\"/>\n<circle cx=\"61\" cy=\"140\" r=\"2.8\" fill=\"#f0c25a\"/><circle cx=\"179\" cy=\"140\" r=\"2.8\" fill=\"#f0c25a\"/>\n<path d=\"M62 112 C62 66 90 50 120 50 C150 50 178 66 178 112 C178 150 156 184 120 186 C84 184 62 150 62 112Z\" fill=\"url(#skin)\"/>\n<path d=\"M70 140 C80 172 100 184 120 186 C102 178 84 164 70 140Z\" fill=\"#c98d68\" opacity=\".28\"/>\n<ellipse cx=\"80\" cy=\"140\" rx=\"17\" ry=\"12\" fill=\"url(#blush)\"/><ellipse cx=\"160\" cy=\"140\" rx=\"17\" ry=\"12\" fill=\"url(#blush)\"/>\n<path d=\"M58 116 C52 58 92 36 124 40 C164 42 188 70 182 116 C178 90 168 76 150 68 C128 76 100 74 80 94 C68 102 62 108 58 116Z\" fill=\"url(#hairG)\"/>\n<path d=\"M58 116 C50 150 52 186 64 214 C74 196 68 150 72 122Z\" fill=\"url(#hairG)\"/><path d=\"M182 116 C190 150 188 186 176 214 C166 196 172 150 168 122Z\" fill=\"url(#hairG)\"/>\n<g fill=\"none\" stroke=\"#8a5a46\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".55\"><path d=\"M84 52 C100 44 118 44 136 50\"/><path d=\"M70 74 C78 60 90 54 104 50\"/><path d=\"M150 52 C166 58 176 72 178 92\"/><path d=\"M62 150 C60 172 62 190 68 204\"/><path d=\"M178 150 C180 172 178 190 172 204\"/><path d=\"M96 64 C112 60 130 64 144 72\"/></g>\n<g id=\"eyes\">\n<path d=\"M74 92 C82 82 98 80 108 87 C98 86 86 88 74 92Z\" fill=\"#241109\"/>\n<path d=\"M132 87 C142 80 158 82 166 92 C154 88 142 86 132 87Z\" fill=\"#241109\"/>\n<g class=\"eye\"><ellipse cx=\"91\" cy=\"106\" rx=\"13.5\" ry=\"9\" fill=\"#fbf6f2\"/><circle cx=\"91\" cy=\"106\" r=\"7.6\" fill=\"url(#iris)\"/><circle cx=\"91\" cy=\"106\" r=\"3.4\" fill=\"#0f0704\"/><circle cx=\"94.5\" cy=\"102.5\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"87.5\" cy=\"109\" r=\"1.2\" fill=\"#fff\" opacity=\".7\"/><path d=\"M76.5 105 C82 96 100 96 106 104\" stroke=\"#1a0b06\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M76.5 105 L72.5 102\" stroke=\"#1a0b06\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M80 112 C88 117 96 117 102 112\" stroke=\"#b8805f\" stroke-width=\"1.2\" fill=\"none\" opacity=\".6\"/></g>\n<g class=\"eye\"><ellipse cx=\"149\" cy=\"106\" rx=\"13.5\" ry=\"9\" fill=\"#fbf6f2\"/><circle cx=\"149\" cy=\"106\" r=\"7.6\" fill=\"url(#iris)\"/><circle cx=\"149\" cy=\"106\" r=\"3.4\" fill=\"#0f0704\"/><circle cx=\"152.5\" cy=\"102.5\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"145.5\" cy=\"109\" r=\"1.2\" fill=\"#fff\" opacity=\".7\"/><path d=\"M134 104 C140 96 158 96 163.5 105\" stroke=\"#1a0b06\" stroke-width=\"3.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M163.5 105 L167.5 102\" stroke=\"#1a0b06\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M138 112 C146 117 154 117 160 112\" stroke=\"#b8805f\" stroke-width=\"1.2\" fill=\"none\" opacity=\".6\"/></g>\n</g>\n<path d=\"M117 114 C115 128 112 134 108 138 C114 143 126 143 132 138\" stroke=\"#c18560\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<ellipse cx=\"112\" cy=\"139\" rx=\"2.2\" ry=\"1.4\" fill=\"#b8754f\" opacity=\".6\"/><ellipse cx=\"128\" cy=\"139\" rx=\"2.2\" ry=\"1.4\" fill=\"#b8754f\" opacity=\".6\"/>\n<path id=\"mouth\" d=\"M100 158 Q120 172 140 158\"/>\n<g class=\"wave\"><ellipse cx=\"212\" cy=\"176\" rx=\"10\" ry=\"19\" fill=\"#eab592\" transform=\"rotate(-20 212 176)\"/><circle cx=\"218\" cy=\"153\" r=\"10\" fill=\"#eab592\"/><g stroke=\"#d99d78\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M214 146 L216 140\"/><path d=\"M219 145 L222 140\"/><path d=\"M223 149 L227 145\"/></g></g>\n</svg>";
+  var stocks = load('hub.stocks', { list: [{ s: 'AAPL', n: 'Apple' }, { s: 'LCID', n: 'Lucid' }, { s: 'RIVN', n: 'Rivian' }], q: {} });
+  function parseYahoo(txt) {
+    try {
+      var o = JSON.parse(txt), r = o.chart.result[0], m = r.meta, c = (r.indicators.quote[0].close || []), sp = [], i;
+      for (i = 0; i < c.length; i++) { if (c[i] !== null && c[i] !== undefined) { sp.push(c[i]); } }
+      if (!(m.regularMarketPrice > 0)) { return null; }
+      return { p: m.regularMarketPrice, prev: m.chartPreviousClose || m.previousClose || sp[0] || m.regularMarketPrice, sp: sp };
+    } catch (e) { return null; }
+  }
+  function parseStooq(txt) {
+    try {
+      var l = txt.split(/\r?\n/), f = l[1].split(','), o = parseFloat(f[3]), c = parseFloat(f[6]);
+      if (!(c > 0) || !(o > 0)) { return null; }
+      return { p: c, prev: o, sp: [o, c] };
+    } catch (e) { return null; }
+  }
+  function fetchQuote(sym, cb) {
+    var y = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=1d&interval=15m';
+    httpReq('GET', y, { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' }, '', function (st, body) {
+      var q = st === 200 ? parseYahoo(body) : null;
+      if (q) { cb(q); return; }
+      var z = 'https://stooq.com/q/l/?s=' + encodeURIComponent(sym.toLowerCase()) + '.us&f=sd2t2ohlcv&h&e=csv';
+      httpReq('GET', z, {}, '', function (st2, body2) { cb(st2 === 200 ? parseStooq(body2) : null); });
+    });
+  }
+  function stkChg(q) { return q && q.prev ? (q.p - q.prev) / q.prev * 100 : 0; }
+  function stkSpark(sp, up) {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 80 28'); svg.setAttribute('width', '80'); svg.setAttribute('height', '28');
+    if (sp && sp.length > 1) {
+      var mn = Math.min.apply(null, sp), mx = Math.max.apply(null, sp), rg = (mx - mn) || 1, pts = [], i;
+      for (i = 0; i < sp.length; i++) { pts.push(Math.round(i * 78 / (sp.length - 1) + 1) + ',' + Math.round(26 - (sp[i] - mn) / rg * 24)); }
+      var pl = document.createElementNS(ns, 'polyline');
+      pl.setAttribute('points', pts.join(' ')); pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', up ? '#1fb86a' : '#e0443c'); pl.setAttribute('stroke-width', '2'); pl.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(pl);
+    }
+    return svg;
+  }
+  function stkFmt(q) { var c = stkChg(q); return (c >= 0 ? '+' : '') + c.toFixed(2) + '%'; }
+  function renderStocks() {
+    var box = $('stklist'), tile = $('gstocks'), i;
+    if (box) { box.innerHTML = ''; }
+    if (tile) { tile.innerHTML = ''; }
+    for (i = 0; i < stocks.list.length; i++) {
+      (function (it, idx) {
+        var q = stocks.q[it.s], up = stkChg(q) >= 0, col = q ? (up ? '#1fb86a' : '#e0443c') : '#8a90b8';
+        if (tile) {
+          var g = document.createElement('div'); g.className = 'gl';
+          var a = document.createElement('span'); a.className = 'gw'; a.textContent = it.s;
+          var b = document.createElement('span'); b.className = 'gt'; b.textContent = q ? q.p.toFixed(2) + '  ' + stkFmt(q) : '--';
+          b.style.color = col; g.appendChild(a); g.appendChild(b); tile.appendChild(g);
+        }
+        if (box) {
+          var row = document.createElement('div'); row.className = 'srow stkrow';
+          var l = document.createElement('div'); l.className = 't';
+          var sy = document.createElement('b'); sy.textContent = it.s;
+          var nm = document.createElement('div'); nm.className = 'small muted'; nm.textContent = it.n;
+          l.appendChild(sy); l.appendChild(nm);
+          var r = document.createElement('div'); r.style.textAlign = 'right'; r.style.marginRight = '10px';
+          var pr = document.createElement('div'); pr.textContent = q ? q.p.toFixed(2) : '--'; pr.style.fontWeight = '700';
+          var ch = document.createElement('div'); ch.className = 'small'; ch.textContent = q ? (up ? '\u25B2 ' : '\u25BC ') + stkFmt(q) : ''; ch.style.color = col;
+          r.appendChild(pr); r.appendChild(ch);
+          var rm = document.createElement('button'); rm.type = 'button'; rm.textContent = 'Remove'; rm.style.minHeight = '34px';
+          rm.onclick = function () { stocks.list.splice(idx, 1); save('hub.stocks', stocks); renderStocks(); };
+          row.appendChild(l); row.appendChild(stkSpark(q ? q.sp : null, up)); row.appendChild(r); row.appendChild(rm); box.appendChild(row);
+        }
+      })(stocks.list[i], i);
+    }
+    if (tile && !stocks.list.length) { tile.textContent = 'Add a ticker'; }
+  }
+  function refreshStocks(cb) {
+    var i = 0, okc = 0;
+    function next() {
+      if (i >= stocks.list.length) { save('hub.stocks', stocks); renderStocks(); if (cb) { cb(okc); } return; }
+      var it = stocks.list[i++];
+      fetchQuote(it.s, function (q) { if (q) { q.at = new Date().getTime(); stocks.q[it.s] = q; okc++; } renderStocks(); next(); });
+    }
+    next();
+  }
+  function stockSummary() {
+    var out = [], i;
+    for (i = 0; i < stocks.list.length; i++) {
+      var q = stocks.q[stocks.list[i].s];
+      if (q) { var c = stkChg(q); out.push(stocks.list[i].n + ' is ' + (c >= 0 ? 'up ' : 'down ') + Math.abs(c).toFixed(1) + ' percent at ' + q.p.toFixed(2)); }
+    }
+    return out.length ? out.join('. ') + '.' : 'I do not have stock prices yet. Check your internet connection.';
+  }
+  function initStocks() {
+    $('stkrefresh').onclick = function () { say('stkmsg', 'Updating...', ''); refreshStocks(function (n) { say('stkmsg', n ? 'Updated.' : 'Could not load prices. Check the internet connection.', n ? 'ok' : true); }); };
+    $('stkadd').onclick = function () {
+      var v = $('stksym').value.replace(/[^A-Za-z.\-]/g, '').toUpperCase();
+      if (!v) { return; }
+      var i; for (i = 0; i < stocks.list.length; i++) { if (stocks.list[i].s === v) { say('stkmsg', v + ' is already in the list.', true); return; } }
+      stocks.list.push({ s: v, n: v }); save('hub.stocks', stocks); $('stksym').value = ''; renderStocks();
+      refreshStocks(function (n) { say('stkmsg', n ? 'Added ' + v + '.' : 'Added, but prices did not load.', n ? 'ok' : true); });
+    };
+    renderStocks();
+    window.setTimeout(refreshStocks, 6000);
+    window.setInterval(refreshStocks, 5 * 60000);
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -2992,6 +3129,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initDevice();
   initFood();
   initNet();
+  initStocks();
   initLook();
   var exBox = $('examples');
   for (var ex = 0; ex < EXAMPLES.length; ex++) { exBox.appendChild(el('span', 'chip', EXAMPLES[ex])); }
