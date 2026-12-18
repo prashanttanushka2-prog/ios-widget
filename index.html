@@ -756,7 +756,7 @@ html.touring .sheet.open{opacity:1}
  <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="asksave" class="primary">Save key</button><button type="button" id="asktest">Test</button><button type="button" id="askclear">Remove key</button></div>
  <div class="msg" id="askmsg"></div>
  <p class="small muted">The key stays on this device. Your questions go to Anthropic to get an answer, so keep it to things you are happy to send. Nova is told to keep answers short and kid-friendly.</p></section></div>
- <div class="panel" id="p-apps"><section class="card" aria-label="Apps"><div id="appgrid" class="appgrid"></div><div class="msg" id="appsmsg"></div>
+ <div class="panel" id="p-apps"><section class="card" aria-label="Apps"><div id="appgrid" class="appgrid"></div><div class="row" style="margin-top:10px;gap:8px"><input id="ytmq" type="text" placeholder="Search YouTube Music" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search YouTube Music"><button type="button" id="ytmgo" class="primary">Go</button></div><div class="msg" id="appsmsg"></div>
  <p class="small muted">Motu opens the app if it is installed on this display, otherwise a built-in viewer (use Back or Close at the top; the Back button on the device works too). Sign in once inside each app. Say &ldquo;open Netflix&rdquo;, &ldquo;open YouTube&rdquo; or &ldquo;open Prime Video&rdquo;.</p></section></div>
  <div class="panel" id="p-radio"><section class="card" aria-label="Radio"><h2>Radio</h2>
  <div id="radionow" style="display:none;margin-bottom:10px"><b id="radiotitle"></b><div class="small muted" id="radiosub"></div>
@@ -3574,12 +3574,14 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   var APPS = {
     netflix: { n: 'Netflix', keys: 'com.netflix.mediaclient,com.netflix.ninja,netflix', url: 'https://www.netflix.com', c: '#e50914,#8a0710' },
     youtube: { n: 'YouTube', keys: 'com.google.android.youtube.tv,com.google.android.youtube,youtube', url: 'https://www.youtube.com', c: '#ff3b30,#b3120c' },
+    ytm: { n: 'YouTube Music', keys: 'com.google.android.apps.youtube.music,youtube music', url: 'https://music.youtube.com', c: '#ff4d6d,#7a1fa2', ext: true },
     prime: { n: 'Prime Video', keys: 'com.amazon.avod.thirdpartyclient,com.amazon.amazonvideo.livingroom,primevideo,prime video,avod', url: 'https://www.primevideo.com', c: '#25b5ff,#0a5bd6' }
   };
   function appFound(k) { try { return !!(NATIVE && NATIVE.findApp && NATIVE.findApp(APPS[k].keys) !== ''); } catch (e) { return false; } }
   function launchAppKey(k) {
     var a = APPS[k]; if (!a) { return; }
     try { if (NATIVE && NATIVE.launchApp && NATIVE.launchApp(a.keys)) { say('appsmsg', 'Opening ' + a.n + '...', 'ok'); return; } } catch (e) { }
+    if (a.ext && NATIVE && NATIVE.openUrl) { NATIVE.openUrl(a.url); say('appsmsg', 'Opening ' + a.n + ' in Chrome. Sign in with your Premium account once.', 'ok'); return; }
     if (NATIVE && NATIVE.openViewer) { NATIVE.openViewer(a.url); say('appsmsg', 'Opening ' + a.n + ' in the built-in viewer. Sign in once and it remembers you.', 'ok'); }
     else if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl(a.url); say('appsmsg', a.n + ' is not installed here, so I tried its website.', true); }
     else { window.open(a.url, '_blank'); }
@@ -3599,9 +3601,17 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       })(k);
     }
   }
+  function ytmGo(q) {
+    var url = 'https://music.youtube.com' + (q ? '/search?q=' + encodeURIComponent(q) : '');
+    reply(q ? 'Searching YouTube Music for ' + q + '.' : 'Opening YouTube Music.', false, true);
+    try { if (NATIVE && NATIVE.launchApp && !q && NATIVE.launchApp(APPS.ytm.keys)) { return; } } catch (e) { }
+    if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl(url); } else { window.open(url, '_blank'); }
+  }
   function appCommand(raw) {
     var t = raw.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
     if (/^(?:close|exit|stop|quit)(?: the)? (?:video|netflix|youtube|you tube|prime video|prime|viewer|app|tv)$/.test(t)) { if (NATIVE && NATIVE.closeViewer) { NATIVE.closeViewer(); } reply('Closed.', false, true); return true; }
+    var ym = /^(?:(?:open|launch|start|play|put on)\s+)?(?:(.+?)\s+(?:on|in|using)\s+)?(?:youtube music|you tube music|yt music|youtube musique)(?:\s+(.+))?$/.exec(t);
+    if (ym) { var yq = (ym[1] || ym[2] || '').replace(/^\s+|\s+$/g, ''); ytmGo(yq); return true; }
     var m = /^(?:open|launch|start|watch|play|put on|go to)(?: me)? (?:some )?(netflix|youtube|you tube|prime video|prime|amazon prime|amazon video)(?: app)?$/.exec(t);
     if (!m) { if (/^(?:open )?(?:my )?(?:apps|tv apps|streaming)$/.test(t)) { openSheet('apps'); return true; } return false; }
     var k = /netflix/.test(m[1]) ? 'netflix' : (/you/.test(m[1]) ? 'youtube' : 'prime');
@@ -4049,6 +4059,12 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       $('spdevhint').textContent = !(j.devices || []).length ? 'No speakers found. Open the Spotify app on the Portal once, sign in, then tap Refresh.' : (spot.devMode !== 'manual' && !hasPortal ? 'Could not tell which one is the Portal. Pick it from the list once and Motu will remember.' : '');
     });
   };
+
+  function initYtm() {
+    if (!$('ytmgo')) { return; }
+    $('ytmgo').onclick = function () { ytmGo($('ytmq').value.replace(/^\s+|\s+$/g, '')); };
+    $('ytmq').onkeydown = function (e) { if (e.keyCode === 13) { $('ytmgo').onclick(); } };
+  }
   function initSpDev() {
     var sel = $('spdev'); if (!sel) { return; }
     sel.onchange = function () {
@@ -4148,6 +4164,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initHome();
   initSpw();
   initSpDev();
+  initYtm();
   initRadio();
   initVoice();
   initFaces();
