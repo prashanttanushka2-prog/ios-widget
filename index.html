@@ -447,8 +447,8 @@ html.tod-night input[type=text],html.tod-night input[type=date],html.tod-night i
 input[type=password]{width:100%;background:#fffdf9;color:var(--text);border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px;border-radius:12px}
 html.tod-night input[type=password]{background:#1a1f5a;color:#e6e9ff;border-color:#363e8a}
 
-html[data-char=girl] #mouth{stroke:#b8465a;stroke-width:4.5;filter:none}
-html[data-char=girl] #mouth.open{fill:#7a2434}
+html[data-char=girl] #mouth{stroke:#7ff6ff;stroke-width:5;filter:drop-shadow(0 0 4px #5fe9ff)}
+html[data-char=girl] #mouth.open{fill:#2fd0ff;fill-opacity:.55}
 html[data-char=girl] .eye{filter:none}
 html[data-char=girl] .bot svg{filter:drop-shadow(0 6px 16px rgba(60,40,120,.35))}
 
@@ -483,6 +483,14 @@ html.tod-dusk .glance .tile.stk{background:linear-gradient(135deg,#d6e6ff,#e6d4f
 .dock button[data-sheet=home] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#ffdc5a,#ffa11f)}
 .dock button[data-sheet=settings] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#a4aecc,#6b78a0)}
 .dock button{padding:6px 8px}
+
+html[data-char=girl] .eye{filter:drop-shadow(0 0 6px rgba(111,243,255,.9))}
+.glance .tile.stk{background:linear-gradient(135deg,#d3e6ff,#bcd0ff)}
+html.tod-sunrise .glance .tile.stk{background:linear-gradient(135deg,#ffe3c4,#ffc8c8)}
+html.tod-dusk .glance .tile.stk{background:linear-gradient(135deg,#d6ccff,#ffd0c4)}
+html.tod-night .glance .tile.stk{background:linear-gradient(135deg,#252c78,#323a8c);color:#e6e9ff}
+html.tod-neon .glance .tile.stk{background:rgba(20,15,52,.72);border:1px solid rgba(139,92,255,.6);box-shadow:0 0 26px rgba(139,92,255,.25),inset 0 0 22px rgba(139,92,255,.08);color:#f1eeff}
+html.tod-night #gstocks .gw,html.tod-neon #gstocks .gw{color:#cfd4ff}
 </style>
 </head>
 <body>
@@ -609,11 +617,12 @@ html.tod-dusk .glance .tile.stk{background:linear-gradient(135deg,#d6e6ff,#e6d4f
  <div class="msg" id="netmsg"></div>
  <p class="small muted">Each test downloads about 1.5 MB. Motu also checks that you are online once a minute using almost no data. Say &ldquo;how is my internet&rdquo; for a spoken result.</p></section></div>
  <div class="panel" id="p-stocks"><section class="card" aria-label="Stocks"><h2>Stocks</h2><div id="stklist"></div>
- <div class="srow"><div class="t"><b>Anthropic</b><div class="small muted">Private company</div></div><div class="small muted" style="text-align:right">Not publicly traded,<br>so no share price</div></div>
+ <div class="srow"><div class="t"><b>Anthropic</b><div class="small muted">Anthropic, PBC · private shares</div></div><div class="small muted" id="anthrow" style="text-align:right">Not publicly traded</div></div>
+ <div class="row" style="margin-top:6px"><input id="anthin" type="text" inputmode="decimal" placeholder="Anthropic price from your platform" class="grow" style="margin-right:8px" aria-label="Anthropic share price"><button type="button" id="anthset">Set</button></div>
  <div class="row" style="margin-top:12px"><input id="stksym" type="text" placeholder="Add a ticker, e.g. TSLA" class="grow" style="margin-right:8px" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Ticker symbol"><button type="button" id="stkadd">Add</button></div>
  <div style="margin-top:8px"><button type="button" id="stkrefresh" class="primary">Refresh now</button></div>
  <div class="msg" id="stkmsg"></div>
- <p class="small muted">Prices come from Yahoo Finance (or Stooq) and can be delayed. For information only, not financial advice. Say &ldquo;how are my stocks&rdquo;.</p></section></div>
+ <p class="small muted">Apple, Lucid and Rivian prices come from Yahoo Finance (or Stooq) and can be delayed. Anthropic has no public feed, so type the price you see on your platform. For information only, not financial advice. Say &ldquo;how are my stocks&rdquo;.</p></section></div>
  <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
@@ -746,7 +755,7 @@ html.tod-dusk .glance .tile.stk{background:linear-gradient(135deg,#d6e6ff,#e6d4f
 </div>
   <div class="panel" id="p-settings"><section class="card" aria-label="Look"><h2>Look</h2>
  <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:240px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option><option value="neon">Neon glow</option></select></div>
- <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="girl">Illustrated avatar</option><option value="photo">My photo</option></select></div>
+ <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="girl">Nova, glossy bot</option><option value="photo">My photo</option></select></div>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px"><button type="button" id="setface">Choose photo for Motu</button></div><div class="msg" id="charmsg"></div>
  <label class="toggle"><input id="setmoods" type="checkbox">Show weather, birthday and bedtime scenes around Motu</label></section>
 <section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
@@ -2590,7 +2599,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var sm = /^(?:what(?:s| is) )?(?:the )?(?:(?:stock|share) price (?:of|for) |price of )(.+)$/.exec(t) || /^(.+?) (?:stock|shares|share price|stock price)$/.exec(t);
     if (sm) {
       var nm = sm[1].replace(/^(?:the |my )/, ''), k;
-      if (/^anthropic$/.test(nm)) { reply('Anthropic is a private company, so it has no public share price.', false); return true; }
+      if (/^anthropic$/.test(nm)) { reply(stocks.anth && stocks.anth.p > 0 ? 'Anthropic is at ' + stocks.anth.p.toFixed(2) + ', the price you entered. It has no public live feed.' : 'Anthropic is private, so there is no live price. You can enter one in the Stocks sheet.', false); return true; }
       for (k = 0; k < stocks.list.length; k++) { if (stocks.list[k].n.toLowerCase() === nm || stocks.list[k].s.toLowerCase() === nm) { var qq = stocks.q[stocks.list[k].s]; reply(qq ? stocks.list[k].n + ' is ' + (stkChg(qq) >= 0 ? 'up ' : 'down ') + Math.abs(stkChg(qq)).toFixed(1) + ' percent at ' + qq.p.toFixed(2) + '.' : 'I do not have a price for ' + stocks.list[k].n + ' yet.', false); return true; } }
     }
     if (/^(?:how(?:s| is) (?:my |the )?(?:internet|wi ?fi)|(?:internet|wi ?fi) speed|speed test|test my (?:internet|wi ?fi))$/.test(t)) { reply('Testing your internet.', false, true); netTest(function (ok) { reply(ok ? 'Your internet is running at ' + netNow.mbps + ' megabits per second, with ' + netNow.ping + ' milliseconds ping.' : 'I could not get a connection.', !ok); }); return true; }
@@ -3012,7 +3021,14 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         }
       })(stocks.list[i], i);
     }
-    if (tile && !stocks.list.length) { tile.textContent = 'Add a ticker'; }
+    var an = stocks.anth || {};
+    if (tile) {
+      var g2 = document.createElement('div'); g2.className = 'gl';
+      var a2 = document.createElement('span'); a2.className = 'gw'; a2.textContent = 'Anthropic';
+      var b2 = document.createElement('span'); b2.className = 'gt'; b2.textContent = an.p > 0 ? an.p.toFixed(2) + (an.d ? '  ' + (an.d >= 0 ? '+' : '') + an.d.toFixed(2) + '%' : '') : 'Private';
+      b2.style.color = an.d < 0 ? '#e0443c' : (an.d > 0 ? '#1fb86a' : '#8a90b8'); g2.appendChild(a2); g2.appendChild(b2); tile.appendChild(g2);
+    }
+    if (box && $('anthrow')) { $('anthrow').textContent = an.p > 0 ? an.p.toFixed(2) + (an.d ? '  (' + (an.d >= 0 ? '+' : '') + an.d.toFixed(2) + '%)' : '') + ' manual' : 'Not publicly traded'; }
   }
   function refreshStocks(cb) {
     var i = 0, okc = 0;
@@ -3031,6 +3047,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     }
     return out.length ? out.join('. ') + '.' : 'I do not have stock prices yet. Check your internet connection.';
   }
+
+  /* ======================= phase 8: glossy bot ======================= */
+  HUMAN_HTML = "<svg viewBox=\"0 0 240 250\" aria-hidden=\"true\" class=\"human robo\">\n<defs>\n<linearGradient id=\"pearl\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\".55\" stop-color=\"#e9ecff\"/><stop offset=\"1\" stop-color=\"#b9c2ff\"/></linearGradient>\n<linearGradient id=\"pearl2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f4f5ff\"/><stop offset=\"1\" stop-color=\"#aab4f5\"/></linearGradient>\n<linearGradient id=\"scr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1b1f5a\"/><stop offset=\"1\" stop-color=\"#0b0d33\"/></linearGradient>\n<radialGradient id=\"eyeg\" cx=\".5\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#e8ffff\"/><stop offset=\".45\" stop-color=\"#6ff3ff\"/><stop offset=\"1\" stop-color=\"#2f8cff\"/></radialGradient>\n<radialGradient id=\"blushg\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#ff7ac8\" stop-opacity=\".8\"/><stop offset=\"1\" stop-color=\"#ff7ac8\" stop-opacity=\"0\"/></radialGradient>\n<radialGradient id=\"orbg\" cx=\".4\" cy=\".35\" r=\".7\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\".4\" stop-color=\"#ff9ae0\"/><stop offset=\"1\" stop-color=\"#9a5cff\"/></radialGradient>\n<radialGradient id=\"glow\" cx=\".5\" cy=\".5\" r=\".5\"><stop offset=\"0\" stop-color=\"#8fa4ff\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#8fa4ff\" stop-opacity=\"0\"/></radialGradient>\n</defs>\n<ellipse cx=\"120\" cy=\"246\" rx=\"62\" ry=\"5\" fill=\"#2b1a40\" opacity=\".22\"/>\n<path d=\"M120 40 L120 22\" stroke=\"#b9c2ff\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<circle cx=\"120\" cy=\"18\" r=\"11\" fill=\"url(#glow)\"/><circle cx=\"120\" cy=\"18\" r=\"7.5\" fill=\"url(#orbg)\"/><circle cx=\"117.5\" cy=\"15.5\" r=\"2.2\" fill=\"#fff\" opacity=\".9\"/>\n<path d=\"M82 204 C82 196 94 192 120 192 C146 192 158 196 158 204 L162 240 C162 246 152 248 120 248 C88 248 78 246 78 240Z\" fill=\"url(#pearl2)\"/>\n<ellipse cx=\"120\" cy=\"222\" rx=\"11\" ry=\"11\" fill=\"url(#scr)\"/><circle cx=\"120\" cy=\"222\" r=\"5.5\" fill=\"url(#eyeg)\"/>\n<path d=\"M92 206 C102 200 138 200 148 206\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".8\"/>\n<ellipse cx=\"34\" cy=\"116\" rx=\"13\" ry=\"25\" fill=\"url(#pearl2)\"/><ellipse cx=\"206\" cy=\"116\" rx=\"13\" ry=\"25\" fill=\"url(#pearl2)\"/>\n<ellipse cx=\"32\" cy=\"116\" rx=\"6\" ry=\"15\" fill=\"url(#eyeg)\" opacity=\".85\"/><ellipse cx=\"208\" cy=\"116\" rx=\"6\" ry=\"15\" fill=\"url(#eyeg)\" opacity=\".85\"/>\n<rect x=\"38\" y=\"38\" width=\"164\" height=\"156\" rx=\"64\" fill=\"url(#pearl)\"/>\n<path d=\"M60 58 C80 44 130 40 160 46\" stroke=\"#fff\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\" opacity=\".85\"/>\n<rect x=\"38\" y=\"38\" width=\"164\" height=\"156\" rx=\"64\" fill=\"none\" stroke=\"#a9b4ff\" stroke-width=\"2.5\" opacity=\".7\"/>\n<rect x=\"54\" y=\"66\" width=\"132\" height=\"116\" rx=\"46\" fill=\"url(#scr)\"/>\n<path d=\"M66 82 C80 72 110 68 138 70\" stroke=\"#6f7cff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".45\"/>\n<ellipse cx=\"76\" cy=\"148\" rx=\"18\" ry=\"11\" fill=\"url(#blushg)\"/><ellipse cx=\"164\" cy=\"148\" rx=\"18\" ry=\"11\" fill=\"url(#blushg)\"/>\n<g id=\"eyes\">\n<g class=\"eye\"><ellipse cx=\"92\" cy=\"112\" rx=\"17\" ry=\"22\" fill=\"url(#eyeg)\"/><ellipse cx=\"92\" cy=\"112\" rx=\"17\" ry=\"22\" fill=\"none\" stroke=\"#bff8ff\" stroke-width=\"1.5\" opacity=\".7\"/><ellipse cx=\"98\" cy=\"102\" rx=\"6.5\" ry=\"8.5\" fill=\"#fff\"/><circle cx=\"85\" cy=\"124\" r=\"3.4\" fill=\"#fff\" opacity=\".75\"/></g>\n<g class=\"eye\"><ellipse cx=\"148\" cy=\"112\" rx=\"17\" ry=\"22\" fill=\"url(#eyeg)\"/><ellipse cx=\"148\" cy=\"112\" rx=\"17\" ry=\"22\" fill=\"none\" stroke=\"#bff8ff\" stroke-width=\"1.5\" opacity=\".7\"/><ellipse cx=\"154\" cy=\"102\" rx=\"6.5\" ry=\"8.5\" fill=\"#fff\"/><circle cx=\"141\" cy=\"124\" r=\"3.4\" fill=\"#fff\" opacity=\".75\"/></g>\n</g>\n<path id=\"mouth\" d=\"M100 158 Q120 172 140 158\"/>\n<g class=\"wave\"><ellipse cx=\"214\" cy=\"184\" rx=\"9\" ry=\"19\" fill=\"url(#pearl2)\" transform=\"rotate(-18 214 184)\"/><circle cx=\"220\" cy=\"160\" r=\"11\" fill=\"url(#pearl)\" stroke=\"#a9b4ff\" stroke-width=\"1.5\"/><circle cx=\"220\" cy=\"160\" r=\"4\" fill=\"url(#eyeg)\"/></g>\n</svg>";
   function initStocks() {
     $('stkrefresh').onclick = function () { say('stkmsg', 'Updating...', ''); refreshStocks(function (n) { say('stkmsg', n ? 'Updated.' : 'Could not load prices. Check the internet connection.', n ? 'ok' : true); }); };
     $('stkadd').onclick = function () {
@@ -3039,6 +3058,12 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       var i; for (i = 0; i < stocks.list.length; i++) { if (stocks.list[i].s === v) { say('stkmsg', v + ' is already in the list.', true); return; } }
       stocks.list.push({ s: v, n: v }); save('hub.stocks', stocks); $('stksym').value = ''; renderStocks();
       refreshStocks(function (n) { say('stkmsg', n ? 'Added ' + v + '.' : 'Added, but prices did not load.', n ? 'ok' : true); });
+    };
+    $('anthset').onclick = function () {
+      var v = parseFloat($('anthin').value);
+      if (!(v > 0)) { say('stkmsg', 'Enter a price above 0.', true); return; }
+      var o = stocks.anth && stocks.anth.p > 0 ? stocks.anth.p : 0;
+      stocks.anth = { p: v, d: o ? (v - o) / o * 100 : 0 }; save('hub.stocks', stocks); $('anthin').value = ''; renderStocks(); say('stkmsg', 'Saved Anthropic price.', 'ok');
     };
     renderStocks();
     window.setTimeout(refreshStocks, 6000);
