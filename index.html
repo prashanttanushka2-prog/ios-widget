@@ -537,6 +537,14 @@ html.touring .sheet{left:auto;right:16px;bottom:16px;width:min(600px,56vw);max-h
 html.touring .sheet.open{transform:none}
 .nrow.nsel{background:rgba(124,140,255,.25);border-radius:12px;padding-left:10px}
 @media (max-width:899px){html.touring .sheet{left:50%;right:auto;transform:translate(-50%,115%);width:100%;bottom:0;border-radius:28px 28px 0 0}html.touring .sheet.open{transform:translate(-50%,0)}}
+
+.glance .tile.spw{background:linear-gradient(135deg,#d3e6ff,#bcd0ff)}
+html.tod-sunrise .glance .tile.spw{background:linear-gradient(135deg,#ffe3c4,#ffc8c8)}
+html.tod-dusk .glance .tile.spw{background:linear-gradient(135deg,#d6ccff,#ffd0c4)}
+html.tod-night .glance .tile.spw{background:linear-gradient(135deg,#252c78,#323a8c);color:#e6e9ff}
+html.tod-neon .glance .tile.spw{background:rgba(20,15,52,.72);border:1px solid rgba(139,92,255,.6);box-shadow:0 0 26px rgba(139,92,255,.25);color:#f1eeff}
+.tile.spw .tl{margin-bottom:8px}
+.tile.spw input{min-height:44px}
 </style>
 </head>
 <body>
@@ -616,6 +624,12 @@ html.touring .sheet.open{transform:none}
   </section>
 
   <aside class="glance" aria-label="At a glance">
+   <div class="tile spw" id="spwidget"><div class="tl">Spotify</div>
+    <div class="row" style="gap:6px;margin-bottom:6px"><input id="spwq" type="text" placeholder="Search a song or artist" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search Spotify"><button type="button" id="spwgo" class="primary">Play</button><button type="button" id="spwmic" aria-label="Say a song">Say</button></div>
+    <div id="spwchips" class="spwrap"></div>
+    <div id="spwnow" style="display:none;margin-top:8px"><b id="spwt"></b><div class="small muted" id="spwa"></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" id="spwprev">Prev</button><button type="button" id="spwpp" class="primary">Pause</button><button type="button" id="spwnext">Next</button></div></div>
+    <div class="msg" id="spwmsg"></div>
+    <button type="button" id="spwconn" class="ghost" style="margin-top:6px;min-height:36px">Connect Spotify to search and play</button></div>
    <div class="tile" data-sheet="events" role="button" tabindex="0"><div class="tl">Next up</div>
     <div id="gnext"><div class="gl"><span class="gw"></span><span class="gt"></span></div><div class="gl"><span class="gw"></span><span class="gt"></span></div><div class="gl"><span class="gw"></span><span class="gt"></span></div></div>
    </div>
@@ -1935,6 +1949,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('heard').textContent = text ? '“' + text + '”' : '';
     $('heard').className = '';
     if (screenMode === 'home') { goHub(); }
+    if (wakeFix(text)) { lastTouch = new Date().getTime(); return; }
     if (tourCommand(text)) { lastTouch = new Date().getTime(); return; }
     stopSeq();
     if (appCommand(text) || faceCommand(text) || spCommand(text) || askCommand(text)) { lastTouch = new Date().getTime(); return; }
@@ -1996,7 +2011,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   /* ======================= always-on wake phrase ======================= */
   var wakeRec = null, wakeRun = false, wakeTimer = null;
-  var WAKE_RE = /\b(motu|moto|motto|mo tu|mo too|mo to|mow to|mode too|mode to)\b/i, GM_RE = /\bgood (morning|afternoon|evening)\b/i, quietUntil = 0;
+  var WAKE_RE = /\b(motu|moto|motto|mo tu|mo too|mo to|mow to|mode too|mode to)\b/i, GM_RE = /\b(?:good|gud) (?:morning|mornin|afternoon|evening)\b|\b(?:suprabhat|shubh prabhat)\b/i, quietUntil = 0;
   function stopWake() {
     wakeRun = false;
     if (wakeTimer) { window.clearTimeout(wakeTimer); wakeTimer = null; }
@@ -2006,13 +2021,13 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (!SR || !settings.wake || listening || wakeRec) { return; }
     wakeRun = true;
     var r = new SR();
-    r.lang = 'en-US'; r.continuous = true; r.interimResults = false; r.maxAlternatives = 1;
+    r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     r.onresult = function (e) {
       for (var i = e.resultIndex; i < e.results.length; i++) {
-        if (!e.results[i].isFinal) { continue; }
         var txt = e.results[i][0].transcript;
+        if (wakeHitAt && new Date().getTime() - wakeHitAt < 4000) { continue; }
         var talking = (botState === 'speaking' || botState === 'alert' || new Date().getTime() < quietUntil);
-        if (WAKE_RE.test(txt) || (!talking && GM_RE.test(txt))) { unlockAudio(); lastTouch = new Date().getTime(); runCommand(txt); }
+        if (WAKE_FUZZ.test(txt) || WAKE_RE.test(txt) || (!talking && GM_RE.test(txt))) { wakeHitAt = new Date().getTime(); unlockAudio(); lastTouch = new Date().getTime(); runCommand(txt); }
       }
     };
     r.onerror = function (e) {
@@ -3569,7 +3584,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     else {
       var greet = h < 12 ? 'Good morning.' : (h < 18 ? 'Good afternoon.' : 'Good evening.');
       steps.push({ say: greet + (settings.bDate ? ' Today is ' + DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() + '.' : '') });
-      if (settings.bWeather) { steps.push({ sheet: 'weather', say: weatherSentence(), scroll: true }); }
+      if (settings.bWeather) { steps.push({ sheet: 'weather', weather: true, scroll: true }); }
       if (settings.bNews) { steps.push({ sheet: 'news', news: true, topic: settings.newsTopic, count: settings.newsCount }); }
       if (settings.bEvents) { var ag = agendaSentence(); steps.push({ sheet: /^\s*(?:you have )?(?:nothing|no events)[^.]*\.\s*$/i.test(ag) ? '' : 'events', say: ag }); }
       if (settings.bLists) { var ls = listsSentence(); if (ls) { steps.push({ sheet: 'lists', say: ls }); } }
@@ -3609,6 +3624,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       if (st.sheet) { document.documentElement.classList.add('touring'); openSheet(st.sheet); }
       else if (sheetOpen) { closeSheet(); }
       if (st.news) { tourNews(st, my); return; }
+      if (st.weather) {
+        if (!lastWx && !st.tried) { st.tried = true; setBubble('Checking the weather...', false); setBot('thinking'); loadWeather(); i--; window.setTimeout(function () { if (alive(my)) { step(); } }, 3500); return; }
+        st.say = weatherSentence();
+      }
       setBubble(st.say, false); setBot('speaking');
       if (st.scroll) { autoScroll(Math.min(30000, 2500 + st.say.length * 60)); }
       speakThen(st.say, function () { stopScroll(); if (alive(my)) { step(); } });
@@ -3651,6 +3670,54 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       if (screenMode === 'hub' && !touring && botState === 'idle' && !listening && !pending && new Date().getTime() - lastTouch > IDLE_HOME_MS) { goHome(); }
     }, 4000);
     setScreen('home');
+  }
+
+  /* ======================= phase 12: wake fuzz + Spotify widget ======================= */
+  var wakeHitAt = 0;
+  var WAKE_FUZZ = /\b(?:motu+|moto+|motto|mottu|mothu|modu|moodu|mootu|mo ?too|mo ?to|mo ?tu|mo ?toe|mo ?thu|mo ?two|mow ?to|mode ?(?:to|too|two)|moat ?to|mutu)\b|\b(?:hi|hey|hello|ok|okay)\s+(?:motor|mode|more to|mo)\b/i;
+  function wakeFix(raw) {
+    var t = normT(raw);
+    var tail = '(?:motu+|moto+|mottu|mothu|modu|moodu|mootu|mo ?tu|mo ?toe|mo ?thu|motto|mo ?too|mo ?to|mo ?two|mow ?to|mode ?(?:to|too|two)|motor|mutu|moat ?to)';
+    if (new RegExp('^(?:(?:hi|hey|hello|ok|okay|namaste)\\s+)?(?:good|gud) (?:morning|mornin|afternoon|evening)(?:\\s+' + tail + ')?$').test(t)) { runBriefing(); return true; }
+    if (new RegExp('^(?:(?:hi|hey|hello|ok|okay|high|hay|namaste)\\s+)?' + tail + '$').test(t)) { reply('Yes? I am listening.', false, true); window.setTimeout(startListening, 250); return true; }
+    return false;
+  }
+  var spMsg0 = spMsg;
+  spMsg = function (t, kind) { spMsg0(t, kind); if ($('spwmsg')) { say('spwmsg', t, kind); } };
+  function spwRender() {
+    var box = $('spwchips'); if (!box) { return; }
+    box.innerHTML = '';
+    var n = 0, i, it;
+    function chip(label, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'spchip'; b.textContent = label; b.onclick = fn; box.appendChild(b); n++; }
+    for (i = 0; i < spot.fav.length && n < 6; i++) { it = spot.fav[i]; (function (f) { chip(f.n, function () { spPlay(parseSpotLink(f.u), f.n); }); })(it); }
+    for (i = 0; spLists && i < spLists.length && n < 6; i++) { it = spLists[i]; if (it) { (function (p) { chip(p.name, function () { spPlay({ type: 'playlist', id: p.id, uri: 'spotify:playlist:' + p.id }, p.name); }); })(it); } }
+    if (!n) { box.innerHTML = '<span class="small muted">Type a song or artist above, or save favorites in the Spotify sheet.</span>'; }
+    $('spwconn').style.display = spot.tok ? 'none' : 'block';
+    var np = $('spnow'), on = !!(spot.tok && np && np.style.display === 'block');
+    $('spwnow').style.display = on ? 'block' : 'none';
+    if (on) { $('spwt').textContent = $('sptitle').textContent; $('spwa').textContent = $('spartist').textContent; $('spwpp').textContent = $('sppp').textContent; $('spwpp').setAttribute('data-playing', $('sppp').getAttribute('data-playing') || '0'); }
+  }
+  var spRenderFavs0 = spRenderFavs, spRenderLists0 = spRenderLists;
+  spRenderFavs = function () { spRenderFavs0(); spwRender(); };
+  spRenderLists = function () { spRenderLists0(); spwRender(); };
+  function spwGo() {
+    var q = $('spwq').value.replace(/^\s+|\s+$/g, '');
+    if (!q) { return; }
+    $('spwq').blur(); spSearchPlay(q, null);
+  }
+  function initSpw() {
+    $('spwgo').onclick = spwGo;
+    $('spwq').onkeydown = function (e) { if (e.keyCode === 13) { spwGo(); } };
+    $('spwmic').onclick = function () {
+      goHub(); spotAskUntil = new Date().getTime() + 30000; spMsg('Say a song, artist or playlist...', '');
+      window.setTimeout(startListening, 200);
+    };
+    $('spwconn').onclick = function () { openSheet('spot'); };
+    $('spwprev').onclick = function () { spTransport('prev'); };
+    $('spwnext').onclick = function () { spTransport('next'); };
+    $('spwpp').onclick = function () { spTransport(this.getAttribute('data-playing') === '1' ? 'pause' : 'play'); };
+    spwRender();
+    window.setInterval(function () { if (screenMode === 'hub' && spot.tok && !sheetOpen) { spNow(); } spwRender(); }, 5000);
   }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
@@ -3739,6 +3806,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initNet();
   initStocks();
   initHome();
+  initSpw();
   initFaces();
   initAsk();
   initSpot();
@@ -3758,7 +3826,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.setInterval(loadWeather, 20 * 60 * 1000);
 
   /* test hook, used only by the automated tests */
-  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, goHub: goHub, goHome: goHome, runTour: runTour, tourCommand: tourCommand, screen: function () { return screenMode; }, touring: function () { return touring; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
+  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, wakeFix: wakeFix, spwRender: spwRender, goHub: goHub, goHome: goHome, runTour: runTour, tourCommand: tourCommand, screen: function () { return screenMode; }, touring: function () { return touring; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
 })();
 </script>
 </body>
