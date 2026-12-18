@@ -343,6 +343,60 @@ button.chip{min-height:36px}
 .hatile small{font-size:13px;opacity:.7;margin-top:2px}
 .hatile.on{background:var(--amber);color:#fff}
 .hatile.on small{opacity:.9}
+
+.scene{position:absolute;left:-16%;right:-16%;top:-10%;bottom:0;pointer-events:none;z-index:3;overflow:visible}
+.scene .pr{position:absolute;font-size:46px;line-height:1}
+.scene .umb{left:54%;top:10%;font-size:64px;transform:rotate(14deg)}
+.scene .sun{right:0;top:8%;font-size:70px;animation:sspin 18s linear infinite}
+@keyframes sspin{to{transform:rotate(360deg)}}
+.scene .party{left:42%;top:4%;font-size:52px;animation:sbob 1.6s ease-in-out infinite alternate}
+.scene .b1{left:2%;top:48%;font-size:44px;animation:sfloat 3.2s ease-in-out infinite alternate}
+.scene .b2{right:2%;top:52%;font-size:44px;animation:sfloat 3.8s ease-in-out infinite alternate-reverse}
+@keyframes sfloat{from{transform:translateY(8px) rotate(-6deg)}to{transform:translateY(-14px) rotate(6deg)}}
+@keyframes sbob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.scene .moon{right:4%;top:0;font-size:56px}
+.scene .zzz{left:56%;top:6%;font-size:34px;animation:szzz 2.6s ease-in-out infinite}
+@keyframes szzz{0%{transform:translate(0,14px);opacity:0}30%{opacity:1}100%{transform:translate(18px,-22px);opacity:0}}
+.scene .drop{position:absolute;top:-6%;width:2px;height:26px;background:rgba(110,130,200,.55);transform:rotate(12deg);animation:sfall 1.4s linear infinite}
+.scene .flake{position:absolute;top:-6%;font-style:normal;color:#9fb4ff;font-size:20px;animation:sfall 3.4s linear infinite}
+@keyframes sfall{from{transform:translateY(0)}to{transform:translateY(270px);opacity:.2}}
+.scene .star{position:absolute;top:12%;width:4px;height:4px;border-radius:2px;background:#fff;box-shadow:0 0 6px #fff;animation:stw 2.4s ease-in-out infinite alternate}
+@keyframes stw{from{opacity:.25}to{opacity:1}}
+html.tod-sunrise{--bg:#fff1e6;--text:#4a2f4f;--muted:#80587f;--line:#f3d5d0;--amber:#c9568f}
+html.tod-sunrise .aurora{background:radial-gradient(60% 55% at 12% 6%,rgba(255,200,150,.9),transparent 70%),radial-gradient(55% 55% at 92% 18%,rgba(255,160,190,.65),transparent 70%),radial-gradient(60% 55% at 55% 102%,rgba(200,170,255,.6),transparent 70%)}
+html.tod-sunrise .wxtile{background:linear-gradient(135deg,#ffe0b8,#ffc2c2 55%,#e8c8ff)}
+html.tod-sunrise .wxtile .muted,html.tod-sunrise .wxtile .gd b,html.tod-sunrise .wxtile .gd .rn{color:#6a3a50}
+html.tod-sunrise .glance .tile:nth-child(1){background:linear-gradient(135deg,#ffe8cc,#ffd0d8)}
+html.tod-sunrise .glance .pair .tile:nth-child(1){background:linear-gradient(135deg,#ffd6e4,#f0d0ff)}
+html.tod-sunrise .glance .pair .tile:nth-child(2){background:linear-gradient(135deg,#ffe3c4,#ffc8c8)}
+html.tod-sunrise .tl{color:#80587f}html.tod-sunrise .gw{color:#c9568f}
+html.tod-sunrise .sugs button:nth-child(n){background:#ffe3cf;color:#4a2f4f}
+html.tod-sunrise body,html.tod-sunrise{background:var(--bg)}
+html.tod-dusk{--bg:#ece4ff;--text:#352b66;--muted:#6b5d9e;--line:#d9ccf5;--amber:#7a4cf0}
+html.tod-dusk .aurora{background:radial-gradient(60% 55% at 12% 6%,rgba(180,150,255,.85),transparent 70%),radial-gradient(55% 55% at 92% 18%,rgba(255,150,190,.6),transparent 70%),radial-gradient(60% 55% at 55% 102%,rgba(255,190,140,.6),transparent 70%)}
+html.tod-dusk .wxtile{background:linear-gradient(135deg,#cdb8ff,#e3b4f0 55%,#ffc0bd)}
+html.tod-dusk .wxtile .muted,html.tod-dusk .wxtile .gd b,html.tod-dusk .wxtile .gd .rn{color:#4a2f7a}
+html.tod-dusk .glance .tile:nth-child(1){background:linear-gradient(135deg,#e3d4ff,#f6cfe6)}
+html.tod-dusk .glance .pair .tile:nth-child(1){background:linear-gradient(135deg,#f6d0e8,#e0c8ff)}
+html.tod-dusk .glance .pair .tile:nth-child(2){background:linear-gradient(135deg,#d6ccff,#ffd0c4)}
+html.tod-dusk .tl{color:#6b5d9e}html.tod-dusk .gw{color:#7a4cf0}
+html.tod-dusk .sugs button:nth-child(n){background:#e6d8ff;color:#352b66}
+html.tod-night{--bg:#131846;--card:#222968;--text:#e6e9ff;--muted:#a6acdf;--line:#2c3376;--amber:#8f9dff}
+html.tod-night body,html.tod-night{background:#131846}
+html.tod-night .aurora{background:radial-gradient(60% 55% at 12% 6%,rgba(70,90,220,.55),transparent 70%),radial-gradient(55% 55% at 92% 18%,rgba(120,80,210,.45),transparent 70%),radial-gradient(60% 55% at 55% 102%,rgba(50,120,200,.4),transparent 70%)}
+html.tod-night .wxtile{background:linear-gradient(135deg,#2b3380,#3a3f96 55%,#4b3f92);color:#e6e9ff}
+html.tod-night .wxtile .muted,html.tod-night .wxtile .gd b,html.tod-night .wxtile .gd .rn{color:#cfd4ff}
+html.tod-night .glance .tile:nth-child(1),html.tod-night .glance .pair .tile:nth-child(1),html.tod-night .glance .pair .tile:nth-child(2){background:linear-gradient(135deg,#252c78,#323a8c);color:#e6e9ff}
+html.tod-night .tl{color:#9aa1dc}html.tod-night .gw{color:#a9b4ff}
+html.tod-night .sugs button:nth-child(n){background:#2a3180;color:#e6e9ff}
+html.tod-night .sheet{background:#191e57}
+html.tod-night button{background:#2d3585;color:#e6e9ff}
+html.tod-night button.primary,html.tod-night .micbtn{background:var(--amber);color:#10143c}
+html.tod-night .chip{background:#262d78}
+html.tod-night .dock{background:rgba(25,30,87,.92)}
+html.tod-night #bubble{background:rgba(255,255,255,.1);color:#e6e9ff}
+html.tod-night input,html.tod-night select,html.tod-night textarea{background:#1a1f5a;color:#e6e9ff;border-color:#363e8a}
+html.tod-night .scene .drop{background:rgba(200,215,255,.6)}
 </style>
 </head>
 <body>
@@ -357,7 +411,7 @@ button.chip{min-height:36px}
  <div class="main">
   <section class="stage" id="stage" data-state="idle" data-sleep="0" aria-label="Assistant">
    <div class="botwrap">
-     <div class="halo"></div><div class="ripple r1"></div><div class="ripple r2"></div>
+     <div class="halo"></div><div class="scene" id="scene"></div><div class="ripple r1"></div><div class="ripple r2"></div>
      <button class="bot" id="bot" type="button" aria-label="Tap to talk to Motu">
       <svg viewBox="0 0 240 250" aria-hidden="true">
        <defs>
@@ -573,7 +627,10 @@ button.chip{min-height:36px}
  <div class="msg" id="hamsg"></div><div id="halist"></div>
  <p class="small muted">In Home Assistant open your profile, Security, Long-lived access tokens, Create token. Motu talks to it over your Wi-Fi. Then say &ldquo;turn on the kitchen light&rdquo; or tap a tile.</p></section>
 </div>
-  <div class="panel" id="p-settings"><section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
+  <div class="panel" id="p-settings"><section class="card" aria-label="Look"><h2>Look</h2>
+ <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:190px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option></select></div>
+ <label class="toggle"><input id="setmoods" type="checkbox">Show weather, birthday and bedtime scenes around Motu</label></section>
+<section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
  <label class="toggle"><input id="sson" type="checkbox">Show photos and a big clock when idle</label>
  <div class="row" style="margin:6px 0"><span class="grow">Start after</span><select id="ssmins" style="width:170px"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div>
  <div class="row" style="margin:6px 0"><span class="grow">Photos from</span><select id="sssrc" style="width:170px"><option value="online">Online nature photos</option><option value="mine">My photos</option></select></div>
@@ -973,6 +1030,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     renderGlance();
     checkSched(d);
     ssTick(d);
+    todTick(d);
     checkSoon(d);
     tickTimers();
   }
@@ -2478,6 +2536,76 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     }, 15000);
   }
 
+
+  /* ======================= phase 3: time-of-day look and mood scenes ======================= */
+  function todPhase(h) { return (h >= 5 && h < 9) ? 'sunrise' : ((h >= 9 && h < 17) ? 'day' : ((h >= 17 && h < 20) ? 'dusk' : 'night')); }
+  var todCur = '';
+  function applyTod(d) {
+    var p = (settings.look && settings.look !== 'auto') ? settings.look : todPhase(d.getHours());
+    if (p !== todCur) {
+      todCur = p; document.documentElement.className = 'tod-' + p;
+    }
+  }
+  var RAIN = { 51: 1, 53: 1, 55: 1, 56: 1, 57: 1, 61: 1, 63: 1, 65: 1, 66: 1, 67: 1, 80: 1, 81: 1, 82: 1, 95: 1, 96: 1, 99: 1 };
+  var SNOW = { 71: 1, 73: 1, 75: 1, 77: 1, 85: 1, 86: 1 };
+  function currentMood(d) {
+    var items = upcoming(), i;
+    for (i = 0; i < items.length; i++) {
+      if (items[i].diff === 0 && items[i].ev.type === 'birthday') { return { m: 'bday', name: items[i].ev.title }; }
+    }
+    if (lastWx && lastWx.current) {
+      var c = lastWx.current.weather_code, t = lastWx.current.temperature_2m, tc = settings.unit === 'f' ? (t - 32) * 5 / 9 : t;
+      if (RAIN[c]) { return { m: 'rain' }; }
+      if (SNOW[c]) { return { m: 'snow' }; }
+      if (tc >= 30) { return { m: 'hot' }; }
+    }
+    var h = d.getHours();
+    if (h >= 21 || h < 6) { return { m: 'sleep' }; }
+    return { m: 'none' };
+  }
+  function dropsHtml(cls, ch, n) {
+    var o = '', i;
+    for (i = 0; i < n; i++) {
+      o += '<i class="' + cls + '" style="left:' + Math.round(4 + i * 92 / n) + '%;animation-delay:-' + (((i * 37) % 20) / 10) + 's;animation-duration:' + (1.1 + (i % 4) * 0.3) + 's">' + ch + '</i>';
+    }
+    return o;
+  }
+  var SCENES = {
+    rain: function () { return dropsHtml('drop', '', 16) + '<span class="pr umb">\u2602\uFE0F</span>'; },
+    snow: function () { return dropsHtml('flake', '\u2744', 12); },
+    hot: function () { return '<span class="pr sun">\u2600\uFE0F</span>'; },
+    bday: function () { return '<span class="pr party">\uD83C\uDF89</span><span class="pr b1">\uD83C\uDF88</span><span class="pr b2">\uD83C\uDF88</span>'; },
+    sleep: function () { return dropsHtml('star', '', 9) + '<span class="pr moon">\uD83C\uDF19</span><span class="pr zzz">\uD83D\uDCA4</span>'; },
+    none: function () { return ''; }
+  };
+  var MOOD_LINE = {
+    rain: 'Rain today. Take an umbrella!', snow: 'Snow today. Bundle up warm!',
+    hot: 'It is hot out. Drink some water!', sleep: 'Sleepy time. Good night!'
+  };
+  var moodKey = '';
+  function updateScene(d) {
+    var box = $('scene'); if (!box) { return; }
+    var mo = settings.moods === false ? { m: 'none' } : currentMood(d);
+    var key = mo.m + (mo.name || '');
+    if (key === moodKey) { return; }
+    moodKey = key;
+    box.innerHTML = SCENES[mo.m]();
+    if (mo.m !== 'none' && botState === 'idle' && !ssOn) {
+      setBubble(mo.m === 'bday' ? 'Happy birthday! Today: ' + mo.name + '.' : MOOD_LINE[mo.m], false);
+    }
+  }
+  function todTick(d) {
+    applyTod(d);
+    if (d.getSeconds() % 10 === 0 || !moodKey) { updateScene(d); }
+  }
+  function initLook() {
+    $('setlook').value = settings.look || 'auto';
+    $('setmoods').checked = settings.moods !== false;
+    $('setlook').onchange = function () { settings.look = this.value; save('hub.settings', settings); applyTod(new Date()); };
+    $('setmoods').onchange = function () { settings.moods = this.checked; save('hub.settings', settings); moodKey = ''; updateScene(new Date()); };
+    applyTod(new Date());
+  }
+
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -2561,6 +2689,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.setInterval(idleTick, 13000);
   initSched();
   initDevice();
+  initLook();
   var exBox = $('examples');
   for (var ex = 0; ex < EXAMPLES.length; ex++) { exBox.appendChild(el('span', 'chip', EXAMPLES[ex])); }
 
@@ -2576,7 +2705,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.setInterval(loadWeather, 20 * 60 * 1000);
 
   /* test hook, used only by the automated tests */
-  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, isSS: function () { return ssOn; }, ha: function () { return ha; } };
+  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; } };
 })();
 </script>
 </body>
