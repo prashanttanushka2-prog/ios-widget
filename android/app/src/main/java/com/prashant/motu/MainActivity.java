@@ -755,6 +755,45 @@ public class MainActivity extends Activity {
             } catch (Exception e) { }
             return "";
         }
+        private String findAppPkg(String keys) {
+            try {
+                android.content.pm.PackageManager pm = getPackageManager();
+                String[] ks = keys.toLowerCase().split(",");
+                for (int i = 0; i < ks.length; i++) {
+                    String k = ks[i].trim();
+                    if (k.indexOf('.') > 0 && k.indexOf(' ') < 0) {
+                        try { pm.getPackageInfo(k, 0); if (pm.getLaunchIntentForPackage(k) != null) { return k; } } catch (Exception e) { }
+                    }
+                }
+                java.util.List<android.content.pm.ApplicationInfo> l = pm.getInstalledApplications(0);
+                for (int j = 0; j < l.size(); j++) {
+                    android.content.pm.ApplicationInfo ai = l.get(j);
+                    String p = ai.packageName.toLowerCase();
+                    String lab = "";
+                    try { lab = pm.getApplicationLabel(ai).toString().toLowerCase(); } catch (Exception e) { }
+                    for (int i = 0; i < ks.length; i++) {
+                        String k = ks[i].trim();
+                        if (k.length() == 0 || (k.indexOf('.') > 0 && k.indexOf(' ') < 0)) { continue; }
+                        if ((p.contains(k) || lab.contains(k)) && pm.getLaunchIntentForPackage(ai.packageName) != null) { return ai.packageName; }
+                    }
+                }
+            } catch (Exception e) { }
+            return "";
+        }
+        @JavascriptInterface
+        public String findApp(String keys) { return findAppPkg(keys); }
+        @JavascriptInterface
+        public boolean launchApp(String keys) {
+            final String pkg = findAppPkg(keys);
+            if (pkg.length() == 0) { return false; }
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); }
+                } catch (Exception e) { }
+            } });
+            return true;
+        }
         @JavascriptInterface
         public String spotifyPackage() { return spotifyPkg(); }
         @JavascriptInterface
