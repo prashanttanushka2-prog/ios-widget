@@ -520,6 +520,23 @@ input[type=range]{min-height:36px}
 .apptile{flex:1 1 150px;min-height:92px;border:0;border-radius:18px;color:#fff!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35)}
 .apptile b{font-size:20px}.apptile span{font-size:12px;opacity:.85}
 .dock button[data-sheet=apps] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#ff5d5d,#9a2bff)}
+
+#homewx{display:none;text-align:center;font-size:24px;color:var(--muted);margin:2px 0 6px}
+#gohome{display:none}
+html[data-screen=hub] #gohome{display:block;position:fixed;bottom:18px;left:16px;z-index:25;min-height:40px;padding:6px 18px;border-radius:22px;background:rgba(255,255,255,.7);border:1px solid rgba(124,140,255,.4);font-weight:600}
+html:not([data-screen=hub]) .glance,html:not([data-screen=hub]) .dock,html:not([data-screen=hub]) .sugs,html:not([data-screen=hub]) .wxtile{display:none!important}
+html:not([data-screen=hub]) #homewx{display:block}
+html:not([data-screen=hub]) .app{display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:30px}
+html:not([data-screen=hub]) .main{width:100%}
+html:not([data-screen=hub]) .top{justify-content:center;margin-bottom:0}
+html:not([data-screen=hub]) .top .clock{text-align:center;margin:0}
+html:not([data-screen=hub]) .botwrap{width:min(46vh,74vw)!important;margin:4px auto}
+html.touring .dock{display:none!important}
+html.touring .scrim{background:transparent;pointer-events:none}
+html.touring .sheet{left:auto;right:16px;bottom:16px;width:min(600px,56vw);max-height:84vh;border-radius:28px;transform:translate(0,115%)}
+html.touring .sheet.open{transform:none}
+.nrow.nsel{background:rgba(124,140,255,.25);border-radius:12px;padding-left:10px}
+@media (max-width:899px){html.touring .sheet{left:50%;right:auto;transform:translate(-50%,115%);width:100%;bottom:0;border-radius:28px 28px 0 0}html.touring .sheet.open{transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
@@ -570,6 +587,7 @@ input[type=range]{min-height:36px}
       </svg>
      </button>
    </div>
+   <div id="homewx"></div>
    <div id="heard">Tap Motu or say &ldquo;Hi Motu&rdquo;.</div>
    <div id="bubble"><div id="reply" aria-live="polite"></div></div>
    <div class="confirm" id="confirm">
@@ -617,6 +635,7 @@ input[type=range]{min-height:36px}
 <div class="sscl"><div class="sstime"><span id="sstime">12:00</span><small id="ssap">PM</small></div><div class="ssdate" id="ssdate"></div></div>
 <div class="ssinfo"><div id="sswx"></div><div id="ssnext"></div></div><div class="sshint">Tap anywhere or say &ldquo;Motu&rdquo;</div></div>
 <button type="button" id="net" class="netpill" data-sheet="net" aria-label="Internet status"><svg viewBox="0 0 24 20" width="20" height="16" aria-hidden="true"><rect id="nb1" x="1" y="13" width="4" height="6" rx="1"/><rect id="nb2" x="7" y="9" width="4" height="10" rx="1"/><rect id="nb3" x="13" y="5" width="4" height="14" rx="1"/><rect id="nb4" x="19" y="1" width="4" height="18" rx="1"/></svg><span id="netmbps">-- Mbps</span></button>
+<button type="button" id="gohome" aria-label="Back to Nova">Home</button>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
  <div class="sheet-head"><div class="sheet-title" id="sheettitle"></div><button id="sheetclose" class="primary" type="button">Done</button></div>
@@ -1915,6 +1934,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function runCommand(text) {
     $('heard').textContent = text ? '“' + text + '”' : '';
     $('heard').className = '';
+    if (screenMode === 'home') { goHub(); }
+    if (tourCommand(text)) { lastTouch = new Date().getTime(); return; }
     stopSeq();
     if (appCommand(text) || faceCommand(text) || spCommand(text) || askCommand(text)) { lastTouch = new Date().getTime(); return; }
     if (extraCommand(text)) { lastTouch = new Date().getTime(); return; }
@@ -3511,6 +3532,126 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   var openSheet1 = openSheet;
   openSheet = function (n) { openSheet1(n); if (n === 'apps') { renderApps(); } };
   if (settings.wake === undefined) { settings.wake = true; save('hub.settings', settings); }
+
+  /* ======================= phase 11: home screen + guided briefing ======================= */
+  var screenMode = 'home', touring = false, tourGen = 0, tourSkipFn = null, spotAskUntil = 0, scrollTimer = null, IDLE_HOME_MS = 60000;
+  function setScreen(m) { screenMode = m; document.documentElement.setAttribute('data-screen', m); }
+  function goHub() { if (screenMode !== 'hub') { setScreen('hub'); } lastTouch = new Date().getTime(); }
+  function stopScroll() { if (scrollTimer) { window.clearInterval(scrollTimer); scrollTimer = null; } }
+  function endTour() { touring = false; tourGen++; tourSkipFn = null; stopScroll(); stopSeq(); }
+  function goHome() {
+    endTour(); spotAskUntil = 0;
+    if (sheetOpen) { closeSheet(); }
+    document.documentElement.classList.remove('touring');
+    setScreen('home'); setBot('idle');
+  }
+  var closeSheet0 = closeSheet;
+  closeSheet = function () { closeSheet0(); document.documentElement.classList.remove('touring'); };
+  function autoScroll(ms) {
+    stopScroll();
+    var el = $('sheetbody'); el.scrollTop = 0;
+    var max = el.scrollHeight - el.clientHeight;
+    if (max <= 4) { return; }
+    var t0 = new Date().getTime();
+    scrollTimer = window.setInterval(function () {
+      var p = Math.min(1, (new Date().getTime() - t0) / ms);
+      el.scrollTop = max * p;
+      if (p >= 1) { stopScroll(); }
+    }, 60);
+  }
+  function normT(raw) { return raw.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+  function runTour(only) {
+    var tk = ++speechToken, d = new Date(), h = d.getHours(), steps = [];
+    tourGen++; touring = true; spotAskUntil = 0; stopScroll();
+    try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } } catch (e) { }
+    goHub();
+    if (only === 'news') { steps.push({ sheet: 'news', news: true, topic: only === 'news' && arguments[1] ? arguments[1] : settings.newsTopic, count: arguments[2] || settings.newsCount }); }
+    else {
+      var greet = h < 12 ? 'Good morning.' : (h < 18 ? 'Good afternoon.' : 'Good evening.');
+      steps.push({ say: greet + (settings.bDate ? ' Today is ' + DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() + '.' : '') });
+      if (settings.bWeather) { steps.push({ sheet: 'weather', say: weatherSentence(), scroll: true }); }
+      if (settings.bNews) { steps.push({ sheet: 'news', news: true, topic: settings.newsTopic, count: settings.newsCount }); }
+      if (settings.bEvents) { var ag = agendaSentence(); steps.push({ sheet: /^\s*(?:you have )?(?:nothing|no events)[^.]*\.\s*$/i.test(ag) ? '' : 'events', say: ag }); }
+      if (settings.bLists) { var ls = listsSentence(); if (ls) { steps.push({ sheet: 'lists', say: ls }); } }
+      steps.push({ sheet: 'spot', say: 'What would you like to listen to? Tap a playlist, or tell me a song, an artist or a playlist.', ask: true });
+    }
+    var i = 0;
+    function alive(my) { return touring && my === tourGen && tk === speechToken; }
+    function finish() {
+      touring = false; tourSkipFn = null; stopScroll(); setBot('idle'); lastTouch = new Date().getTime();
+      if (!only) { spotAskUntil = new Date().getTime() + 120000; window.setTimeout(function () { if (screenMode === 'hub') { startListening(); } }, 500); }
+    }
+    function tourNews(st, my) {
+      setBubble('Getting the headlines...', false); setBot('thinking');
+      fetchNews(st.topic, function (items, label) {
+        if (!alive(my)) { return; }
+        if (!items) { setBubble('I could not load the news.', true); speakThen('I could not load the news.', function () { if (alive(my)) { step(); } }); return; }
+        renderNews(items, label);
+        var n = Math.min(st.count || 5, items.length), k = 0;
+        function one() {
+          if (!alive(my)) { return; }
+          if (k >= n) { step(); return; }
+          var rows = $('newslist').children, j;
+          for (j = 0; j < rows.length; j++) { rows[j].className = 'nrow' + (j === k ? ' nsel' : ''); }
+          try { if (rows[k] && rows[k].scrollIntoView) { rows[k].scrollIntoView({ block: 'center', behavior: 'smooth' }); } } catch (e) { }
+          var t = (k === 0 ? (label === 'Top stories' ? 'Top stories. ' : label + ' headlines. ') : '') + (k + 1) + '. ' + items[k].t;
+          setBubble(items[k].t, false); setBot('speaking'); k++;
+          speakThen(t, one);
+        }
+        one();
+      });
+    }
+    function step() {
+      var my = tourGen;
+      if (!alive(my)) { return; }
+      if (i >= steps.length) { finish(); return; }
+      var st = steps[i++];
+      if (st.sheet) { document.documentElement.classList.add('touring'); openSheet(st.sheet); }
+      else if (sheetOpen) { closeSheet(); }
+      if (st.news) { tourNews(st, my); return; }
+      setBubble(st.say, false); setBot('speaking');
+      if (st.scroll) { autoScroll(Math.min(30000, 2500 + st.say.length * 60)); }
+      speakThen(st.say, function () { stopScroll(); if (alive(my)) { step(); } });
+    }
+    tourSkipFn = function () {
+      tourGen++; stopScroll();
+      try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } } catch (e) { }
+      step();
+    };
+    step();
+  }
+  runBriefing = function () { runTour(); };
+  readNews = function (topic, count) { $('heard').textContent = 'News'; $('heard').className = 'muted'; runTour('news', topic, count); };
+  function tourCommand(raw) {
+    var t = normT(raw), m;
+    if (/^(?:go )?(?:to )?(?:the )?home ?screen$|^go home$|^go to sleep$|^show nova$/.test(t)) { goHome(); return true; }
+    if (touring) {
+      if (/^(?:skip|next|skip this|next one|next step|skip it|skip that)$/.test(t)) { if (tourSkipFn) { tourSkipFn(); } return true; }
+      if (/^(?:stop|enough|that.?s enough|that.?s all|ok stop|okay stop|cancel|quiet|be quiet|pause)$/.test(t)) { endTour(); reply('Okay.', false, true); return true; }
+      endTour(); return false;
+    }
+    if (spotAskUntil > new Date().getTime()) {
+      if (/^(?:no|no thanks|no thank you|nothing|not now|never mind|nevermind|later|nope|cancel|stop)$/.test(t)) { spotAskUntil = 0; reply('Okay.', false, true); return true; }
+      var c = parseCommand(raw, new Date(), buttons);
+      if (c.intent === 'play' || c.intent === 'link' || c.intent === 'unknown') {
+        m = t.replace(/^(?:can you |could you |please )?(?:play|put on|i want to listen to|i would like to listen to|i want to hear|i would like|i want|let us listen to|let.?s listen to|let.?s play)\s+/, '').replace(/\s+(?:on spotify|please)$/, '');
+        if (m && !/^(?:something|music|a song|songs)$/.test(m)) { spotAskUntil = 0; reply('Looking for ' + m + ' on Spotify.', false, true); spSearchPlay(m, null); return true; }
+      }
+    }
+    return false;
+  }
+  function initHome() {
+    var gh = $('gohome'); if (gh) { gh.onclick = goHome; }
+    document.addEventListener('pointerdown', function () { lastTouch = new Date().getTime(); }, true);
+    document.addEventListener('touchstart', function () { lastTouch = new Date().getTime(); }, true);
+    $('sheet').addEventListener('pointerdown', function () { if (touring) { endTour(); setBot('idle'); } }, false);
+    window.setInterval(function () {
+      var w = $('homewx'), a = $('gwx'), b = $('gwxc'), c = $('gwxh');
+      if (w && a && b) { w.textContent = (a.textContent + '  ' + b.textContent + (c && c.textContent ? '  \u00B7  ' + c.textContent : '')).replace(/--\s*Loading\.\.\./, ''); }
+      if (screenMode === 'hub' && !touring && botState === 'idle' && !listening && !pending && new Date().getTime() - lastTouch > IDLE_HOME_MS) { goHome(); }
+    }, 4000);
+    setScreen('home');
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -3569,7 +3710,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   document.addEventListener('touchstart', function () { touchedAt = new Date().getTime(); document.body.className = ''; }, false);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && settings.awake) { keepAwake(); } });
 
-  $('bot').onclick = startListening;
+  $('bot').onclick = function () { if (touring) { endTour(); } goHub(); startListening(); };
   $('sheetclose').onclick = closeSheet;
   $('spkbtn').onclick = pickSpeaker;
   $('spkbt').onclick = function () { if (window.MotuNative && window.MotuNative.openBluetooth) { window.MotuNative.openBluetooth(); } else { say('setmsg', 'Open Android Settings, Connected devices, Bluetooth.', ''); reply('Open Android Settings, then Connected devices, then Bluetooth.', false, true); } };
@@ -3597,6 +3738,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initFood();
   initNet();
   initStocks();
+  initHome();
   initFaces();
   initAsk();
   initSpot();
@@ -3616,7 +3758,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.setInterval(loadWeather, 20 * 60 * 1000);
 
   /* test hook, used only by the automated tests */
-  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
+  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, goHub: goHub, goHome: goHome, runTour: runTour, tourCommand: tourCommand, screen: function () { return screenMode; }, touring: function () { return touring; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
 })();
 </script>
 </body>
