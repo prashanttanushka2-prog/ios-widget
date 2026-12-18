@@ -117,10 +117,28 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setBackgroundColor(0xFFeef2ff);
+        try { s.setUserAgentString(s.getUserAgentString().replace("; wv", "")); } catch (Exception e) { }
+        try { android.webkit.CookieManager.getInstance().setAcceptCookie(true); android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(web, true); } catch (Exception e) { }
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 return loader.shouldInterceptRequest(r.getUrl());
+            }
+            @Override
+            public void onPageStarted(WebView v, String url, android.graphics.Bitmap fav) {
+                if (url != null && url.startsWith("motu://")) {
+                    v.stopLoading();
+                    Uri u = Uri.parse(url); String q = u.getEncodedQuery();
+                    v.loadUrl(HOME + (q != null ? "?spcb=" + Uri.encode(q) : ""));
+                }
+            }
+            @Override
+            public void onReceivedError(WebView v, WebResourceRequest r, android.webkit.WebResourceError err) {
+                Uri u = r.getUrl();
+                if (u != null && "motu".equals(u.getScheme())) {
+                    String q = u.getEncodedQuery();
+                    v.loadUrl(HOME + (q != null ? "?spcb=" + Uri.encode(q) : ""));
+                }
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -144,6 +162,18 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "MotuNative");
         initTts();
         web.loadUrl(HOME);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        try {
+            Uri d = intent.getData();
+            if (d != null && "motu".equals(d.getScheme())) {
+                String q = d.getEncodedQuery();
+                web.loadUrl(HOME + (q != null ? "?spcb=" + Uri.encode(q) : ""));
+            }
+        } catch (Exception e) { }
     }
 
     @Override
