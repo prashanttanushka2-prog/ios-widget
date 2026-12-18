@@ -663,7 +663,7 @@ input[type=range]{min-height:36px}
  <div id="spconn" style="margin-top:14px"><h2>Connect your Spotify (optional, one time)</h2>
   <p class="small muted">This lets Motu list your playlists and control playback by tapping or by voice (&ldquo;play Chill on Spotify&rdquo;, &ldquo;pause&rdquo;, &ldquo;next&rdquo;). Needs Spotify Premium. 1) On developer.spotify.com/dashboard create an app. 2) Add the redirect address <b>motu://spotify-callback</b> and tick Web API. 3) Paste its Client ID here.</p>
   <input id="spcid" type="text" placeholder="Spotify Client ID" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="Client ID"><button type="button" id="spconnect" class="primary">Connect Spotify</button></div>
- <p class="small muted">Spotify can only play through a device running Spotify. If the Spotify app is installed on this display it shows up in the speaker list; otherwise pick your phone or a smart speaker.</p></section></div>
+ <p class="small muted">Spotify plays through a device running Spotify. The Spotify app built into this display is used automatically, and once you connect your account it also shows in the speaker list.</p></section></div>
  <div class="panel" id="p-ask"><section class="card" aria-label="Ask Nova"><h2>Ask Nova anything</h2>
  <p class="small muted">Add an Anthropic API key and Nova answers any question you say, such as &ldquo;ask Nova why the sky is blue&rdquo;, &ldquo;tell me a joke&rdquo; or &ldquo;tell me a bedtime story&rdquo;. Anything Motu does not understand also goes to Nova. Get a key at console.anthropic.com.</p>
  <input id="askkey" type="password" placeholder="sk-ant-..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Anthropic API key" style="margin-bottom:8px">
@@ -3315,14 +3315,14 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     });
   }
   function spDisconnect() { spot.tok = null; spot.dev = ''; save('hub.spot', spot); spLists = null; spRender(); spMsg('Disconnected.', 'ok'); }
-  function spHasApp() { return !!(NATIVE && NATIVE.hasApp && NATIVE.hasApp('com.spotify.music')); }
+  function spHasApp() { try { if (NATIVE && NATIVE.spotifyPackage) { return NATIVE.spotifyPackage() !== ''; } return !!(NATIVE && NATIVE.hasApp && NATIVE.hasApp('com.spotify.music')); } catch (e) { return false; } }
   function spEmbed(it) {
     var f = $('spembed'); f.style.display = 'block';
     f.src = 'https://open.spotify.com/embed/' + it.type + '/' + it.id + '?utm_source=generator';
     spMsg('Showing it in the built-in player. Sign in inside it for full songs; the Spotify app on this device works best.', '');
   }
   function spOpenApp(it) {
-    if (spHasApp()) { NATIVE.openUrl(it ? it.uri : 'spotify:'); spMsg('Opening in the Spotify app...', 'ok'); }
+    if (spHasApp()) { if (NATIVE.openSpotify) { NATIVE.openSpotify(it ? it.uri : ''); } else { NATIVE.openUrl(it ? it.uri : 'spotify:'); } spMsg('Opening the Spotify app...', 'ok'); }
     else if (it) { spEmbed(it); }
     else { spMsg('The Spotify app is not installed on this device. Connect your account to control another speaker, or install the app.', true); }
   }
@@ -3342,7 +3342,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var i, ql = q.toLowerCase();
     for (i = 0; i < spot.fav.length; i++) { if (spot.fav[i].n.toLowerCase() === ql) { spPlay(parseSpotLink(spot.fav[i].u), spot.fav[i].n); if (cb) { cb(true, spot.fav[i].n); } return; } }
     if (spLists) { for (i = 0; i < spLists.length; i++) { if (spLists[i].name.toLowerCase() === ql) { spPlay({ type: 'playlist', id: spLists[i].id, uri: 'spotify:playlist:' + spLists[i].id }, spLists[i].name); if (cb) { cb(true, spLists[i].name); } return; } } }
-    if (!spot.tok) { if (spHasApp()) { NATIVE.openUrl('spotify:search:' + enc(q)); } else if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl('https://open.spotify.com/search/' + enc(q)); } spMsg('Opened a Spotify search for ' + q + '.', 'ok'); if (cb) { cb(true, q); } return; }
+    if (!spot.tok) { if (spHasApp()) { if (NATIVE.openSpotify) { NATIVE.openSpotify('spotify:search:' + enc(q)); } else { NATIVE.openUrl('spotify:search:' + enc(q)); } } else if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl('https://open.spotify.com/search/' + enc(q)); } spMsg('Opened a Spotify search for ' + q + '.', 'ok'); if (cb) { cb(true, q); } return; }
     spApi('GET', '/search?type=track,playlist,artist&limit=1&q=' + enc(q), null, function (st, j) {
       var it = null, nm = '';
       if (st === 200 && j) {

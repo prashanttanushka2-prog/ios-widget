@@ -735,6 +735,41 @@ public class MainActivity extends Activity {
         public boolean hasApp(String pkg) {
             try { return getPackageManager().getLaunchIntentForPackage(pkg) != null; } catch (Exception e) { return false; }
         }
+        private String spotifyPkg() {
+            try {
+                Intent v = new Intent(Intent.ACTION_VIEW, Uri.parse("spotify:"));
+                android.content.pm.ResolveInfo ri = getPackageManager().resolveActivity(v, 0);
+                if (ri != null && ri.activityInfo != null) { return ri.activityInfo.packageName; }
+            } catch (Exception e) { }
+            try {
+                java.util.List<android.content.pm.ApplicationInfo> l = getPackageManager().getInstalledApplications(0);
+                for (int i = 0; i < l.size(); i++) {
+                    String p = l.get(i).packageName;
+                    if (p != null && p.toLowerCase().contains("spotify") && getPackageManager().getLaunchIntentForPackage(p) != null) { return p; }
+                }
+            } catch (Exception e) { }
+            return "";
+        }
+        @JavascriptInterface
+        public String spotifyPackage() { return spotifyPkg(); }
+        @JavascriptInterface
+        public boolean openSpotify(final String uri) {
+            final String pkg = spotifyPkg();
+            if (pkg.length() == 0) { return false; }
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = null;
+                    if (uri != null && uri.length() > 0) {
+                        Intent v = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+                        v.setPackage(pkg);
+                        if (getPackageManager().resolveActivity(v, 0) != null) { i = v; }
+                    }
+                    if (i == null) { i = getPackageManager().getLaunchIntentForPackage(pkg); }
+                    if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); }
+                } catch (Exception e) { }
+            } });
+            return true;
+        }
         @JavascriptInterface
         public void openUrl(final String url) {
             runOnUiThread(new Runnable() { public void run() {
