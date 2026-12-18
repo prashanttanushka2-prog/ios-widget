@@ -3,6 +3,11 @@ package com.prashant.motu;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ComponentName;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -38,7 +43,16 @@ import org.vosk.Recognizer;
 import org.vosk.android.SpeechService;
 import org.vosk.android.StorageService;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONArray;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,7 +81,19 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
         }
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/photos/", new WebViewAssetLoader.PathHandler() {
+                    public WebResourceResponse handle(String path) {
+                        try {
+                            String n = path.replace("/", "");
+                            File f = new File(photoDir(), n);
+                            if (!f.isFile()) { return null; }
+                            String l = n.toLowerCase(Locale.US);
+                            String mime = l.endsWith(".png") ? "image/png" : (l.endsWith(".webp") ? "image/webp" : (l.endsWith(".gif") ? "image/gif" : "image/jpeg"));
+                            return new WebResourceResponse(mime, null, new FileInputStream(f));
+                        } catch (Exception e) { return null; }
+                    }
+                }).build();
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -330,6 +356,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == 78) { importPicked(res, data); return; }
         if (req != 77) { return; }
         running = false;
         if (res == RESULT_OK && data != null) {
@@ -353,6 +380,137 @@ public class MainActivity extends Activity {
         if (l != null && l.size() > 0) {
             js("window.__motuSR.onresult(" + JSONObject.quote(l.get(0)) + "," + fin + ");");
         }
+    }
+
+
+    private File photoDir() {
+        File d = getExternalFilesDir("photos");
+        if (d == null) { d = new File(getFilesDir(), "photos"); }
+        if (!d.exists()) { d.mkdirs(); }
+        return d;
+    }
+
+    private void importPicked(int res, final Intent data) {
+        if (res != RESULT_OK || data == null) { js("window.__motuPhotos&&window.__motuPhotos.done(0);"); return; }
+        final ArrayList<Uri> uris = new ArrayList<Uri>();
+        if (data.getClipData() != null) {
+            for (int i = 0; i < data.getClipData().getItemCount(); i++) { uris.add(data.getClipData().getItemAt(i).getUri()); }
+        } else if (data.getData() != null) { uris.add(data.getData()); }
+        new Thread(new Runnable() { public void run() {
+            int n = 0;
+            for (Uri u : uris) {
+                try {
+                    BitmapFactory.Options o = new BitmapFactory.Options();
+                    o.inJustDecodeBounds = true;
+                    InputStream in = getContentResolver().openInputStream(u);
+                    BitmapFactory.decodeStream(in, null, o); in.close();
+                    int k = 1;
+                    while (o.outWidth / (k * 2) >= 1600 || o.outHeight / (k * 2) >= 1600) { k *= 2; }
+                    o = new BitmapFactory.Options(); o.inSampleSize = k;
+                    in = getContentResolver().openInputStream(u);
+                    Bitmap b = BitmapFactory.decodeStream(in, null, o); in.close();
+                    if (b == null) { continue; }
+                    File f = new File(photoDir(), "p" + System.currentTimeMillis() + "_" + n + ".jpg");
+                    OutputStream out = new FileOutputStream(f);
+                    b.compress(Bitmap.CompressFormat.JPEG, 86, out); out.close(); b.recycle();
+                    n++;
+                } catch (Throwable e) { }
+            }
+            js("window.__motuPhotos&&window.__motuPhotos.done(" + n + ");");
+        } }).start();
+    }
+
+    private SharedPreferences prefs() { return getSharedPreferences("motu", Context.MODE_PRIVATE); }
+
+    private int versionCode() {
+        try { PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0); return pi.versionCode; } catch (Exception e) { return 0; }
+    }
+
+    private String readAll(InputStream in) throws IOException {
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192]; int r; long tot = 0;
+        while ((r = in.read(buf)) > 0 && tot < 3000000) { bo.write(buf, 0, r); tot += r; }
+        return bo.toString("UTF-8");
+    }
+
+    private void updateJs(String fn, String jsonArg) { js("window.__motuUpd&&window.__motuUpd." + fn + "(" + jsonArg + ");"); }
+
+    private void doCheckUpdate() {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL("https://api.github.com/repos/prashanttanushka2-prog/ios-widget/releases/tags/latest").openConnection();
+            c.setConnectTimeout(10000); c.setReadTimeout(15000);
+            c.setRequestProperty("Accept", "application/vnd.github+json");
+            c.setRequestProperty("User-Agent", "Motu");
+            int code = c.getResponseCode();
+            if (code != 200) { updateJs("error", JSONObject.quote("GitHub answered " + code)); return; }
+            JSONObject j = new JSONObject(readAll(c.getInputStream()));
+            String body = j.optString("body", "");
+            int latest = 0;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Build (\\d+)").matcher(body);
+            if (m.find()) { latest = Integer.parseInt(m.group(1)); }
+            String url = "";
+            JSONArray as = j.optJSONArray("assets");
+            if (as != null) { for (int i = 0; i < as.length(); i++) { JSONObject a = as.getJSONObject(i); if (a.optString("name").endsWith(".apk")) { url = a.optString("browser_download_url"); } } }
+            JSONObject out = new JSONObject();
+            out.put("current", versionCode()); out.put("latest", latest); out.put("url", url);
+            updateJs("info", out.toString());
+        } catch (Throwable e) { updateJs("error", JSONObject.quote("Could not reach GitHub (" + e.getClass().getSimpleName() + ")")); }
+    }
+
+    private void doInstallUpdate(String url) {
+        try {
+            File dir = getExternalFilesDir("update");
+            if (dir == null) { dir = new File(getCacheDir(), "update"); }
+            dir.mkdirs();
+            final File apk = new File(dir, "Motu-update.apk");
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", "Motu");
+            if (c.getResponseCode() != 200) { updateJs("error", JSONObject.quote("Download failed (" + c.getResponseCode() + ")")); return; }
+            long total = c.getContentLength(), got = 0; int lastPct = -1;
+            InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(apk);
+            byte[] buf = new byte[65536]; int r;
+            while ((r = in.read(buf)) > 0) {
+                out.write(buf, 0, r); got += r;
+                if (total > 0) { int pct = (int) (got * 100 / total); if (pct != lastPct && pct % 5 == 0) { lastPct = pct; updateJs("progress", String.valueOf(pct)); } }
+            }
+            out.close(); in.close();
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                        updateJs("error", JSONObject.quote("Allow installs from this app in the screen that just opened, then tap Install update again."));
+                        startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                        return;
+                    }
+                    Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", apk);
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(u, "application/vnd.android.package-archive");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                    updateJs("installing", "0");
+                } catch (Throwable e) { updateJs("error", JSONObject.quote("This device has no installer screen. Run: adb install -r Motu.apk (" + e.getClass().getSimpleName() + ")")); }
+            } });
+        } catch (Throwable e) { updateJs("error", JSONObject.quote("Download failed (" + e.getClass().getSimpleName() + ")")); }
+    }
+
+    private void doHttp(String method, String url, String headers, String body, String id) {
+        int status = 0; String text = "";
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(8000); c.setReadTimeout(12000);
+            c.setRequestMethod(method);
+            JSONObject hj = new JSONObject(headers == null || headers.length() == 0 ? "{}" : headers);
+            java.util.Iterator<String> it = hj.keys();
+            while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, hj.optString(k)); }
+            if (body != null && body.length() > 0 && !"GET".equals(method)) {
+                c.setDoOutput(true);
+                OutputStream o = c.getOutputStream(); o.write(body.getBytes("UTF-8")); o.close();
+            }
+            status = c.getResponseCode();
+            InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
+            if (in != null) { text = readAll(in); }
+        } catch (Throwable e) { status = 0; text = ""; }
+        js("window.__motuHttp&&window.__motuHttp(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(text) + ");");
     }
 
     private class Bridge {
@@ -434,6 +592,79 @@ public class MainActivity extends Activity {
                     Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
                     if (i == null) { i = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg)); }
                     startActivity(i);
+                } catch (Exception e) { }
+            } });
+        }
+        @JavascriptInterface
+        public String photoList() {
+            JSONArray a = new JSONArray();
+            File[] fs = photoDir().listFiles();
+            if (fs != null) {
+                java.util.Arrays.sort(fs);
+                for (File f : fs) {
+                    String n = f.getName().toLowerCase(Locale.US);
+                    if (f.isFile() && (n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png") || n.endsWith(".webp") || n.endsWith(".gif"))) { a.put(f.getName()); }
+                }
+            }
+            return a.toString();
+        }
+        @JavascriptInterface
+        public String photoPath() { return photoDir().getAbsolutePath(); }
+        @JavascriptInterface
+        public void pickPhotos() {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.setType("image/*");
+                    i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    if (i.resolveActivity(getPackageManager()) == null) { js("window.__motuPhotos&&window.__motuPhotos.fail('nopicker');"); return; }
+                    startActivityForResult(i, 78);
+                } catch (Exception e) { js("window.__motuPhotos&&window.__motuPhotos.fail('nopicker');"); }
+            } });
+        }
+        @JavascriptInterface
+        public int clearPhotos() {
+            int n = 0; File[] fs = photoDir().listFiles();
+            if (fs != null) { for (File f : fs) { if (f.isFile() && f.delete()) { n++; } } }
+            return n;
+        }
+        @JavascriptInterface
+        public void http(final String method, final String url, final String headers, final String body, final String id) {
+            new Thread(new Runnable() { public void run() { doHttp(method, url, headers, body, id); } }).start();
+        }
+        @JavascriptInterface
+        public int versionCode() { return MainActivity.this.versionCode(); }
+        @JavascriptInterface
+        public void checkUpdate() { new Thread(new Runnable() { public void run() { doCheckUpdate(); } }).start(); }
+        @JavascriptInterface
+        public void installUpdate(final String url) { new Thread(new Runnable() { public void run() { doInstallUpdate(url); } }).start(); }
+        @JavascriptInterface
+        public void setBoot(boolean on) { prefs().edit().putBoolean("boot", on).apply(); }
+        @JavascriptInterface
+        public boolean getBoot() { return prefs().getBoolean("boot", false); }
+        @JavascriptInterface
+        public boolean canOverlay() { return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(MainActivity.this); }
+        @JavascriptInterface
+        public void openOverlaySettings() {
+            runOnUiThread(new Runnable() { public void run() {
+                try { startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); } catch (Exception e) { }
+            } });
+        }
+        @JavascriptInterface
+        public boolean getHomeMode() {
+            return getPackageManager().getComponentEnabledSetting(new ComponentName(MainActivity.this, "com.prashant.motu.HomeAlias")) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+        }
+        @JavascriptInterface
+        public void setHomeMode(final boolean on) {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    getPackageManager().setComponentEnabledSetting(new ComponentName(MainActivity.this, "com.prashant.motu.HomeAlias"),
+                        on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                    if (on) {
+                        Intent i = new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_HOME);
+                        startActivity(i);
+                    }
                 } catch (Exception e) { }
             } });
         }

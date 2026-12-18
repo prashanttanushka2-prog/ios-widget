@@ -323,6 +323,26 @@ button.primary{background:var(--amber);color:#fff}
 input[type=range]{accent-color:#6a5cff;padding:0;min-height:30px;background:none;border:0;margin:0 8px}
 .chip.on{background:var(--amber);color:#fff;border-color:var(--amber)}
 button.chip{min-height:36px}
+
+.ss{position:fixed;left:0;top:0;right:0;bottom:0;z-index:35;overflow:hidden;color:#fff;background:linear-gradient(135deg,#8fa6ff,#c9b3ff 55%,#a8e3ff);cursor:pointer}
+.ssimg{position:absolute;left:-2%;top:-2%;width:104%;height:104%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease}
+.ssimg.on{opacity:1;animation:ssk 26s ease-in-out infinite alternate}
+@keyframes ssk{from{transform:scale(1)}to{transform:scale(1.07) translate(-1%,-1%)}}
+.ssshade{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(0deg,rgba(20,20,60,.6),rgba(20,20,60,0) 48%,rgba(20,20,60,.22))}
+.sscl{position:absolute;left:5vw;bottom:8vh;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.sstime{font-size:min(19vw,24vh);font-weight:300;line-height:1;letter-spacing:-.02em}
+.sstime small{font-size:.2em;margin-left:.3em;opacity:.85;font-weight:500}
+.ssdate{font-size:min(4.6vw,5vh);margin-top:.15em;opacity:.95}
+.ssinfo{position:absolute;right:5vw;bottom:8vh;text-align:right;font-size:min(3.4vw,3.8vh);line-height:1.5;max-width:42vw;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.sshint{position:absolute;top:calc(14px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:14px;opacity:.7;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.ss.ssnight{background:#000}
+.ss.ssnight .ssimg,.ss.ssnight .ssshade,.ss.ssnight .ssinfo,.ss.ssnight .sshint{display:none}
+.ss.ssnight .sscl{text-shadow:none;color:#5f6396;left:0;right:0;text-align:center;bottom:36vh}
+.ss.ssnight .sstime{font-weight:200}
+.hatile{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.hatile small{font-size:13px;opacity:.7;margin-top:2px}
+.hatile.on{background:var(--amber);color:#fff}
+.hatile.on small{opacity:.9}
 </style>
 </head>
 <body>
@@ -413,6 +433,9 @@ button.chip{min-height:36px}
 <nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
 
 <div id="schedyt" style="display:none;position:fixed;left:12px;bottom:100px;width:240px;height:135px;z-index:15;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#000"><iframe id="schedytf" allow="autoplay; encrypted-media" title="Music video" style="width:100%;height:100%;border:0"></iframe></div>
+<div id="ss" class="ss" style="display:none" role="button" aria-label="Screensaver. Tap to wake."><div class="ssimg" id="ssa"></div><div class="ssimg" id="ssb"></div><div class="ssshade"></div>
+<div class="sscl"><div class="sstime"><span id="sstime">12:00</span><small id="ssap">PM</small></div><div class="ssdate" id="ssdate"></div></div>
+<div class="ssinfo"><div id="sswx"></div><div id="ssnext"></div></div><div class="sshint">Tap anywhere or say &ldquo;Motu&rdquo;</div></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
  <div class="sheet-head"><div class="sheet-title" id="sheettitle"></div><button id="sheetclose" class="primary" type="button">Done</button></div>
@@ -539,11 +562,34 @@ button.chip{min-height:36px}
     <h2 style="margin:0">Home controls</h2>
     <button id="hedit" class="ghost" type="button" style="min-height:36px;padding:4px 12px">Edit</button>
   </div>
+  <div class="homegrid" id="hagrid"></div>
   <div class="homegrid" id="homegrid"></div>
   <div class="msg" id="homemsg"></div>
   <p class="small muted">Each button calls a web link you choose (IFTTT, Home Assistant or similar). You can also say its name, like "turn on the lights".</p>
-</section></div>
-  <div class="panel" id="p-settings"><section class="card" aria-label="Morning briefing"><div class="row" style="margin-bottom:12px"><span class="grow">Temperature unit</span><select id="setunit" style="width:150px"><option value="c">Celsius</option><option value="f">Fahrenheit</option></select></div><h2>Sound</h2><button type="button" id="soundtest" class="primary">Test sound</button><div class="msg" id="soundmsg"></div><h2 style="margin-top:14px">Good morning Motu: what I tell you</h2>
+</section><section class="card" aria-label="Home Assistant"><h2>Home Assistant</h2>
+ <input id="hurl" type="text" placeholder="homeassistant.local:8123" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Home Assistant address" style="margin-bottom:8px">
+ <input id="htoken" type="password" placeholder="Long-lived access token" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Access token" style="margin-bottom:8px">
+ <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="htest">Test connection</button><button type="button" id="hfind" class="primary">Choose devices</button></div>
+ <div class="msg" id="hamsg"></div><div id="halist"></div>
+ <p class="small muted">In Home Assistant open your profile, Security, Long-lived access tokens, Create token. Motu talks to it over your Wi-Fi. Then say &ldquo;turn on the kitchen light&rdquo; or tap a tile.</p></section>
+</div>
+  <div class="panel" id="p-settings"><section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
+ <label class="toggle"><input id="sson" type="checkbox">Show photos and a big clock when idle</label>
+ <div class="row" style="margin:6px 0"><span class="grow">Start after</span><select id="ssmins" style="width:170px"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div>
+ <div class="row" style="margin:6px 0"><span class="grow">Photos from</span><select id="sssrc" style="width:170px"><option value="online">Online nature photos</option><option value="mine">My photos</option></select></div>
+ <div class="row" style="margin:6px 0"><span class="grow">Change photo every</span><select id="sssecs" style="width:170px"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
+ <label class="toggle"><input id="ssnight" type="checkbox">Black screen with a dim clock from 10 pm to 6 am</label>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" id="sspick">Add my photos</button><button type="button" id="ssclear">Remove my photos</button><button type="button" id="sspreview" class="primary">Preview</button></div>
+ <div class="msg" id="ssmsg"></div>
+ <p class="small muted">Say &ldquo;screensaver&rdquo; to start it. A tap, or saying &ldquo;Motu&rdquo;, brings Motu back.</p></section>
+ <section class="card" aria-label="This device"><h2>This device</h2>
+ <label class="toggle"><input id="devboot" type="checkbox">Open Motu when the device starts</label>
+ <label class="toggle"><input id="devhome" type="checkbox">Use Motu as the home screen</label>
+ <div class="msg" id="devmsg1"></div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" id="devupd">Check for updates</button><button type="button" id="devinst" class="primary" style="display:none">Install update</button></div>
+ <div class="msg" id="devmsg"></div>
+ <p class="small muted" id="devver"></p></section>
+<section class="card" aria-label="Morning briefing"><div class="row" style="margin-bottom:12px"><span class="grow">Temperature unit</span><select id="setunit" style="width:150px"><option value="c">Celsius</option><option value="f">Fahrenheit</option></select></div><h2>Sound</h2><button type="button" id="soundtest" class="primary">Test sound</button><div class="msg" id="soundmsg"></div><h2 style="margin-top:14px">Good morning Motu: what I tell you</h2>
  <label class="toggle"><input id="bdate" type="checkbox">Today's date</label>
  <label class="toggle"><input id="bweather" type="checkbox">Weather</label>
  <label class="toggle"><input id="bnews" type="checkbox">News headlines</label>
@@ -926,10 +972,12 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (night !== sleeping) { sleeping = night; setBot(botState); }
     renderGlance();
     checkSched(d);
+    ssTick(d);
     checkSoon(d);
     tickTimers();
   }
   function showBanner(text) {
+    wakeSS();
     $('bannertext').textContent = text;
     $('banner').style.display = 'block';
   }
@@ -1605,6 +1653,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('heard').textContent = text ? '“' + text + '”' : '';
     $('heard').className = '';
     stopSeq();
+    if (extraCommand(text)) { lastTouch = new Date().getTime(); return; }
     var c = parseCommand(text, new Date(), buttons);
     lastTouch = new Date().getTime();
     setBot('thinking');
@@ -1910,6 +1959,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('sheettitle').textContent = def[1];
     $('sheet').className = 'sheet open'; $('scrim').className = 'scrim open';
     sheetOpen = true; $('sheetbody').scrollTop = 0;
+    if (name === 'home') { haRender(); haRefresh(); } else if (name === 'settings') { devRefresh(); }
   }
   function closeSheet() { $('sheet').className = 'sheet'; $('scrim').className = 'scrim'; sheetOpen = false; }
   function look(x, y) {
@@ -2071,6 +2121,363 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     }, false);
   }
 
+
+  /* ======================= phase 2: screensaver, Home Assistant, device ======================= */
+  var NATIVE = window.MotuNative;
+  var ssCfg = load('hub.ss', { on: true, mins: 5, src: 'online', secs: 15, night: true });
+  var ssOn = false, lastAct = new Date().getTime(), ssFront = 'ssa', ssPhotos = [], ssTimer = 0, ssN = 0;
+
+  function ssPhotoList() {
+    ssPhotos = [];
+    if (NATIVE && NATIVE.photoList) { try { ssPhotos = JSON.parse(NATIVE.photoList()); } catch (e) { ssPhotos = []; } }
+    return ssPhotos;
+  }
+  function ssNextUrl() {
+    if (ssCfg.src === 'mine' && ssPhotos.length) {
+      ssN = (ssN + 1) % ssPhotos.length;
+      return 'https://appassets.androidplatform.net/photos/' + encodeURIComponent(ssPhotos[ssN]);
+    }
+    return 'https://picsum.photos/1280/800?random=' + Math.floor(Math.random() * 1000000);
+  }
+  function ssShowPhoto() {
+    var url = ssNextUrl(), img = new Image();
+    img.onload = function () {
+      if (!ssOn) { return; }
+      var back = ssFront === 'ssa' ? 'ssb' : 'ssa';
+      $(back).style.backgroundImage = 'url("' + url + '")';
+      $(back).className = 'ssimg on'; $(ssFront).className = 'ssimg';
+      ssFront = back;
+    };
+    img.onerror = function () { };
+    img.src = url;
+  }
+  function renderSS(d) {
+    var h = d.getHours(), ap = h >= 12 ? 'PM' : 'AM', h12 = h % 12; if (h12 === 0) { h12 = 12; }
+    $('sstime').textContent = h12 + ':' + pad(d.getMinutes());
+    $('ssap').textContent = ap;
+    $('ssdate').textContent = DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate();
+    var night = ssCfg.night && (h >= 22 || h < 6);
+    $('ss').className = 'ss' + (night ? ' ssnight' : '');
+    var wx = '';
+    if (lastWx && lastWx.current) { wx = Math.round(lastWx.current.temperature_2m) + '\u00B0' + (settings.unit === 'f' ? 'F' : 'C') + '  ' + wxText(lastWx.current.weather_code); }
+    $('sswx').textContent = wx;
+    var items = upcoming(), nx = '';
+    if (items.length) { nx = 'Next: ' + items[0].ev.title + ' ' + whenWord(items[0].diff) + (items[0].ev.type === 'appointment' && items[0].ev.time ? ' at ' + time12(items[0].ev.time) : ''); }
+    $('ssnext').textContent = nx;
+  }
+  function startSS() {
+    if (ssOn) { return; }
+    ssPhotoList();
+    if (ssPhotos.length) { ssN = Math.floor(Math.random() * ssPhotos.length); }
+    ssOn = true; lastAct = new Date().getTime();
+    $('ss').style.display = 'block';
+    renderSS(new Date());
+    ssShowPhoto();
+    ssTimer = window.setInterval(ssShowPhoto, Math.max(8, ssCfg.secs) * 1000);
+  }
+  function stopSS() {
+    if (!ssOn) { return; }
+    ssOn = false; $('ss').style.display = 'none';
+    window.clearInterval(ssTimer); ssTimer = 0;
+    $('ssa').className = 'ssimg'; $('ssb').className = 'ssimg';
+    lastAct = new Date().getTime();
+  }
+  function wakeSS() { lastAct = new Date().getTime(); if (ssOn) { stopSS(); } }
+  function ssTick(d) {
+    if (lastTouch > lastAct) { lastAct = lastTouch; if (ssOn) { stopSS(); } }
+    if (ssOn) { renderSS(d); return; }
+    var now = new Date().getTime();
+    if (!ssCfg.on || sheetOpen || botState !== 'idle' || pending || $('banner').style.display === 'block') { lastAct = now; return; }
+    if (now - lastAct > ssCfg.mins * 60000) { startSS(); }
+  }
+
+  /* ---------- native http (no CORS or mixed-content limits) ---------- */
+  var httpCbs = {}, httpSeq = 0;
+  window.__motuHttp = function (id, status, body) { var f = httpCbs[id]; delete httpCbs[id]; if (f) { f(status, body); } };
+  function httpReq(method, url, headers, body, cb) {
+    if (NATIVE && NATIVE.http) {
+      var id = 'h' + (++httpSeq); httpCbs[id] = cb;
+      NATIVE.http(method, url, JSON.stringify(headers || {}), body || '', id);
+      return;
+    }
+    try {
+      var x = new XMLHttpRequest(); x.open(method, url, true); x.timeout = 10000;
+      for (var k in headers) { if (headers.hasOwnProperty(k)) { x.setRequestHeader(k, headers[k]); } }
+      x.onload = function () { cb(x.status, x.responseText); };
+      x.onerror = function () { cb(0, ''); };
+      x.ontimeout = function () { cb(0, ''); };
+      x.send(body || null);
+    } catch (e) { cb(0, ''); }
+  }
+
+  /* ---------- Home Assistant ---------- */
+  var ha = load('hub.ha', { url: '', token: '', ents: [] });
+  var haStates = {};
+  var HA_DOMAINS = { light: 1, switch: 1, fan: 1, scene: 1, script: 1, input_boolean: 1, cover: 1 };
+  function haNorm(u) {
+    u = (u || '').replace(/^\s+|\s+$/g, '');
+    if (!u) { return ''; }
+    if (!/^https?:\/\//i.test(u)) { u = 'http://' + u; }
+    u = u.replace(/\/+$/, '');
+    if (/^http:\/\/[^\/:]+$/i.test(u)) { u += ':8123'; }
+    return u;
+  }
+  function haReady() { return !!(ha.url && ha.token); }
+  function haCall(path, method, data, cb) {
+    httpReq(method, ha.url + path, { 'Authorization': 'Bearer ' + ha.token, 'Content-Type': 'application/json' }, data ? JSON.stringify(data) : '', cb);
+  }
+  function haDomain(id) { return id.split('.')[0]; }
+  function haServiceFor(ent, mode) {
+    var d = haDomain(ent.id);
+    if (d === 'scene' || d === 'script') { return [d, 'turn_on']; }
+    if (d === 'cover') { return ['cover', mode === 'on' ? 'open_cover' : (mode === 'off' ? 'close_cover' : 'toggle')]; }
+    return ['homeassistant', mode === 'on' ? 'turn_on' : (mode === 'off' ? 'turn_off' : 'toggle')];
+  }
+  function haRun(ents, mode, cb) {
+    var left = ents.length, okc = 0, i;
+    if (!left) { cb(0); return; }
+    function one(ent) {
+      var sv = haServiceFor(ent, mode);
+      haCall('/api/services/' + sv[0] + '/' + sv[1], 'POST', { entity_id: ent.id }, function (st) {
+        if (st >= 200 && st < 300) { okc++; }
+        left--; if (left === 0) { cb(okc); window.setTimeout(haRefresh, 800); }
+      });
+    }
+    for (i = 0; i < ents.length; i++) { one(ents[i]); }
+  }
+  function haLabel(ent) {
+    var st = haStates[ent.id], d = haDomain(ent.id);
+    if (d === 'scene' || d === 'script') { return 'Tap to run'; }
+    if (!st) { return ''; }
+    if (d === 'cover') { return st === 'open' ? 'Open' : (st === 'closed' ? 'Closed' : st); }
+    return st === 'on' ? 'On' : (st === 'off' ? 'Off' : st);
+  }
+  function haRender() {
+    var g = $('hagrid'); if (!g) { return; }
+    g.innerHTML = '';
+    var i;
+    for (i = 0; i < ha.ents.length; i++) {
+      (function (ent) {
+        var w = document.createElement('div'); w.className = 'hbtn';
+        var b = document.createElement('button'); b.type = 'button';
+        var st = haStates[ent.id];
+        b.className = 'hatile' + (st === 'on' || st === 'open' ? ' on' : '');
+        var n = document.createElement('span'); n.textContent = ent.name;
+        var l = document.createElement('small'); l.textContent = haLabel(ent);
+        b.appendChild(n); b.appendChild(l);
+        b.onclick = function () {
+          unlockAudio();
+          haRun([ent], 'toggle', function (c) { say('homemsg', c ? ent.name + ' done.' : 'Could not reach Home Assistant.', c ? 'ok' : true); });
+        };
+        w.appendChild(b); g.appendChild(w);
+      })(ha.ents[i]);
+    }
+  }
+  function haRefresh() {
+    if (!haReady() || !ha.ents.length) { return; }
+    haCall('/api/states', 'GET', null, function (st, body) {
+      if (st !== 200) { return; }
+      var list; try { list = JSON.parse(body); } catch (e) { return; }
+      var i;
+      for (i = 0; i < list.length; i++) { haStates[list[i].entity_id] = list[i].state; }
+      haRender();
+    });
+  }
+  function haTest() {
+    ha.url = haNorm($('hurl').value); ha.token = $('htoken').value.replace(/\s+/g, '');
+    $('hurl').value = ha.url; save('hub.ha', ha);
+    if (!ha.url || !ha.token) { say('hamsg', 'Enter the address and the access token first.', true); return; }
+    say('hamsg', 'Connecting...', '');
+    haCall('/api/', 'GET', null, function (st) {
+      if (st === 200) { say('hamsg', 'Connected to Home Assistant.', 'ok'); }
+      else if (st === 401) { say('hamsg', 'Home Assistant refused the token. Create a new long-lived access token.', true); }
+      else { say('hamsg', 'Could not reach ' + ha.url + '. Check the address and that the device is on the same Wi-Fi.', true); }
+    });
+  }
+  function haFind() {
+    ha.url = haNorm($('hurl').value); ha.token = $('htoken').value.replace(/\s+/g, '');
+    $('hurl').value = ha.url; save('hub.ha', ha);
+    if (!haReady()) { say('hamsg', 'Enter the address and the access token first.', true); return; }
+    say('hamsg', 'Loading devices...', '');
+    haCall('/api/states', 'GET', null, function (st, body) {
+      if (st !== 200) { say('hamsg', st === 401 ? 'Home Assistant refused the token.' : 'Could not reach Home Assistant.', true); return; }
+      var list; try { list = JSON.parse(body); } catch (e) { say('hamsg', 'Unexpected answer from Home Assistant.', true); return; }
+      var rows = [], i;
+      for (i = 0; i < list.length; i++) {
+        var id = list[i].entity_id; haStates[id] = list[i].state;
+        if (HA_DOMAINS[haDomain(id)]) { rows.push({ id: id, name: (list[i].attributes && list[i].attributes.friendly_name) || id }); }
+      }
+      rows.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+      var box = $('halist'); box.innerHTML = '';
+      var chosen = {}; for (i = 0; i < ha.ents.length; i++) { chosen[ha.ents[i].id] = true; }
+      for (i = 0; i < rows.length && i < 300; i++) {
+        (function (r) {
+          var lab = document.createElement('label'); lab.className = 'toggle';
+          var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!chosen[r.id];
+          cb.onchange = function () {
+            var out = [], j;
+            for (j = 0; j < ha.ents.length; j++) { if (ha.ents[j].id !== r.id) { out.push(ha.ents[j]); } }
+            if (cb.checked) { out.push(r); }
+            ha.ents = out; save('hub.ha', ha); haRender();
+          };
+          lab.appendChild(cb); lab.appendChild(document.createTextNode(r.name + '  (' + r.id + ')'));
+          box.appendChild(lab);
+        })(rows[i]);
+      }
+      say('hamsg', rows.length ? 'Tick the devices to show on the Home screen. You can then say "turn on the ' + rows[0].name.toLowerCase() + '".' : 'No lights, switches or scenes found.', rows.length ? 'ok' : true);
+      haRender();
+    });
+  }
+  function haWords(s) {
+    var w = s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/), out = [], i;
+    for (i = 0; i < w.length; i++) { if (!w[i] || w[i] === 'the' || w[i] === 'my' || w[i] === 'all') { continue; } out.push(w[i].length > 3 ? w[i].replace(/s$/, '') : w[i]); }
+    return out;
+  }
+  function haFindEnts(phrase) {
+    var pw = haWords(phrase), hit = [], i, j, k;
+    if (!pw.length) { return []; }
+    for (i = 0; i < ha.ents.length; i++) {
+      var ew = haWords(ha.ents[i].name), all = true;
+      for (j = 0; j < pw.length; j++) {
+        var f = false; for (k = 0; k < ew.length; k++) { if (ew[k] === pw[j]) { f = true; break; } }
+        if (!f) { all = false; break; }
+      }
+      if (all) { hit.push({ e: ha.ents[i], exact: ew.length === pw.length }); }
+    }
+    var ex = [];
+    for (i = 0; i < hit.length; i++) { if (hit[i].exact) { ex.push(hit[i].e); } }
+    if (ex.length) { return ex; }
+    var res = []; for (i = 0; i < hit.length && i < 6; i++) { res.push(hit[i].e); }
+    return res;
+  }
+  function haCommand(t) {
+    if (!haReady() || !ha.ents.length) { return false; }
+    var m, mode, name;
+    if ((m = /^(?:turn|switch) (on|off) (.+)$/.exec(t))) { mode = m[1]; name = m[2]; }
+    else if ((m = /^(?:turn|switch) (.+) (on|off)$/.exec(t))) { mode = m[2]; name = m[1]; }
+    else if ((m = /^toggle (.+)$/.exec(t))) { mode = 'toggle'; name = m[1]; }
+    else if ((m = /^(?:open|raise) (.+)$/.exec(t))) { mode = 'on'; name = m[1]; }
+    else if ((m = /^(?:close|lower) (.+)$/.exec(t))) { mode = 'off'; name = m[1]; }
+    else if ((m = /^(?:activate|run|start|set|play) (.+)$/.exec(t))) { mode = 'on'; name = m[1]; }
+    else { return false; }
+    var ents = haFindEnts(name);
+    if (!ents.length) { return false; }
+    var names = [], i; for (i = 0; i < ents.length; i++) { names.push(ents[i].name); }
+    var verb = mode === 'on' ? 'turning on ' : (mode === 'off' ? 'turning off ' : 'toggling ');
+    var d0 = haDomain(ents[0].id);
+    if (d0 === 'scene' || d0 === 'script') { verb = 'running '; }
+    var said = names[0] + (names.length > 1 ? ' and ' + (names.length - 1) + ' more' : '');
+    setBot('thinking');
+    haRun(ents, mode, function (c) {
+      if (c) { reply('Okay, ' + verb + said + '.', false); } else { reply('I could not reach Home Assistant.', true); }
+    });
+    return true;
+  }
+
+  /* ---------- extra voice commands ---------- */
+  function extraCommand(text) {
+    var t = (text || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    t = t.replace(/^(?:(?:hey|ok|okay) )?(?:motu|moto|motto) /, '').replace(/^please /, '').replace(/ please$/, '');
+    if (/^(?:start |show |open |turn on )?(?:the )?(?:screensaver|screen saver|photo frame|slideshow|photos)$/.test(t) || /^(?:go to sleep|show me (?:the )?photos)$/.test(t)) {
+      reply('Okay.', false, true);
+      window.setTimeout(startSS, 500);
+      return true;
+    }
+    if (/^(?:check (?:for )?(?:an? )?(?:updates?|new version)|update (?:yourself|motu|the app)|is there an update)$/.test(t)) {
+      reply('Checking for updates.', false);
+      runUpdateCheck(false);
+      return true;
+    }
+    return haCommand(t);
+  }
+
+  /* ---------- device: boot, home screen, updates ---------- */
+  var updInfo = null, updAuto = false;
+  function runUpdateCheck(auto) {
+    updAuto = auto;
+    if (!NATIVE || !NATIVE.checkUpdate) { say('devmsg', 'Updates work in the Android app only.', true); return; }
+    if (!auto) { say('devmsg', 'Checking...', ''); }
+    NATIVE.checkUpdate();
+  }
+  window.__motuUpd = {
+    info: function (o) {
+      updInfo = o;
+      if (o.latest > o.current && o.url) {
+        say('devmsg', 'A new version is ready (build ' + o.latest + '; you have ' + o.current + ').', 'ok');
+        $('devinst').style.display = '';
+        if (updAuto) { setBubble('A new version of Motu is ready. Open Settings to install it.', false); }
+        else { reply('A new version is ready. Open Settings and tap Install update.', false); }
+      } else {
+        $('devinst').style.display = 'none';
+        if (!updAuto) { say('devmsg', o.latest ? 'You have the latest version (build ' + o.current + ').' : 'Could not read the latest version.', o.latest ? 'ok' : true); }
+      }
+    },
+    error: function (m) { say('devmsg', m, true); },
+    progress: function (p) { say('devmsg', 'Downloading... ' + p + '%', ''); },
+    installing: function () { say('devmsg', 'Follow the install screen. Motu restarts when it finishes.', 'ok'); }
+  };
+  window.__motuPhotos = {
+    done: function (n) { ssPhotoList(); say('ssmsg', n ? 'Added ' + n + ' photo' + (n === 1 ? '' : 's') + '. You now have ' + ssPhotos.length + '.' : 'No photos were added.', n ? 'ok' : ''); if (n) { ssCfg.src = 'mine'; $('sssrc').value = 'mine'; save('hub.ss', ssCfg); } },
+    fail: function () { say('ssmsg', 'This device has no photo picker. Copy photos with: adb push mypics/. ' + (NATIVE && NATIVE.photoPath ? NATIVE.photoPath() : '') + '/', true); }
+  };
+  function devRefresh() {
+    if (!NATIVE || !NATIVE.getBoot) { $('devver').textContent = 'Boot, home screen and updates work in the Android app.'; return; }
+    $('devboot').checked = !!NATIVE.getBoot();
+    $('devhome').checked = !!NATIVE.getHomeMode();
+    $('devver').textContent = 'Motu build ' + NATIVE.versionCode();
+    ssPhotoList();
+    say('ssmsg', ssPhotos.length ? 'You have ' + ssPhotos.length + ' photo' + (ssPhotos.length === 1 ? '' : 's') + ' on this device.' : '', '');
+  }
+  function initDevice() {
+    $('sson').checked = !!ssCfg.on; $('ssmins').value = String(ssCfg.mins); $('sssrc').value = ssCfg.src;
+    $('sssecs').value = String(ssCfg.secs); $('ssnight').checked = !!ssCfg.night;
+    $('sson').onchange = function () { ssCfg.on = this.checked; save('hub.ss', ssCfg); };
+    $('ssmins').onchange = function () { ssCfg.mins = +this.value; save('hub.ss', ssCfg); };
+    $('sssrc').onchange = function () { ssCfg.src = this.value; save('hub.ss', ssCfg); };
+    $('sssecs').onchange = function () { ssCfg.secs = +this.value; save('hub.ss', ssCfg); };
+    $('ssnight').onchange = function () { ssCfg.night = this.checked; save('hub.ss', ssCfg); };
+    $('sspreview').onclick = function () { closeSheet(); window.setTimeout(startSS, 350); };
+    $('sspick').onclick = function () {
+      if (NATIVE && NATIVE.pickPhotos) { say('ssmsg', 'Choose photos...', ''); NATIVE.pickPhotos(); }
+      else { say('ssmsg', 'Adding photos works in the Android app. Online photos are used here.', true); }
+    };
+    $('ssclear').onclick = function () {
+      if (NATIVE && NATIVE.clearPhotos) { var n = NATIVE.clearPhotos(); ssPhotoList(); say('ssmsg', 'Removed ' + n + ' photos.', 'ok'); }
+    };
+    $('ss').onclick = function () { stopSS(); };
+    var evs = ['touchstart', 'mousedown', 'keydown'], ei;
+    for (ei = 0; ei < evs.length; ei++) { document.addEventListener(evs[ei], function () { lastAct = new Date().getTime(); }, true); }
+
+    $('hurl').value = ha.url; $('htoken').value = ha.token;
+    $('htest').onclick = haTest; $('hfind').onclick = haFind;
+    $('hurl').onchange = function () { ha.url = haNorm(this.value); this.value = ha.url; save('hub.ha', ha); };
+    $('htoken').onchange = function () { ha.token = this.value.replace(/\s+/g, ''); save('hub.ha', ha); };
+    haRender();
+
+    $('devboot').onchange = function () {
+      if (!NATIVE || !NATIVE.setBoot) { say('devmsg1', 'This works in the Android app only.', true); this.checked = false; return; }
+      NATIVE.setBoot(this.checked);
+      if (this.checked && !NATIVE.canOverlay()) {
+        say('devmsg1', 'Android also needs "Display over other apps" for Motu. If the screen does not open, run: adb shell appops set com.prashant.motu SYSTEM_ALERT_WINDOW allow', '');
+        NATIVE.openOverlaySettings();
+      } else { say('devmsg1', this.checked ? 'Motu will open after the device restarts.' : 'Start on boot is off.', 'ok'); }
+    };
+    $('devhome').onchange = function () {
+      if (!NATIVE || !NATIVE.setHomeMode) { say('devmsg1', 'This works in the Android app only.', true); this.checked = false; return; }
+      NATIVE.setHomeMode(this.checked);
+      say('devmsg1', this.checked ? 'Press Home and choose Motu, then Always. Or run: adb shell cmd package set-home-activity com.prashant.motu/.HomeAlias' : 'Motu is no longer offered as a home screen.', 'ok');
+    };
+    $('devupd').onclick = function () { runUpdateCheck(false); };
+    $('devinst').onclick = function () {
+      if (updInfo && updInfo.url && NATIVE && NATIVE.installUpdate) { say('devmsg', 'Downloading...', ''); NATIVE.installUpdate(updInfo.url); }
+    };
+    devRefresh();
+    window.setTimeout(function () {
+      var now = new Date().getTime();
+      if (NATIVE && NATIVE.checkUpdate && now - load('hub.updchk', 0) > 12 * 3600 * 1000) { save('hub.updchk', now); runUpdateCheck(true); }
+    }, 15000);
+  }
+
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -2153,6 +2560,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   document.addEventListener('mousemove', function (e) { look(e.clientX, e.clientY); }, false);
   window.setInterval(idleTick, 13000);
   initSched();
+  initDevice();
   var exBox = $('examples');
   for (var ex = 0; ex < EXAMPLES.length; ex++) { exBox.appendChild(el('span', 'chip', EXAMPLES[ex])); }
 
@@ -2168,7 +2576,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.setInterval(loadWeather, 20 * 60 * 1000);
 
   /* test hook, used only by the automated tests */
-  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS };
+  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, isSS: function () { return ssOn; }, ha: function () { return ha; } };
 })();
 </script>
 </body>
