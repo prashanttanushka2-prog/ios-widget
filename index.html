@@ -446,6 +446,11 @@ html.tod-night #cmdin{background:#1a1f5a!important;color:#e6e9ff!important;borde
 html.tod-night input[type=text],html.tod-night input[type=date],html.tod-night input[type=time]{background:#1a1f5a;color:#e6e9ff;border-color:#363e8a}
 input[type=password]{width:100%;background:#fffdf9;color:var(--text);border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px;border-radius:12px}
 html.tod-night input[type=password]{background:#1a1f5a;color:#e6e9ff;border-color:#363e8a}
+
+html[data-char=girl] #mouth{stroke:#b8465a;stroke-width:4.5;filter:none}
+html[data-char=girl] #mouth.open{fill:#7a2434}
+html[data-char=girl] .eye{filter:none}
+html[data-char=girl] .bot svg{filter:drop-shadow(0 6px 16px rgba(60,40,120,.35))}
 </style>
 </head>
 <body>
@@ -688,6 +693,7 @@ html.tod-night input[type=password]{background:#1a1f5a;color:#e6e9ff;border-colo
 </div>
   <div class="panel" id="p-settings"><section class="card" aria-label="Look"><h2>Look</h2>
  <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:240px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option><option value="neon">Neon glow</option></select></div>
+ <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="girl">Illustrated avatar</option></select></div>
  <label class="toggle"><input id="setmoods" type="checkbox">Show weather, birthday and bedtime scenes around Motu</label></section>
 <section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
  <label class="toggle"><input id="sson" type="checkbox">Show photos and a big clock when idle</label>
@@ -2686,6 +2692,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('setlook').onchange = function () { settings.look = this.value; save('hub.settings', settings); applyTod(new Date()); };
     $('setmoods').onchange = function () { settings.moods = this.checked; save('hub.settings', settings); moodKey = ''; updateScene(new Date()); };
     applyTod(new Date());
+    $('setchar').value = settings.char || 'cub';
+    $('setchar').onchange = function () { settings.char = this.value; save('hub.settings', settings); setChar(this.value); };
+    setChar(settings.char || 'cub');
   }
 
 
@@ -2736,6 +2745,17 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       food.track = u; save('hub.food', food); say('foodmsg', u ? 'Tracking link saved.' : 'Tracking link cleared.', 'ok');
     };
     renderFood();
+  }
+
+  /* ======================= phase 5: avatar character ======================= */
+  var HUMAN_HTML = "<svg viewBox=\"0 0 240 250\" aria-hidden=\"true\" class=\"human\">\n<defs><linearGradient id=\"skin\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f3c9a5\"/><stop offset=\"1\" stop-color=\"#e2a781\"/></linearGradient>\n<linearGradient id=\"flc\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7b463a\"/><stop offset=\"1\" stop-color=\"#5a2f27\"/></linearGradient>\n<linearGradient id=\"hair\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4a2a22\"/><stop offset=\"1\" stop-color=\"#2c1713\"/></linearGradient></defs>\n<ellipse cx=\"120\" cy=\"246\" rx=\"70\" ry=\"5\" fill=\"#2b1a40\" opacity=\".25\"/>\n<path d=\"M50 124 Q40 40 120 32 Q200 40 190 124 Q196 176 180 202 L60 202 Q44 176 50 124Z\" fill=\"url(#hair)\"/>\n<path d=\"M26 250 Q30 208 88 194 L152 194 Q210 208 214 250Z\" fill=\"url(#flc)\"/>\n<g fill=\"#8a5246\"><circle cx=\"40\" cy=\"238\" r=\"7\"/><circle cx=\"56\" cy=\"222\" r=\"7\"/><circle cx=\"78\" cy=\"208\" r=\"7\"/><circle cx=\"162\" cy=\"208\" r=\"7\"/><circle cx=\"184\" cy=\"222\" r=\"7\"/><circle cx=\"200\" cy=\"238\" r=\"7\"/><circle cx=\"100\" cy=\"200\" r=\"7\"/><circle cx=\"140\" cy=\"200\" r=\"7\"/></g>\n<path d=\"M103 166 L137 166 L139 198 Q120 214 101 198Z\" fill=\"#e6ab87\"/>\n<ellipse cx=\"62\" cy=\"128\" rx=\"8\" ry=\"11\" fill=\"#eab592\"/><ellipse cx=\"178\" cy=\"128\" rx=\"8\" ry=\"11\" fill=\"#eab592\"/>\n<circle cx=\"62\" cy=\"138\" r=\"2.6\" fill=\"#e8b84a\"/><circle cx=\"178\" cy=\"138\" r=\"2.6\" fill=\"#e8b84a\"/>\n<ellipse cx=\"120\" cy=\"120\" rx=\"58\" ry=\"66\" fill=\"url(#skin)\"/>\n<path d=\"M58 118 Q54 50 120 44 Q186 50 182 118 Q176 84 150 72 Q132 66 118 66 Q92 72 76 90 Q62 102 58 118Z\" fill=\"url(#hair)\"/>\n<path d=\"M82 60 Q104 50 128 56\" stroke=\"#6a3d33\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"/>\n<ellipse cx=\"78\" cy=\"142\" rx=\"13\" ry=\"9\" fill=\"#ff8a8a\" opacity=\".28\"/><ellipse cx=\"162\" cy=\"142\" rx=\"13\" ry=\"9\" fill=\"#ff8a8a\" opacity=\".28\"/>\n<g id=\"eyes\">\n<path d=\"M76 90 Q91 80 106 88\" stroke=\"#2c1713\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/>\n<path d=\"M134 88 Q149 80 164 90\" stroke=\"#2c1713\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/>\n<g class=\"eye\"><ellipse cx=\"91\" cy=\"106\" rx=\"13\" ry=\"8.5\" fill=\"#fff\"/><circle cx=\"91\" cy=\"106\" r=\"6.8\" fill=\"#4a2a1c\"/><circle cx=\"91\" cy=\"106\" r=\"3.2\" fill=\"#140a06\"/><circle cx=\"94\" cy=\"103\" r=\"2\" fill=\"#fff\"/><path d=\"M77 104 Q91 94 105 104\" stroke=\"#2c1713\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/></g>\n<g class=\"eye\"><ellipse cx=\"149\" cy=\"106\" rx=\"13\" ry=\"8.5\" fill=\"#fff\"/><circle cx=\"149\" cy=\"106\" r=\"6.8\" fill=\"#4a2a1c\"/><circle cx=\"149\" cy=\"106\" r=\"3.2\" fill=\"#140a06\"/><circle cx=\"152\" cy=\"103\" r=\"2\" fill=\"#fff\"/><path d=\"M135 104 Q149 94 163 104\" stroke=\"#2c1713\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/></g>\n</g>\n<path d=\"M118 118 Q114 136 111 140 Q120 146 129 140\" stroke=\"#c98a6a\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<path id=\"mouth\" d=\"M100 158 Q120 172 140 158\"/>\n<g class=\"wave\"><ellipse cx=\"212\" cy=\"172\" rx=\"10\" ry=\"20\" fill=\"#eab592\" transform=\"rotate(-20 212 172)\"/><circle cx=\"218\" cy=\"150\" r=\"10\" fill=\"#eab592\"/></g>\n</svg>";
+  var CUB_HTML = '';
+  function setChar(c) {
+    var b = $('bot'); if (!b) { return; }
+    if (!CUB_HTML) { CUB_HTML = b.innerHTML; }
+    b.innerHTML = c === 'girl' ? HUMAN_HTML : CUB_HTML;
+    document.documentElement.setAttribute('data-char', c === 'girl' ? 'girl' : 'cub');
+    setMouth('smile', false); applyLook();
   }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
