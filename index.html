@@ -491,6 +491,29 @@ html.tod-dusk .glance .tile.stk{background:linear-gradient(135deg,#d6ccff,#ffd0c
 html.tod-night .glance .tile.stk{background:linear-gradient(135deg,#252c78,#323a8c);color:#e6e9ff}
 html.tod-neon .glance .tile.stk{background:rgba(20,15,52,.72);border:1px solid rgba(139,92,255,.6);box-shadow:0 0 26px rgba(139,92,255,.25),inset 0 0 22px rgba(139,92,255,.08);color:#f1eeff}
 html.tod-night #gstocks .gw,html.tod-neon #gstocks .gw{color:#cfd4ff}
+
+svg.robo .ex{display:none}
+svg.robo[data-expr] #eyes{display:none}
+svg.robo[data-expr=happy] .ex-happy,svg.robo[data-expr=heart] .ex-heart,svg.robo[data-expr=wow] .ex-wow,svg.robo[data-expr=sleepy] .ex-sleepy,svg.robo[data-expr=wink] .ex-wink,svg.robo[data-expr=think] .ex-think,svg.robo[data-expr=sad] .ex-sad,svg.robo[data-expr=star] .ex-star,svg.robo[data-expr=laugh] .ex-laugh{display:inline}
+svg.robo #mouth{transform-box:fill-box;transform-origin:center;transition:transform .25s}
+svg.robo[data-expr=happy] #mouth,svg.robo[data-expr=heart] #mouth{transform:scale(1.15)}
+svg.robo[data-expr=wow] #mouth{transform:scale(.5,1.2)}
+svg.robo[data-expr=sleepy] #mouth{transform:scaleY(.3)}
+svg.robo[data-expr=sad] #mouth{transform:translateY(8px) scaleY(-1)}
+svg.robo[data-expr=laugh] #mouth,svg.robo[data-expr=star] #mouth{transform:scale(1.3,1.5);fill:#2fd0ff;fill-opacity:.55}
+svg.robo[data-expr=wink] #mouth{transform:scale(1.1) rotate(-4deg)}
+svg.robo .ex{filter:drop-shadow(0 0 5px rgba(111,243,255,.8))}
+svg.robo .fx{animation:fxfloat 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+svg.robo .fx2{animation-delay:.5s}svg.robo .fx3{animation-delay:1s}
+@keyframes fxfloat{0%{opacity:0;transform:translateY(6px) scale(.7)}40%{opacity:1}100%{opacity:0;transform:translateY(-8px) scale(1.1)}}
+svg.robo[data-expr=sad] .ex-sad .fx{animation:tear 1.6s ease-in infinite}
+@keyframes tear{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+.spwrap{display:flex;flex-wrap:wrap;gap:8px}
+.spfav{display:inline-flex;align-items:center}
+.spchip{background:linear-gradient(135deg,#43dd8c,#12a05a)!important;color:#fff!important;border:0;border-radius:20px;min-height:40px;padding:6px 14px;font-weight:600}
+.spx{background:transparent!important;border:0;min-height:36px;min-width:30px;padding:0 6px;font-size:20px;color:inherit;opacity:.6}
+.dock button[data-sheet=spot] svg{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(135deg,#2fe083,#0f9a50)}
+input[type=range]{min-height:36px}
 </style>
 </head>
 <body>
@@ -548,6 +571,8 @@ html.tod-night #gstocks .gw,html.tod-neon #gstocks .gw{color:#cfd4ff}
     <div class="btns"><button id="confirmyes" class="primary" type="button">Add it</button><button id="confirmno" class="ghost" type="button">Cancel</button></div>
    </div>
    <div class="sugs">
+    <button type="button" data-say="Open Spotify">Spotify</button>
+    <button type="button" data-say="Tell me a fun fact">Fun fact</button>
     <button type="button" data-say="What's coming up?">What's coming up?</button>
     <button type="button" data-say="What's the weather?">Weather</button>
     <button type="button" data-say="Set a timer for 10 minutes">10 min timer</button>
@@ -579,7 +604,7 @@ html.tod-night #gstocks .gw,html.tod-neon #gstocks .gw{color:#cfd4ff}
  </div>
 </main>
 
-<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
+<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="spot" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Spotify</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
 
 <div id="schedyt" style="display:none;position:fixed;left:12px;bottom:100px;width:240px;height:135px;z-index:15;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#000"><iframe id="schedytf" allow="autoplay; encrypted-media" title="Music video" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="ss" class="ss" style="display:none" role="button" aria-label="Screensaver. Tap to wake."><div class="ssimg" id="ssa"></div><div class="ssimg" id="ssb"></div><div class="ssshade"></div>
@@ -623,6 +648,28 @@ html.tod-night #gstocks .gw,html.tod-neon #gstocks .gw{color:#cfd4ff}
  <div style="margin-top:8px"><button type="button" id="stkrefresh" class="primary">Refresh now</button></div>
  <div class="msg" id="stkmsg"></div>
  <p class="small muted">Apple, Lucid and Rivian prices come from Yahoo Finance (or Stooq) and can be delayed. Anthropic has no public feed, so type the price you see on your platform. For information only, not financial advice. Say &ldquo;how are my stocks&rdquo;.</p></section></div>
+ <div class="panel" id="p-spot"><section class="card" aria-label="Spotify">
+ <div id="spnow" style="display:none"><div class="row" style="gap:12px;margin-bottom:8px"><img id="spart" alt="" width="72" height="72" style="border-radius:10px;background:#0002"><div class="grow"><b id="sptitle"></b><div class="small muted" id="spartist"></div></div></div>
+  <div class="row" style="gap:8px;margin-bottom:8px"><button type="button" id="spprev">Prev</button><button type="button" id="sppp" class="primary">Play</button><button type="button" id="spnext">Next</button><input type="range" id="spvol" min="0" max="100" class="grow" aria-label="Spotify volume"></div></div>
+ <div id="spdisc" style="display:none"><div class="row" style="gap:8px;margin-bottom:8px"><select id="spdev" class="grow" aria-label="Speaker"></select><button type="button" id="spdevr">Refresh</button></div><div class="small muted" id="spdevhint"></div></div>
+ <h2 id="splistsh" style="display:none;margin-top:12px">My playlists</h2><div id="splists" class="spwrap"></div>
+ <h2 style="margin-top:12px">Quick play</h2><div id="spfavs" class="spwrap"></div>
+ <div class="row" style="margin-top:8px"><input id="spq" type="text" placeholder="Search and play, e.g. Taylor Swift" class="grow" style="margin-right:8px" autocapitalize="off" autocorrect="off" aria-label="Search Spotify"><button type="button" id="spgo" class="primary">Play</button></div>
+ <input id="spname" type="text" placeholder="Name for a favorite, e.g. Chill" style="margin-top:8px;margin-bottom:6px" aria-label="Favorite name">
+ <input id="splink" type="text" placeholder="Paste a Spotify playlist, album or track link" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="Spotify link">
+ <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="spadd">Save favorite</button><button type="button" id="spapp" style="display:none">Open Spotify app</button></div>
+ <div class="msg" id="spmsg"></div>
+ <iframe id="spembed" title="Spotify player" allow="encrypted-media; autoplay" style="display:none;width:100%;height:352px;border:0;border-radius:12px;margin-top:10px"></iframe>
+ <div id="spconn" style="margin-top:14px"><h2>Connect your Spotify (optional, one time)</h2>
+  <p class="small muted">This lets Motu list your playlists and control playback by tapping or by voice (&ldquo;play Chill on Spotify&rdquo;, &ldquo;pause&rdquo;, &ldquo;next&rdquo;). Needs Spotify Premium. 1) On developer.spotify.com/dashboard create an app. 2) Add the redirect address <b>motu://spotify-callback</b> and tick Web API. 3) Paste its Client ID here.</p>
+  <input id="spcid" type="text" placeholder="Spotify Client ID" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="Client ID"><button type="button" id="spconnect" class="primary">Connect Spotify</button></div>
+ <p class="small muted">Spotify can only play through a device running Spotify. If the Spotify app is installed on this display it shows up in the speaker list; otherwise pick your phone or a smart speaker.</p></section></div>
+ <div class="panel" id="p-ask"><section class="card" aria-label="Ask Nova"><h2>Ask Nova anything</h2>
+ <p class="small muted">Add an Anthropic API key and Nova answers any question you say, such as &ldquo;ask Nova why the sky is blue&rdquo;, &ldquo;tell me a joke&rdquo; or &ldquo;tell me a bedtime story&rdquo;. Anything Motu does not understand also goes to Nova. Get a key at console.anthropic.com.</p>
+ <input id="askkey" type="password" placeholder="sk-ant-..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Anthropic API key" style="margin-bottom:8px">
+ <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="asksave" class="primary">Save key</button><button type="button" id="asktest">Test</button><button type="button" id="askclear">Remove key</button></div>
+ <div class="msg" id="askmsg"></div>
+ <p class="small muted">The key stays on this device. Your questions go to Anthropic to get an answer, so keep it to things you are happy to send. Nova is told to keep answers short and kid-friendly.</p></section></div>
  <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
@@ -757,6 +804,7 @@ html.tod-night #gstocks .gw,html.tod-neon #gstocks .gw{color:#cfd4ff}
  <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:240px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option><option value="neon">Neon glow</option></select></div>
  <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="girl">Nova, glossy bot</option><option value="photo">My photo</option></select></div>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px"><button type="button" id="setface">Choose photo for Motu</button></div><div class="msg" id="charmsg"></div>
+ <div style="margin:4px 0 4px" class="small muted">Nova faces (tap to preview, or say &ldquo;look happy&rdquo;)</div><div id="exprow" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div><button type="button" data-sheet="ask" style="margin-bottom:8px">Ask Nova setup (answers any question)</button>
  <label class="toggle"><input id="setmoods" type="checkbox">Show weather, birthday and bedtime scenes around Motu</label></section>
 <section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
  <label class="toggle"><input id="sson" type="checkbox">Show photos and a big clock when idle</label>
@@ -1860,6 +1908,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('heard').textContent = text ? '“' + text + '”' : '';
     $('heard').className = '';
     stopSeq();
+    if (faceCommand(text) || spCommand(text) || askCommand(text)) { lastTouch = new Date().getTime(); return; }
     if (extraCommand(text)) { lastTouch = new Date().getTime(); return; }
     var c = parseCommand(text, new Date(), buttons);
     lastTouch = new Date().getTime();
@@ -1903,7 +1952,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         return;
       }
       case 'error': reply(c.message, true); return;
-      default: reply('Sorry, I did not understand that. Open "What can I say?" for examples.', true);
+      default: if (askReady()) { askNova(text); } else { reply('Sorry, I did not understand that. Say "ask Nova" with a question after adding an Anthropic key in Settings, or open "What can I say?".', true); }
     }
   }
 
@@ -2157,7 +2206,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   var SHEETS = {
     weather: ['p-weather', 'Weather'], events: ['p-events', 'Calendar'], timers: ['p-timers', 'Timers'],
-    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
+    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], spot: ['p-spot', 'Spotify'], ask: ['p-ask', 'Ask Nova'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
   };
   function openSheet(name) {
     var def = SHEETS[name]; if (!def) { return; }
@@ -3069,6 +3118,350 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     window.setTimeout(refreshStocks, 6000);
     window.setInterval(refreshStocks, 5 * 60000);
   }
+
+  /* ======================= phase 9: Nova expressions, Ask Nova, Spotify ======================= */
+  HUMAN_HTML = HUMAN_HTML.replace('<path id="mouth"', "<g class=\"ex ex-happy\" fill=\"none\" stroke=\"#7ff6ff\" stroke-width=\"7\" stroke-linecap=\"round\"><path d=\"M75 118 Q92 94 109 118\"/><path d=\"M131 118 Q148 94 165 118\"/></g>\n<g class=\"ex ex-heart\"><path transform=\"translate(92 114) scale(1.15)\" d=\"M0 10 C-22 -6 -16 -24 0 -12 C16 -24 22 -6 0 10Z\" fill=\"#ff6fb5\"/><path transform=\"translate(148 114) scale(1.15)\" d=\"M0 10 C-22 -6 -16 -24 0 -12 C16 -24 22 -6 0 10Z\" fill=\"#ff6fb5\"/><circle cx=\"86\" cy=\"104\" r=\"3.2\" fill=\"#fff\" opacity=\".85\"/><circle cx=\"142\" cy=\"104\" r=\"3.2\" fill=\"#fff\" opacity=\".85\"/><g fill=\"#ff8fc8\"><path class=\"fx fx1\" transform=\"translate(70 62) scale(.55)\" d=\"M0 10 C-22 -6 -16 -24 0 -12 C16 -24 22 -6 0 10Z\"/><path class=\"fx fx2\" transform=\"translate(120 56) scale(.7)\" d=\"M0 10 C-22 -6 -16 -24 0 -12 C16 -24 22 -6 0 10Z\"/><path class=\"fx fx3\" transform=\"translate(170 62) scale(.55)\" d=\"M0 10 C-22 -6 -16 -24 0 -12 C16 -24 22 -6 0 10Z\"/></g></g>\n<g class=\"ex ex-wow\"><circle cx=\"92\" cy=\"112\" r=\"21\" fill=\"url(#eyeg)\"/><circle cx=\"148\" cy=\"112\" r=\"21\" fill=\"url(#eyeg)\"/><circle cx=\"92\" cy=\"112\" r=\"9\" fill=\"#0b0d33\"/><circle cx=\"148\" cy=\"112\" r=\"9\" fill=\"#0b0d33\"/><circle cx=\"98\" cy=\"105\" r=\"4.5\" fill=\"#fff\"/><circle cx=\"154\" cy=\"105\" r=\"4.5\" fill=\"#fff\"/></g>\n<g class=\"ex ex-sleepy\" fill=\"none\" stroke=\"#7ff6ff\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M76 112 Q92 124 108 112\"/><path d=\"M132 112 Q148 124 164 112\"/><g stroke=\"#bfeaff\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><path class=\"fx fx1\" d=\"M168 84 h12 l-12 13 h12\"/><path class=\"fx fx2\" d=\"M182 66 h9 l-9 10 h9\"/></g></g>\n<g class=\"ex ex-wink\"><ellipse cx=\"92\" cy=\"112\" rx=\"17\" ry=\"22\" fill=\"url(#eyeg)\"/><ellipse cx=\"98\" cy=\"102\" rx=\"6.5\" ry=\"8.5\" fill=\"#fff\"/><path d=\"M131 116 Q148 94 165 116\" fill=\"none\" stroke=\"#7ff6ff\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M168 92 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z\" fill=\"#fff6a8\"/></g>\n<g class=\"ex ex-think\"><ellipse cx=\"96\" cy=\"108\" rx=\"14\" ry=\"17\" fill=\"url(#eyeg)\"/><ellipse cx=\"152\" cy=\"108\" rx=\"14\" ry=\"17\" fill=\"url(#eyeg)\"/><circle cx=\"102\" cy=\"101\" r=\"5\" fill=\"#fff\"/><circle cx=\"158\" cy=\"101\" r=\"5\" fill=\"#fff\"/><g fill=\"#bfeaff\"><circle class=\"fx fx1\" cx=\"170\" cy=\"82\" r=\"3.5\"/><circle class=\"fx fx2\" cx=\"179\" cy=\"74\" r=\"4.5\"/><circle class=\"fx fx3\" cx=\"190\" cy=\"65\" r=\"5.5\"/></g></g>\n<g class=\"ex ex-sad\"><ellipse cx=\"92\" cy=\"114\" rx=\"15\" ry=\"20\" fill=\"url(#eyeg)\"/><ellipse cx=\"148\" cy=\"114\" rx=\"15\" ry=\"20\" fill=\"url(#eyeg)\"/><circle cx=\"96\" cy=\"108\" r=\"5\" fill=\"#fff\"/><circle cx=\"152\" cy=\"108\" r=\"5\" fill=\"#fff\"/><path d=\"M72 98 L110 86 M130 86 L168 98\" stroke=\"#7ff6ff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path class=\"fx fx1\" d=\"M106 134 Q112 145 106 152 Q100 145 106 134Z\" fill=\"#8fdcff\"/></g>\n<g class=\"ex ex-star\"><path transform=\"translate(92 112) scale(1.05)\" d=\"M0 -21 L6 -7 L22 -6 L10 4 L14 19 L0 10 L-14 19 L-10 4 L-22 -6 L-6 -7Z\" fill=\"#ffe36e\"/><path transform=\"translate(148 112) scale(1.05)\" d=\"M0 -21 L6 -7 L22 -6 L10 4 L14 19 L0 10 L-14 19 L-10 4 L-22 -6 L-6 -7Z\" fill=\"#ffe36e\"/><g fill=\"#fff\"><circle class=\"fx fx1\" cx=\"70\" cy=\"80\" r=\"3\"/><circle class=\"fx fx2\" cx=\"170\" cy=\"82\" r=\"3.5\"/><circle class=\"fx fx3\" cx=\"120\" cy=\"76\" r=\"2.6\"/></g></g>\n<g class=\"ex ex-laugh\" fill=\"none\" stroke=\"#7ff6ff\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M76 98 L106 112 L76 126\"/><path d=\"M164 98 L134 112 L164 126\"/></g>\n" + '<path id="mouth"');
+  var EXPRS = ['happy', 'heart', 'wow', 'sleepy', 'wink', 'think', 'sad', 'star', 'laugh'];
+  var EXWORD = { happy: 'happy', smile: 'happy', sad: 'sad', surprised: 'wow', wow: 'wow', shocked: 'wow', sleepy: 'sleepy', tired: 'sleepy', excited: 'star', star: 'star', love: 'heart', 'in love': 'heart', heart: 'heart', wink: 'wink', laugh: 'laugh', laughing: 'laugh', think: 'think', thinking: 'think' };
+  var exprTimer = null, curExpr = '', exprOnce = 0;
+  function setExpr(name, ms) {
+    var sv = document.querySelector('svg.robo');
+    if (exprTimer) { window.clearTimeout(exprTimer); exprTimer = null; }
+    curExpr = name || '';
+    if (sv) { if (name) { sv.setAttribute('data-expr', name); } else { sv.removeAttribute('data-expr'); } }
+    if (name && ms) { exprTimer = window.setTimeout(function () { setExpr(''); }, ms); }
+  }
+  function isNova() { return !!document.querySelector('svg.robo'); }
+  function moodFrom(text, isErr) {
+    if (!isNova()) { return; }
+    var t = text.toLowerCase();
+    if (isErr) { setExpr('sad', 4500); }
+    else if (/thank|you.re welcome/.test(t)) { setExpr('heart', 4500); }
+    else if (/happy birthday|congrat|hooray|great news/.test(t)) { setExpr('star', 5000); }
+    else if (/good night|sleep well|bedtime/.test(t)) { setExpr('sleepy', 6000); }
+    else if (/haha|funny|joke/.test(t)) { setExpr('laugh', 4500); }
+    else if (/snow|wow|amazing|incredible/.test(t)) { setExpr('wow', 4000); }
+    else if (/good morning|hello|sunny|clear skies|beautiful|great day/.test(t)) { setExpr('happy', 4500); }
+  }
+  var reply0 = reply;
+  reply = function (text, isErr, silent) { reply0(text, isErr, silent); if (text) { moodFrom(text, isErr); } };
+  function faceCommand(raw) {
+    var t = raw.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    var m = /^(?:nova |motu )?(?:please )?(?:look |be |act |feel |show me |make |do |give me )?(?:a |an )?(happy|sad|surprised|shocked|wow|sleepy|tired|excited|in love|love|heart|wink|laugh|laughing|thinking|think|smile)(?: face)?$/.exec(t);
+    if (!m) { return false; }
+    if (!isNova()) { reply('Switch my character to Nova in Settings to see my faces.', false); return true; }
+    setExpr(EXWORD[m[1]], 6000); reply(({ happy: 'Yay!', sad: 'Aww.', wow: 'Oh wow!', sleepy: 'So sleepy...', star: 'So exciting!', heart: 'Love it!', wink: 'Hehe.', laugh: 'Ha ha ha!', think: 'Hmm, let me think.' })[EXWORD[m[1]]], false, true);
+    return true;
+  }
+  function initFaces() {
+    var box = $('exprow'), i;
+    if (box) {
+      for (i = 0; i < EXPRS.length; i++) {
+        (function (n) { var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.style.minHeight = '38px'; b.onclick = function () { if (!isNova()) { say('charmsg', 'Choose Nova, glossy bot above first.', true); return; } setExpr(n, 4000); }; box.appendChild(b); })(EXPRS[i]);
+      }
+    }
+    var st = $('stage');
+    if (window.MutationObserver && st) {
+      new MutationObserver(function () {
+        var s = st.getAttribute('data-state');
+        if (!isNova()) { return; }
+        if (s === 'thinking') { setExpr('think'); }
+        else if (s === 'alert') { setExpr('wow', 8000); }
+        else if (s === 'listening') { setExpr(''); }
+        else if (curExpr === 'think') { setExpr(''); }
+      }).observe(st, { attributes: true, attributeFilter: ['data-state'] });
+    }
+    window.setInterval(function () {
+      if (!isNova() || botState !== 'idle') { return; }
+      if (sleeping) { if (curExpr !== 'sleepy') { setExpr('sleepy'); } return; }
+      if (curExpr === 'sleepy') { setExpr(''); return; }
+      if (!curExpr && Math.random() < 0.5) { setExpr(['happy', 'wink', 'heart', 'star'][exprOnce++ % 4], 2800); }
+    }, 22000);
+  }
+
+  /* ---------- Ask Nova ---------- */
+  var ask = load('hub.ask', { key: '' }), askHist = [], askAt = 0;
+  var ASK_SYS = 'You are Nova, a friendly cheerful assistant on a family home display. Your answer is spoken aloud, so reply in plain speech: one to three short sentences, no markdown, no lists, no emojis. Keep everything kid-friendly. If you are unsure or it needs live data you do not have, say so briefly. Begin your reply with exactly one mood tag in square brackets from [happy] [heart] [wow] [sleepy] [wink] [think] [sad] [star] [laugh] [none] that fits your answer.';
+  function askReady() { return !!ask.key; }
+  function askNova(q) {
+    if (!ask.key) { reply('I can answer that once you add an Anthropic API key. Open Settings, then Ask Nova setup.', true); return; }
+    var now = new Date().getTime();
+    if (now - askAt > 10 * 60000) { askHist = []; }
+    askAt = now;
+    setBot('thinking'); setBubble('Thinking...', false);
+    askHist.push({ role: 'user', content: q });
+    if (askHist.length > 8) { askHist = askHist.slice(askHist.length - 8); }
+    while (askHist.length && askHist[0].role !== 'user') { askHist.shift(); }
+    var body = JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, system: ASK_SYS + ' Today is ' + new Date().toDateString() + '.', messages: askHist });
+    httpReq('POST', 'https://api.anthropic.com/v1/messages', { 'x-api-key': ask.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' }, body, function (st, txt) {
+      var out = '', tag = '';
+      if (st === 200) { try { out = JSON.parse(txt).content[0].text; } catch (e) { out = ''; } }
+      if (!out) {
+        askHist.pop();
+        reply(st === 401 || st === 403 ? 'My Anthropic key was rejected. Please check it in Settings.' : (st === 0 ? 'I could not reach the internet.' : 'Sorry, I could not get an answer right now.'), true); return;
+      }
+      var m = /^\s*\[(\w+)\]\s*/.exec(out);
+      if (m) { tag = m[1].toLowerCase(); out = out.slice(m[0].length); }
+      out = out.replace(/[*_#`]/g, '');
+      askHist.push({ role: 'assistant', content: out });
+      reply(out, false);
+      if (isNova() && tag && tag !== 'none') { setExpr(tag, 6000); }
+    });
+  }
+  function askCommand(raw) {
+    var t = raw.replace(/^\s+|\s+$/g, '');
+    var m = /^(?:ask nova|hey nova|ok nova|okay nova)[ ,:]+(.+)$/i.exec(t) || /^(tell me (?:a|an|another) (?:story|joke|fun fact|riddle|bedtime story).*)$/i.exec(t) || /^(tell me something .+)$/i.exec(t);
+    if (!m) { return false; }
+    askNova(m[1]); return true;
+  }
+  function initAsk() {
+    $('askkey').value = ask.key ? '********' : '';
+    $('asksave').onclick = function () {
+      var v = $('askkey').value.replace(/\s/g, '');
+      if (v && v !== '********') { ask.key = v; save('hub.ask', ask); $('askkey').value = '********'; say('askmsg', 'Saved on this device.', 'ok'); }
+      else if (!v) { ask.key = ''; save('hub.ask', ask); say('askmsg', 'Key removed.', 'ok'); }
+    };
+    $('asktest').onclick = function () { say('askmsg', 'Asking Nova...', ''); closeSheet(); askNova('Say hello and tell me one fun fact in two short sentences.'); };
+    $('askclear').onclick = function () { ask.key = ''; save('hub.ask', ask); $('askkey').value = ''; askHist = []; say('askmsg', 'Key removed.', 'ok'); };
+  }
+
+  /* ---------- Spotify ---------- */
+  var spot = load('hub.spot', { fav: [], cid: '', tok: null, dev: '' });
+  var SP_REDIR = 'motu://spotify-callback', SP_SCOPE = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private', spLive = 0, spLists = null, spNowT = null;
+  function enc(x) { return encodeURIComponent(x); }
+  function sha256(bytes) {
+    var K = [], H = [], p = [], n = 2, i, j, W = new Array(64);
+    function isP(x) { for (var d = 2; d * d <= x; d++) { if (x % d === 0) { return false; } } return true; }
+    while (p.length < 64) { if (isP(n)) { p.push(n); } n++; }
+    for (i = 0; i < 64; i++) { K[i] = Math.floor((Math.pow(p[i], 1 / 3) % 1) * 4294967296) >>> 0; }
+    for (i = 0; i < 8; i++) { H[i] = Math.floor((Math.pow(p[i], 1 / 2) % 1) * 4294967296) >>> 0; }
+    var l = bytes.length, m = bytes.slice(0);
+    m.push(0x80); while ((m.length % 64) !== 56) { m.push(0); }
+    var hi = Math.floor(l * 8 / 4294967296), lo = (l * 8) >>> 0;
+    m.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    function rr(x, c) { return (x >>> c) | (x << (32 - c)); }
+    for (var o = 0; o < m.length; o += 64) {
+      for (i = 0; i < 16; i++) { W[i] = ((m[o + i * 4] << 24) | (m[o + i * 4 + 1] << 16) | (m[o + i * 4 + 2] << 8) | m[o + i * 4 + 3]) >>> 0; }
+      for (i = 16; i < 64; i++) {
+        var s0 = rr(W[i - 15], 7) ^ rr(W[i - 15], 18) ^ (W[i - 15] >>> 3), s1 = rr(W[i - 2], 17) ^ rr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+        var S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22), mj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + mj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0; H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var out = []; for (j = 0; j < 8; j++) { out.push((H[j] >>> 24) & 255, (H[j] >>> 16) & 255, (H[j] >>> 8) & 255, H[j] & 255); }
+    return out;
+  }
+  function strBytes(x) { var o = [], i; for (i = 0; i < x.length; i++) { o.push(x.charCodeAt(i) & 255); } return o; }
+  function b64url(bytes) { return window.btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function randStr(n) {
+    var cs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~', o = '', a = null, i;
+    if (window.crypto && window.crypto.getRandomValues) { a = new Uint8Array(n); window.crypto.getRandomValues(a); }
+    for (i = 0; i < n; i++) { o += cs.charAt((a ? a[i] : Math.floor(Math.random() * 256)) % cs.length); }
+    return o;
+  }
+  function parseSpotLink(u) {
+    u = (u || '').replace(/^\s+|\s+$/g, '');
+    var m = /open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|artist|track|show|episode)\/([A-Za-z0-9]+)/.exec(u) || /^spotify:(playlist|album|artist|track|show|episode):([A-Za-z0-9]+)/.exec(u);
+    return m ? { type: m[1], id: m[2], uri: 'spotify:' + m[1] + ':' + m[2] } : null;
+  }
+  function spMsg(t, kind) { say('spmsg', t, kind); }
+  function spTok(cb) {
+    if (spot.tok && spot.tok.a && spot.tok.exp > new Date().getTime() + 60000) { cb(spot.tok.a); return; }
+    if (spot.tok && spot.tok.r && spot.cid) {
+      httpReq('POST', 'https://accounts.spotify.com/api/token', { 'Content-Type': 'application/x-www-form-urlencoded' }, 'grant_type=refresh_token&refresh_token=' + enc(spot.tok.r) + '&client_id=' + enc(spot.cid), function (st, t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) { }
+        if (st === 200 && j && j.access_token) { spot.tok = { a: j.access_token, r: j.refresh_token || spot.tok.r, exp: new Date().getTime() + (j.expires_in || 3600) * 1000 }; save('hub.spot', spot); cb(spot.tok.a); }
+        else { cb(null); }
+      });
+      return;
+    }
+    cb(null);
+  }
+  function spApi(method, path, body, cb) {
+    spTok(function (a) {
+      if (!a) { if (cb) { cb(401, null); } return; }
+      httpReq(method, 'https://api.spotify.com/v1' + path, { 'Authorization': 'Bearer ' + a, 'Content-Type': 'application/json' }, body ? JSON.stringify(body) : '', function (st, t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { }
+        if (cb) { cb(st, j); }
+      });
+    });
+  }
+  function spConnect() {
+    var cid = $('spcid').value.replace(/\s/g, '') || spot.cid;
+    if (!cid) { spMsg('Paste your Spotify Client ID first.', true); return; }
+    spot.cid = cid; save('hub.spot', spot);
+    var v = randStr(64); save('hub.spv', v);
+    var url = 'https://accounts.spotify.com/authorize?response_type=code&client_id=' + enc(cid) + '&scope=' + enc(SP_SCOPE) + '&redirect_uri=' + enc(SP_REDIR) + '&code_challenge_method=S256&code_challenge=' + b64url(sha256(strBytes(v)));
+    window.location.href = url;
+  }
+  function spCallback(qs) {
+    var p = {}, parts = qs.split('&'), i, kv;
+    for (i = 0; i < parts.length; i++) { kv = parts[i].split('='); p[kv[0]] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' ')); }
+    openSheet('spot');
+    if (p.error || !p.code) { spMsg('Spotify sign-in was cancelled or failed (' + (p.error || 'no code') + ').', true); return; }
+    spMsg('Finishing sign-in...', '');
+    httpReq('POST', 'https://accounts.spotify.com/api/token', { 'Content-Type': 'application/x-www-form-urlencoded' }, 'grant_type=authorization_code&code=' + enc(p.code) + '&redirect_uri=' + enc(SP_REDIR) + '&client_id=' + enc(spot.cid) + '&code_verifier=' + enc(load('hub.spv', '')), function (st, t) {
+      var j = null; try { j = JSON.parse(t); } catch (e) { }
+      if (st === 200 && j && j.access_token) {
+        spot.tok = { a: j.access_token, r: j.refresh_token, exp: new Date().getTime() + (j.expires_in || 3600) * 1000 }; save('hub.spot', spot);
+        spMsg('Connected to Spotify.', 'ok'); spRender(); spLoadLists(); spDevices(); spNow();
+      } else { spMsg('Could not finish sign-in. Check the Client ID and the redirect address.', true); }
+    });
+  }
+  function spDisconnect() { spot.tok = null; spot.dev = ''; save('hub.spot', spot); spLists = null; spRender(); spMsg('Disconnected.', 'ok'); }
+  function spHasApp() { return !!(NATIVE && NATIVE.hasApp && NATIVE.hasApp('com.spotify.music')); }
+  function spEmbed(it) {
+    var f = $('spembed'); f.style.display = 'block';
+    f.src = 'https://open.spotify.com/embed/' + it.type + '/' + it.id + '?utm_source=generator';
+    spMsg('Showing it in the built-in player. Sign in inside it for full songs; the Spotify app on this device works best.', '');
+  }
+  function spOpenApp(it) {
+    if (spHasApp()) { NATIVE.openUrl(it ? it.uri : 'spotify:'); spMsg('Opening in the Spotify app...', 'ok'); }
+    else if (it) { spEmbed(it); }
+    else { spMsg('The Spotify app is not installed on this device. Connect your account to control another speaker, or install the app.', true); }
+  }
+  function spPlay(it, label) {
+    if (!spot.tok) { spOpenApp(it); spLive = 0; return; }
+    var body = (it.type === 'track' || it.type === 'episode') ? { uris: [it.uri] } : { context_uri: it.uri };
+    spApi('PUT', '/me/player/play' + (spot.dev ? '?device_id=' + enc(spot.dev) : ''), body, function (st) {
+      if (st >= 200 && st < 300) { spLive = new Date().getTime(); spMsg('Playing ' + (label || 'it') + '.', 'ok'); window.setTimeout(spNow, 1200); }
+      else if (st === 404) {
+        if (spHasApp()) { spOpenApp(it); window.setTimeout(spDevices, 6000); }
+        else { spMsg('No Spotify speaker is awake. Open Spotify on your phone or speaker once, then pick it in the list below.', true); spDevices(); }
+      } else if (st === 403) { spMsg('Spotify says this needs Premium.', true); }
+      else { spMsg('Spotify could not play that (' + st + ').', true); }
+    });
+  }
+  function spSearchPlay(q, cb) {
+    var i, ql = q.toLowerCase();
+    for (i = 0; i < spot.fav.length; i++) { if (spot.fav[i].n.toLowerCase() === ql) { spPlay(parseSpotLink(spot.fav[i].u), spot.fav[i].n); if (cb) { cb(true, spot.fav[i].n); } return; } }
+    if (spLists) { for (i = 0; i < spLists.length; i++) { if (spLists[i].name.toLowerCase() === ql) { spPlay({ type: 'playlist', id: spLists[i].id, uri: 'spotify:playlist:' + spLists[i].id }, spLists[i].name); if (cb) { cb(true, spLists[i].name); } return; } } }
+    if (!spot.tok) { if (spHasApp()) { NATIVE.openUrl('spotify:search:' + enc(q)); } else if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl('https://open.spotify.com/search/' + enc(q)); } spMsg('Opened a Spotify search for ' + q + '.', 'ok'); if (cb) { cb(true, q); } return; }
+    spApi('GET', '/search?type=track,playlist,artist&limit=1&q=' + enc(q), null, function (st, j) {
+      var it = null, nm = '';
+      if (st === 200 && j) {
+        if (j.artists && j.artists.items && j.artists.items[0]) { it = { type: 'artist', id: j.artists.items[0].id, uri: j.artists.items[0].uri }; nm = j.artists.items[0].name; }
+        else if (j.playlists && j.playlists.items && j.playlists.items[0]) { it = { type: 'playlist', id: j.playlists.items[0].id, uri: j.playlists.items[0].uri }; nm = j.playlists.items[0].name; }
+        else if (j.tracks && j.tracks.items && j.tracks.items[0]) { it = { type: 'track', id: j.tracks.items[0].id, uri: j.tracks.items[0].uri }; nm = j.tracks.items[0].name; }
+      }
+      if (it) { spPlay(it, nm); if (cb) { cb(true, nm); } } else { spMsg('I could not find ' + q + ' on Spotify.', true); if (cb) { cb(false, q); } }
+    });
+  }
+  function spTransport(kind) {
+    var dv = spot.dev ? '?device_id=' + enc(spot.dev) : '';
+    var m = { pause: ['PUT', '/me/player/pause'], play: ['PUT', '/me/player/play'], next: ['POST', '/me/player/next'], prev: ['POST', '/me/player/previous'] }[kind];
+    spApi(m[0], m[1] + dv, null, function (st) { if (st >= 200 && st < 300) { window.setTimeout(spNow, 800); } else if (st === 404) { spMsg('No active Spotify speaker.', true); } else { spMsg('Spotify said ' + st + '.', true); } });
+  }
+  function spNow() {
+    if (!spot.tok) { return; }
+    spApi('GET', '/me/player', null, function (st, j) {
+      var box = $('spnow'); if (!box) { return; }
+      if (st === 200 && j && j.item) {
+        box.style.display = 'block';
+        $('sptitle').textContent = j.item.name;
+        var ar = [], i; for (i = 0; j.item.artists && i < j.item.artists.length; i++) { ar.push(j.item.artists[i].name); }
+        $('spartist').textContent = ar.join(', ') + (j.device ? '  \u00B7  ' + j.device.name : '');
+        var im = j.item.album && j.item.album.images && j.item.album.images[0]; $('spart').src = im ? im.url : '';
+        $('sppp').textContent = j.is_playing ? 'Pause' : 'Play'; $('sppp').setAttribute('data-playing', j.is_playing ? '1' : '0');
+        if (j.device && typeof j.device.volume_percent === 'number') { $('spvol').value = j.device.volume_percent; }
+        spot.np = ar.join(', ') + ' - ' + j.item.name;
+      } else { box.style.display = st === 200 ? 'none' : box.style.display; }
+    });
+  }
+  function spDevices() {
+    if (!spot.tok) { return; }
+    spApi('GET', '/me/player/devices', null, function (st, j) {
+      var sel = $('spdev'); if (!sel || st !== 200 || !j) { return; }
+      sel.innerHTML = '';
+      var o = document.createElement('option'); o.value = ''; o.textContent = 'Active speaker (automatic)'; sel.appendChild(o);
+      var i, d; for (i = 0; i < (j.devices || []).length; i++) { d = j.devices[i]; o = document.createElement('option'); o.value = d.id; o.textContent = d.name + ' (' + d.type + ')' + (d.is_active ? ' - playing' : ''); sel.appendChild(o); }
+      sel.value = spot.dev || '';
+      $('spdevhint').textContent = (j.devices || []).length ? '' : 'No speakers found. Open Spotify on a phone or speaker (or install the app here) and tap Refresh.';
+    });
+  }
+  function spLoadLists() {
+    if (!spot.tok) { return; }
+    spApi('GET', '/me/playlists?limit=30', null, function (st, j) {
+      if (st !== 200 || !j) { return; }
+      spLists = j.items || []; spRenderLists();
+    });
+  }
+  function spRenderLists() {
+    var box = $('splists'); if (!box) { return; } box.innerHTML = '';
+    var i; for (i = 0; spLists && i < spLists.length; i++) {
+      (function (p) { if (!p) { return; } var b = document.createElement('button'); b.type = 'button'; b.className = 'spchip'; b.textContent = p.name; b.onclick = function () { spPlay({ type: 'playlist', id: p.id, uri: 'spotify:playlist:' + p.id }, p.name); }; box.appendChild(b); })(spLists[i]);
+    }
+    $('splistsh').style.display = spLists && spLists.length ? 'block' : 'none';
+  }
+  function spRenderFavs() {
+    var box = $('spfavs'); box.innerHTML = '';
+    var i; for (i = 0; i < spot.fav.length; i++) {
+      (function (f, idx) {
+        var w = document.createElement('span'); w.className = 'spfav';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'spchip'; b.textContent = f.n; b.onclick = function () { spPlay(parseSpotLink(f.u), f.n); };
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'spx'; x.textContent = '\u00D7'; x.setAttribute('aria-label', 'Remove ' + f.n); x.onclick = function () { spot.fav.splice(idx, 1); save('hub.spot', spot); spRenderFavs(); };
+        w.appendChild(b); w.appendChild(x); box.appendChild(w);
+      })(spot.fav[i], i);
+    }
+    if (!spot.fav.length) { box.innerHTML = '<span class="small muted">Nothing saved yet. Paste a Spotify link below.</span>'; }
+  }
+  function spRender() {
+    var on = !!spot.tok;
+    $('spconn').style.display = on ? 'none' : 'block'; $('spdisc').style.display = on ? 'block' : 'none';
+    if (!on) { $('spnow').style.display = 'none'; $('splistsh').style.display = 'none'; $('splists').innerHTML = ''; }
+    $('spcid').value = spot.cid || '';
+    $('spapp').style.display = spHasApp() ? 'inline-block' : 'none';
+    spRenderFavs();
+  }
+  function spOnOpen() { spRender(); if (spot.tok) { spNow(); spDevices(); if (!spLists) { spLoadLists(); } } }
+  function spCommand(raw) {
+    var t = raw.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, ''), m;
+    if (/^(?:open |launch |start |show )?spotify$/.test(t)) { openSheet('spot'); reply('Here is Spotify.', false, true); return true; }
+    m = /^(?:play|put on|start) (.+?) (?:on|in|using|from|with) spotify$/.exec(t) || /^spotify play (.+)$/.exec(t) || /^play spotify (.+)$/.exec(t);
+    if (m) { var q = m[1].replace(/^(?:my |the |some )/, ''); reply('Looking for ' + q + ' on Spotify.', false, true); spSearchPlay(m[1].replace(/^(?:the |some )/, ''), null); return true; }
+    if (/^(?:play )?(?:my )?(?:spotify|music) ?(?:playlists?)?$/.test(t) && /spotify/.test(t)) { openSheet('spot'); return true; }
+    if (/^(?:what.?s|what is) (?:this song|playing|this)(?: on spotify)?$/.test(t) && spot.tok) {
+      spApi('GET', '/me/player', null, function (st, j) { reply(st === 200 && j && j.item ? j.item.name + ' by ' + (j.item.artists && j.item.artists[0] ? j.item.artists[0].name : 'unknown') + '.' : 'Nothing is playing on Spotify.', false); });
+      return true;
+    }
+    if (spot.tok && spLive && new Date().getTime() - spLive < 4 * 3600000) {
+      if (/^(?:pause|pause (?:the )?(?:music|song|spotify)|stop (?:the )?(?:music|song)|stop spotify)$/.test(t)) { spTransport('pause'); reply('Paused.', false, true); return true; }
+      if (/^(?:resume|resume (?:the )?(?:music|song)|continue|unpause)$/.test(t)) { spTransport('play'); reply('Resuming.', false, true); return true; }
+      if (/^(?:next|skip|next song|next track|skip song|skip this song)$/.test(t)) { spTransport('next'); reply('Next.', false, true); return true; }
+      if (/^(?:previous|previous song|previous track|go back|last song)$/.test(t)) { spTransport('prev'); reply('Going back.', false, true); return true; }
+    }
+    return false;
+  }
+  function spLinkAdd() {
+    var n = $('spname').value.replace(/^\s+|\s+$/g, ''), u = $('splink').value, it = parseSpotLink(u);
+    if (!it) { spMsg('That does not look like a Spotify link. In Spotify tap Share, then Copy link.', true); return; }
+    if (!n) { n = cap(it.type); }
+    spot.fav.push({ n: n, u: it.uri }); save('hub.spot', spot); $('spname').value = ''; $('splink').value = ''; spRenderFavs(); spMsg('Saved ' + n + '.', 'ok');
+  }
+  function initSpot() {
+    $('spconnect').onclick = spConnect; $('spdisc').onclick = spDisconnect;
+    $('spadd').onclick = spLinkAdd;
+    $('spapp').onclick = function () { spOpenApp(null); };
+    $('spgo').onclick = function () { var q = $('spq').value.replace(/^\s+|\s+$/g, ''); if (q) { spSearchPlay(q, null); } };
+    $('spprev').onclick = function () { spTransport('prev'); };
+    $('spnext').onclick = function () { spTransport('next'); };
+    $('sppp').onclick = function () { spTransport(this.getAttribute('data-playing') === '1' ? 'pause' : 'play'); };
+    $('spvol').onchange = function () { spApi('PUT', '/me/player/volume?volume_percent=' + (this.value | 0) + (spot.dev ? '&device_id=' + enc(spot.dev) : ''), null, null); };
+    $('spdev').onchange = function () { spot.dev = this.value; save('hub.spot', spot); if (spot.dev) { spApi('PUT', '/me/player', { device_ids: [spot.dev], play: false }, null); } };
+    $('spdevr').onclick = function () { spDevices(); spNow(); };
+    spRender();
+    var mm = /[?&]spcb=([^&]+)/.exec(window.location.search || '');
+    if (mm) { try { window.history.replaceState(null, '', window.location.pathname); } catch (e) { } window.setTimeout(function () { spCallback(decodeURIComponent(mm[1])); }, 300); }
+    window.setInterval(function () { if (sheetOpen && $('p-spot').style.display === 'block' && spot.tok) { spNow(); } }, 6000);
+  }
+  var openSheet0 = openSheet;
+  openSheet = function (n) { openSheet0(n); if (n === 'spot') { spOnOpen(); } };
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -3155,6 +3548,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initFood();
   initNet();
   initStocks();
+  initFaces();
+  initAsk();
+  initSpot();
   initLook();
   var exBox = $('examples');
   for (var ex = 0; ex < EXAMPLES.length; ex++) { exBox.appendChild(el('span', 'chip', EXAMPLES[ex])); }
@@ -3171,7 +3567,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.setInterval(loadWeather, 20 * 60 * 1000);
 
   /* test hook, used only by the automated tests */
-  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; } };
+  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
 })();
 </script>
 </body>

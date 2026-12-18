@@ -118,6 +118,11 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
+                if ("motu".equals(u.getScheme())) {
+                    String q = u.getEncodedQuery();
+                    v.loadUrl(HOME + (q != null ? "?spcb=" + Uri.encode(q) : ""));
+                    return true;
+                }
                 if ("appassets.androidplatform.net".equals(u.getHost())) { return false; }
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
                 return true;
