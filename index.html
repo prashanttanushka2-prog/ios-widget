@@ -585,6 +585,9 @@ html[data-screen=hub] .glance .pair,html[data-screen=hub] .glance .tile.stk{disp
 .glance .tile[data-sheet=events] .gt,.gt{color:#f3f5ff}
 .gw{color:#7dd3fc!important}
 .nrow,.srow{border-color:rgba(255,255,255,.08)!important}
+
+.radiorow{display:block;width:100%;text-align:left;margin-bottom:6px;min-height:44px;padding:8px 14px}
+.radiorow.on{background:linear-gradient(135deg,#7c5cff,#22d3ee)!important;color:#05060c!important;font-weight:700}
 </style>
 </head>
 <body>
@@ -682,7 +685,7 @@ html[data-screen=hub] .glance .pair,html[data-screen=hub] .glance .tile.stk{disp
  </div>
 </main>
 
-<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="spot" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Spotify</span></button><button type="button" data-sheet="apps" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9.5v4l4-2z"/><path d="M8 21h8"/></svg><span>Watch</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
+<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="spot" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Spotify</span></button><button type="button" data-sheet="apps" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9.5v4l4-2z"/><path d="M8 21h8"/></svg><span>Watch</span></button><button type="button" data-sheet="radio" aria-label="Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></svg>Radio</button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
 
 <div id="schedyt" style="display:none;position:fixed;left:12px;bottom:100px;width:240px;height:135px;z-index:15;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#000"><iframe id="schedytf" allow="autoplay; encrypted-media" title="Music video" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="ss" class="ss" style="display:none" role="button" aria-label="Screensaver. Tap to wake."><div class="ssimg" id="ssa"></div><div class="ssimg" id="ssb"></div><div class="ssshade"></div>
@@ -751,6 +754,14 @@ html[data-screen=hub] .glance .pair,html[data-screen=hub] .glance .tile.stk{disp
  <p class="small muted">The key stays on this device. Your questions go to Anthropic to get an answer, so keep it to things you are happy to send. Nova is told to keep answers short and kid-friendly.</p></section></div>
  <div class="panel" id="p-apps"><section class="card" aria-label="Apps"><div id="appgrid" class="appgrid"></div><div class="msg" id="appsmsg"></div>
  <p class="small muted">Motu opens the app if it is installed on this display, otherwise a built-in viewer (use Back or Close at the top; the Back button on the device works too). Sign in once inside each app. Say &ldquo;open Netflix&rdquo;, &ldquo;open YouTube&rdquo; or &ldquo;open Prime Video&rdquo;.</p></section></div>
+ <div class="panel" id="p-radio"><section class="card" aria-label="Radio"><h2>Radio</h2>
+ <div id="radionow" style="display:none;margin-bottom:10px"><b id="radiotitle"></b><div class="small muted" id="radiosub"></div>
+  <div class="row" style="gap:8px;margin-top:8px"><button type="button" id="radiostop" class="primary">Stop</button><input id="radiovol" type="range" min="0.1" max="1" step="0.05" value="1" class="grow" aria-label="Radio volume"></div></div>
+ <div id="radiocats" class="spwrap"></div>
+ <div class="row" style="margin-top:10px;gap:8px"><input id="radioq" type="text" placeholder="Search any station or genre" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search radio"><button type="button" id="radiogo" class="primary">Go</button></div>
+ <div class="msg" id="radiomsg"></div>
+ <div id="radiolist" style="margin-top:8px"></div>
+ <p class="small muted">Free internet radio from the open Radio Browser directory. Say &ldquo;play bhajan radio&rdquo;, &ldquo;old Hindi radio&rdquo;, &ldquo;salon radio&rdquo; or &ldquo;stop radio&rdquo;.</p></section></div>
  <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
@@ -1989,6 +2000,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('heard').textContent = text ? '“' + text + '”' : '';
     $('heard').className = '';
     if (screenMode === 'home') { goHub(); }
+    if (radioCommand(text)) { lastTouch = new Date().getTime(); return; }
     if (wakeFix(text)) { lastTouch = new Date().getTime(); return; }
     if (tourCommand(text)) { lastTouch = new Date().getTime(); return; }
     stopSeq();
@@ -2290,7 +2302,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   var SHEETS = {
     weather: ['p-weather', 'Weather'], events: ['p-events', 'Calendar'], timers: ['p-timers', 'Timers'],
-    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], spot: ['p-spot', 'Spotify'], apps: ['p-apps', 'Apps'], ask: ['p-ask', 'Ask Nova'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
+    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], spot: ['p-spot', 'Spotify'], radio: ['p-radio', 'Radio'], apps: ['p-apps', 'Apps'], ask: ['p-ask', 'Ask Nova'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
   };
   function openSheet(name) {
     var def = SHEETS[name]; if (!def) { return; }
@@ -3759,6 +3771,128 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     spwRender();
     window.setInterval(function () { if (screenMode === 'hub' && spot.tok && !sheetOpen) { spNow(); } spwRender(); }, 5000);
   }
+
+  /* ======================= phase 14: radio ======================= */
+  var RADIO_HOSTS = ['https://de1.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info'];
+  var RADIO_CATS = [
+    { k: 'bhajan', n: 'Bhajan', q: ['tag=bhajan', 'tag=hindu&language=hindi', 'tag=devotional&language=hindi'], say: /bhajan|bhakti|devotional|aarti|kirtan|mantra/ },
+    { k: 'old', n: 'Old Hindi', q: ['language=hindi&tag=oldies', 'language=hindi&tag=retro', 'tag=old%20hindi', 'language=hindi&tag=classic'], say: /old hindi|purane|retro|classic hindi|golden|old bollywood|old songs/ },
+    { k: 'new', n: 'Latest Hindi', q: ['language=hindi&tag=bollywood', 'language=hindi&tag=hindi%20hits', 'language=hindi&tag=pop'], say: /latest hindi|new hindi|bollywood|hindi hits|hindi songs|hindi/ },
+    { k: 'punjabi', n: 'Punjabi', q: ['language=punjabi', 'tag=punjabi'], say: /punjabi/ },
+    { k: 'ghazal', n: 'Ghazal', q: ['tag=ghazal', 'tag=sufi'], say: /ghazal|sufi|qawwali/ },
+    { k: 'drive', n: 'Road trip', q: ['tag=classic%20hits', 'tag=classic%20rock', 'tag=road%20trip'], say: /road trip|drive|driving|car song|auto|highway/ },
+    { k: 'truck', n: 'Truck songs', q: ['tag=country&countrycode=US', 'tag=classic%20country'], say: /truck|country/ },
+    { k: 'lounge', n: 'Salon lounge', q: ['tag=lounge', 'tag=chillout', 'tag=smooth%20jazz'], say: /salon|saloon|lounge|chill|spa|relax/ },
+    { k: 'kids', n: 'Kids', q: ['tag=kids', 'tag=children'], say: /kids|children|nursery|rhyme/ }
+  ];
+  var radioAu = null, radioOn = false, radioName = '', radioList = [], radioCat = '', radioTimer = 0;
+  function radioQuery(qs, cb, hi) {
+    hi = hi || 0;
+    if (hi >= RADIO_HOSTS.length) { cb(null); return; }
+    httpReq('GET', RADIO_HOSTS[hi] + '/json/stations/search?' + qs + '&hidebroken=true&order=clickcount&reverse=true&limit=40', {}, '', function (st, body) {
+      var d = null;
+      if (st === 200) { try { d = JSON.parse(body); } catch (e) { d = null; } }
+      if (!d) { radioQuery(qs, cb, hi + 1); return; }
+      cb(d);
+    });
+  }
+  function radioFind(cat, cb) {
+    var out = [], seen = {}, i = 0;
+    function next() {
+      if (i >= cat.q.length || out.length >= 12) { cb(out.length ? out : (i > 0 ? [] : null)); return; }
+      var qs = cat.q[i++];
+      radioQuery(qs, function (d) {
+        var j, r;
+        if (d) {
+          for (j = 0; j < d.length; j++) {
+            r = d[j];
+            if (!r || !r.url_resolved || r.url_resolved.indexOf('https://') !== 0 || r.lastcheckok === 0) { continue; }
+            var key = (r.name || '').toLowerCase().replace(/\s+/g, ' ');
+            if (seen[key]) { continue; }
+            seen[key] = 1; out.push({ n: (r.name || 'Station').replace(/^\s+|\s+$/g, ''), u: r.url_resolved, id: r.stationuuid, b: r.bitrate || 0, c: r.codec || '' });
+          }
+        }
+        next();
+      });
+    }
+    next();
+  }
+  function radioMsg(t, bad) { say('radiomsg', t, bad ? true : ''); }
+  function radioStop() {
+    radioOn = false;
+    if (radioAu) { try { radioAu.pause(); radioAu.removeAttribute('src'); radioAu.load(); } catch (e) {} }
+    if ($('radionow')) { $('radionow').style.display = 'none'; }
+    var w = $('gradio'); if (w) { w.textContent = ''; }
+  }
+  function radioPlay(st, idx) {
+    if (!radioAu) { radioAu = document.createElement('audio'); radioAu.preload = 'none'; document.body.appendChild(radioAu); }
+    radioAu.onerror = function () {
+      if (!radioOn) { return; }
+      var nx = idx + 1;
+      if (radioList[nx]) { radioMsg('That one is not responding, trying the next station...'); radioPlay(radioList[nx], nx); }
+      else { radioOn = false; radioMsg('No station is responding right now. Try another category.', true); }
+    };
+    radioAu.onplaying = function () { radioMsg('Playing ' + st.n); };
+    radioName = st.n; radioOn = true;
+    radioAu.src = st.u; radioAu.volume = 1;
+    try { var pr = radioAu.play(); if (pr && pr.catch) { pr.catch(function () {}); } } catch (e) {}
+    $('radionow').style.display = 'block'; $('radiotitle').textContent = st.n;
+    $('radiosub').textContent = (radioCat ? radioCat + ' · ' : '') + (st.b ? st.b + ' kbps ' : '') + st.c;
+    httpReq('GET', RADIO_HOSTS[0] + '/json/url/' + st.id, {}, '', function () {});
+    renderRadioList(idx);
+  }
+  function renderRadioList(cur) {
+    var box = $('radiolist'), i; if (!box) { return; }
+    box.innerHTML = '';
+    for (i = 0; i < radioList.length; i++) {
+      (function (k) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'radiorow' + (k === cur ? ' on' : '');
+        b.textContent = radioList[k].n; b.onclick = function () { radioPlay(radioList[k], k); };
+        box.appendChild(b);
+      })(i);
+    }
+  }
+  function radioStart(cat, speak) {
+    radioCat = cat.n; radioMsg('Finding ' + cat.n + ' stations...');
+    radioFind(cat, function (list) {
+      if (list === null) { radioMsg('Could not reach the radio directory. Check Wi-Fi.', true); if (speak) { reply('I could not reach the radio directory. Please check the internet.', true); } return; }
+      if (!list.length) { radioMsg('No working ' + cat.n + ' stations found. Try another category.', true); if (speak) { reply('I could not find a working ' + cat.n + ' station.', true); } return; }
+      radioList = list; radioMsg(list.length + ' stations. Starting the first one.');
+      var go = function () { radioPlay(list[0], 0); };
+      if (speak) { reply('Playing ' + cat.n + ' radio.', false); window.setTimeout(go, 1800); } else { go(); }
+    });
+  }
+  function radioSearch(term, speak) {
+    var cat = { n: term, q: ['name=' + encodeURIComponent(term), 'tag=' + encodeURIComponent(term)] };
+    radioStart(cat, speak);
+  }
+  function radioCommand(raw) {
+    var t = normT(raw), i, m;
+    if (/^(?:stop|pause|turn off|switch off)(?: the)?(?: radio| music| station| song)?$/.test(t) && radioOn) { radioStop(); reply('Radio stopped.', false); return true; }
+    if (/^(?:stop|turn off)(?: the)? radio$/.test(t)) { radioStop(); reply('Radio stopped.', false); return true; }
+    if (/^(?:open|show) (?:the )?radio$/.test(t)) { openSheet('radio'); return true; }
+    if (/\bspotify\b/.test(t)) { return false; }
+    m = /^(?:play|put on|start|tune (?:in )?to)?\s*(?:some |the )?(.+?)\s+(?:radio|station|stations|fm)$/.exec(t) || /^(?:play |put on |start )?radio\s+(.+)$/.exec(t);
+    if (!m) { return false; }
+    var what = m[1];
+    for (i = 0; i < RADIO_CATS.length; i++) { if (RADIO_CATS[i].say.test(what)) { radioStart(RADIO_CATS[i], true); return true; } }
+    radioSearch(what, true); return true;
+  }
+  function initRadio() {
+    var box = $('radiocats'), i; if (!box) { return; }
+    for (i = 0; i < RADIO_CATS.length; i++) {
+      (function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'spchip'; b.textContent = c.n; b.onclick = function () { radioStart(c, false); }; box.appendChild(b); })(RADIO_CATS[i]);
+    }
+    $('radiogo').onclick = function () { var q = $('radioq').value.replace(/^\s+|\s+$/g, ''); if (q) { radioSearch(q, false); } };
+    $('radioq').onkeydown = function (e) { if (e.keyCode === 13) { $('radiogo').onclick(); } };
+    $('radiostop').onclick = function () { radioStop(); radioMsg('Stopped.'); };
+    $('radiovol').oninput = function () { if (radioAu) { radioAu.volume = parseFloat(this.value); } };
+  }
+  var startListening14 = startListening;
+  startListening = function () {
+    if (radioOn && radioAu) { radioAu.volume = 0.12; window.clearTimeout(radioTimer); radioTimer = window.setTimeout(function () { if (radioAu) { radioAu.volume = parseFloat($('radiovol').value); } }, 12000); }
+    startListening14();
+  };
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -3847,6 +3981,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initStocks();
   initHome();
   initSpw();
+  initRadio();
   initFaces();
   initAsk();
   initSpot();
@@ -3866,7 +4001,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.setInterval(loadWeather, 20 * 60 * 1000);
 
   /* test hook, used only by the automated tests */
-  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, wakeFix: wakeFix, spwRender: spwRender, goHub: goHub, goHome: goHome, runTour: runTour, tourCommand: tourCommand, screen: function () { return screenMode; }, touring: function () { return touring; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
+  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, radioCommand: radioCommand, radioFind: radioFind, wakeFix: wakeFix, spwRender: spwRender, goHub: goHub, goHome: goHome, runTour: runTour, tourCommand: tourCommand, screen: function () { return screenMode; }, touring: function () { return touring; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
 })();
 </script>
 </body>
