@@ -592,6 +592,18 @@ html[data-screen=hub] .glance .pair,html[data-screen=hub] .glance .tile.stk{disp
 html.touring .scrim{background:rgba(3,4,10,.55);pointer-events:none}
 html.touring .sheet{left:0!important;right:0!important;top:0!important;bottom:0!important;margin:auto!important;width:min(760px,86vw)!important;height:fit-content!important;max-height:72vh!important;border-radius:32px!important;border:1px solid rgba(255,255,255,.14)!important;transform:none!important;opacity:0;transition:opacity .35s ease!important;box-shadow:0 30px 90px rgba(0,0,0,.6)}
 html.touring .sheet.open{opacity:1}
+
+#pillrow{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:6;display:flex;gap:8px;align-items:flex-start}
+#pillrow .netpill{position:static!important}
+.nextpill{position:relative!important;max-width:min(340px,48vw);cursor:pointer}
+.nextpill #nexttxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ndot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ff4d6d;border:2px solid #0b0c16;box-shadow:0 0 10px rgba(255,77,109,.9)}
+html[data-screen=hub] .glance .tile[data-sheet=events]{display:none!important}
+html[data-screen=hub] .top{padding-top:46px}
+.nextpill{max-width:min(340px,40vw)!important}
+.spwart{width:64px;height:64px;border-radius:14px;object-fit:cover;background:rgba(255,255,255,.08);flex:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.glance .tile.ytw,html.tod-day .glance .tile.ytw,html.tod-night .glance .tile.ytw,html.tod-neon .glance .tile.ytw,html.tod-dusk .glance .tile.ytw,html.tod-sunrise .glance .tile.ytw{background:linear-gradient(135deg,rgba(255,77,109,.16),rgba(124,92,255,.14))!important}
+.ytchip{background:rgba(255,77,109,.14)!important;color:#ff9fb2!important;border-color:rgba(255,77,109,.35)!important}
 </style>
 </head>
 <body>
@@ -674,9 +686,12 @@ html.touring .sheet.open{opacity:1}
    <div class="tile spw" id="spwidget"><div class="tl">Spotify</div>
     <div class="row" style="gap:6px;margin-bottom:6px"><input id="spwq" type="text" placeholder="Search a song or artist" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search Spotify"><button type="button" id="spwgo" class="primary">Play</button><button type="button" id="spwmic" aria-label="Say a song">Say</button></div>
     <div id="spwchips" class="spwrap"></div>
-    <div id="spwnow" style="display:none;margin-top:8px"><b id="spwt"></b><div class="small muted" id="spwa"></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" id="spwprev">Prev</button><button type="button" id="spwpp" class="primary">Pause</button><button type="button" id="spwnext">Next</button></div></div>
+    <div id="spwnow" style="display:none;margin-top:8px"><div class="row" style="gap:12px;align-items:center"><img id="spwart" class="spwart" alt="" style="display:none"><div class="grow" style="min-width:0"><b id="spwt"></b><div class="small muted" id="spwa"></div></div></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" id="spwprev">Prev</button><button type="button" id="spwpp" class="primary">Pause</button><button type="button" id="spwnext">Next</button></div></div>
     <div class="msg" id="spwmsg"></div>
     <button type="button" id="spwconn" class="ghost" style="margin-top:6px;min-height:36px">Connect Spotify to search and play</button></div>
+   <div class="tile ytw" id="ytwidget"><div class="tl">YouTube Music</div>
+    <div class="row" style="gap:6px;margin-bottom:6px"><input id="ytwq" type="text" placeholder="Search YouTube Music" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search YouTube Music"><button type="button" id="ytwgo" class="primary">Go</button></div>
+    <div id="ytwchips" class="spwrap"></div></div>
    <div class="tile" data-sheet="events" role="button" tabindex="0"><div class="tl">Next up</div>
     <div id="gnext"><div class="gl"><span class="gw"></span><span class="gt"></span></div><div class="gl"><span class="gw"></span><span class="gt"></span></div><div class="gl"><span class="gw"></span><span class="gt"></span></div></div>
    </div>
@@ -4105,6 +4120,45 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     reply('You are welcome. Just say Hi Motu when you need me.', false, false);
     return true;
   }
+
+  /* ======================= phase 18: next-up pill, art, YouTube Music tile ======================= */
+  function initPills() {
+    var net = $('net'); if (!net || $('pillrow')) { return; }
+    var row = document.createElement('div'); row.id = 'pillrow';
+    net.parentNode.insertBefore(row, net); row.appendChild(net);
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'nextpill'; b.className = 'netpill nextpill'; b.setAttribute('data-sheet', 'events'); b.setAttribute('aria-label', 'Reminders');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="nexttxt">Reminders</span><i id="nextdot" class="ndot" style="display:none"></i>';
+    row.appendChild(b);
+    b.onclick = function () { openSheet('events'); };
+    updateNextPill();
+    window.setInterval(updateNextPill, 60000);
+  }
+  function updateNextPill() {
+    var t = $('nexttxt'); if (!t) { return; }
+    var items = upcoming(), today = 0, i;
+    for (i = 0; i < items.length; i++) { if (items[i].diff === 0) { today++; } }
+    var it = items[0];
+    t.textContent = it ? (it.ev.title + ' \u00B7 ' + (it.diff === 0 ? (it.ev.type === 'appointment' && it.ev.time ? time12(it.ev.time) : 'today') : cap(whenWord(it.diff)))) : 'No reminders';
+    $('nextdot').style.display = today ? 'block' : 'none';
+    $('nextpill').setAttribute('aria-label', today ? today + ' reminder' + (today > 1 ? 's' : '') + ' today' : 'Reminders');
+  }
+  var renderGlance18 = renderGlance;
+  renderGlance = function () { renderGlance18(); updateNextPill(); };
+  var spwRender18 = spwRender;
+  spwRender = function () {
+    spwRender18();
+    var a = $('spart'), w = $('spwart');
+    if (a && w) { var u = a.getAttribute('src') || ''; if (w.getAttribute('src') !== u) { w.setAttribute('src', u); } w.style.display = u ? 'block' : 'none'; }
+  };
+  var YTM_PICKS = ['Bollywood hits', 'Old Hindi songs', 'Bhajan', 'Punjabi hits', 'Lo-fi', 'Workout'];
+  function initYtw() {
+    var box = $('ytwchips'), i; if (!box) { return; }
+    for (i = 0; i < YTM_PICKS.length; i++) {
+      (function (q) { var b = document.createElement('button'); b.type = 'button'; b.className = 'spchip ytchip'; b.textContent = q; b.onclick = function () { ytmGo(q); }; box.appendChild(b); })(YTM_PICKS[i]);
+    }
+    $('ytwgo').onclick = function () { var q = $('ytwq').value.replace(/^\s+|\s+$/g, ''); ytmGo(q); };
+    $('ytwq').onkeydown = function (e) { if (e.keyCode === 13) { $('ytwgo').onclick(); } };
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -4193,6 +4247,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initStocks();
   initHome();
   initSpw();
+  initPills();
+  initYtw();
   initSpDev();
   initYtm();
   initRadio();
