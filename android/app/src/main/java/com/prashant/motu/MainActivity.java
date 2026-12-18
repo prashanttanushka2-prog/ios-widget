@@ -159,6 +159,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (customView != null) { closeViewerUi(); return; }
+        if (viewer != null) { if (viewer.canGoBack()) { viewer.goBack(); } else { closeViewerUi(); } return; }
         if (web != null && web.canGoBack()) { web.goBack(); } else { super.onBackPressed(); }
     }
 
@@ -633,13 +635,6 @@ public class MainActivity extends Activity {
         root.addView(viewerBox, new android.widget.FrameLayout.LayoutParams(-1, -1));
         viewer.loadUrl(url);
     }
-    @Override
-    public void onBackPressed() {
-        if (customView != null) { closeViewerUi(); return; }
-        if (viewer != null) { if (viewer.canGoBack()) { viewer.goBack(); } else { closeViewerUi(); } return; }
-        super.onBackPressed();
-    }
-
     private class Bridge {
         @JavascriptInterface
         public int setVolume(int pct) {
