@@ -82,6 +82,15 @@ public class MainActivity extends Activity {
         }
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/face/", new WebViewAssetLoader.PathHandler() {
+                    public WebResourceResponse handle(String path) {
+                        try {
+                            File f = faceFile();
+                            if (!f.isFile()) { return null; }
+                            return new WebResourceResponse("image/jpeg", null, new FileInputStream(f));
+                        } catch (Exception e) { return null; }
+                    }
+                })
                 .addPathHandler("/photos/", new WebViewAssetLoader.PathHandler() {
                     public WebResourceResponse handle(String path) {
                         try {
@@ -357,6 +366,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == 78) { importPicked(res, data); return; }
+        if (req == 79) { importFace(res, data); return; }
         if (req != 77) { return; }
         running = false;
         if (res == RESULT_OK && data != null) {
@@ -382,6 +392,54 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    private File faceFile() {
+        File d = getExternalFilesDir(null);
+        if (d == null) { d = getFilesDir(); }
+        return new File(d, "face.jpg");
+    }
+
+    private void importFace(int res, final Intent data) {
+        if (res != RESULT_OK || data == null || data.getData() == null) { js("window.__motuFace&&window.__motuFace.done(false);"); return; }
+        final Uri u = data.getData();
+        new Thread(new Runnable() { public void run() {
+            boolean ok = false;
+            try {
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                InputStream in = getContentResolver().openInputStream(u);
+                BitmapFactory.decodeStream(in, null, o); in.close();
+                int k = 1;
+                while (o.outWidth / (k * 2) >= 1000 && o.outHeight / (k * 2) >= 1000) { k *= 2; }
+                o = new BitmapFactory.Options(); o.inSampleSize = k;
+                in = getContentResolver().openInputStream(u);
+                Bitmap b = BitmapFactory.decodeStream(in, null, o); in.close();
+                if (b != null) {
+                    int rot = 0;
+                    try {
+                        InputStream in2 = getContentResolver().openInputStream(u);
+                        android.media.ExifInterface ex = new android.media.ExifInterface(in2);
+                        int ori = ex.getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1);
+                        if (ori == 6) { rot = 90; } else if (ori == 3) { rot = 180; } else if (ori == 8) { rot = 270; }
+                        in2.close();
+                    } catch (Throwable e) { }
+                    if (rot != 0) {
+                        android.graphics.Matrix m = new android.graphics.Matrix(); m.postRotate(rot);
+                        b = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+                    }
+                    int side = Math.min(b.getWidth(), b.getHeight());
+                    int x0 = (b.getWidth() - side) / 2, y0 = Math.max(0, (b.getHeight() - side) / 3);
+                    if (y0 + side > b.getHeight()) { y0 = b.getHeight() - side; }
+                    Bitmap sq = Bitmap.createBitmap(b, x0, y0, side, side);
+                    Bitmap sm = Bitmap.createScaledBitmap(sq, 512, 512, true);
+                    OutputStream out = new FileOutputStream(faceFile());
+                    sm.compress(Bitmap.CompressFormat.JPEG, 90, out); out.close();
+                    ok = true;
+                }
+            } catch (Throwable e) { ok = false; }
+            js("window.__motuFace&&window.__motuFace.done(" + ok + ");");
+        } }).start();
+    }
 
     private File photoDir() {
         File d = getExternalFilesDir("photos");
@@ -682,6 +740,45 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     js("var m=document.getElementById('foodmsg');if(m){m.textContent='No browser or app on this device can open that link.';m.className='msg err';}");
                 }
+            } });
+        }
+        @JavascriptInterface
+        public void pickFace() {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.setType("image/*");
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    if (i.resolveActivity(getPackageManager()) == null) { js("window.__motuFace&&window.__motuFace.fail('" + faceFile().getAbsolutePath() + "');"); return; }
+                    startActivityForResult(i, 79);
+                } catch (Exception e) { js("window.__motuFace&&window.__motuFace.fail('" + faceFile().getAbsolutePath() + "');"); }
+            } });
+        }
+        @JavascriptInterface
+        public boolean hasFace() { return faceFile().isFile(); }
+        @JavascriptInterface
+        public void clearFace() { try { faceFile().delete(); } catch (Exception e) { } }
+        @JavascriptInterface
+        public String wifiInfo() {
+            try {
+                android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                android.net.wifi.WifiInfo wi = wm.getConnectionInfo();
+                JSONObject o = new JSONObject();
+                String ssid = wi.getSSID() == null ? "" : wi.getSSID().replace("\"", "");
+                boolean unknown = ssid.length() == 0 || ssid.contains("unknown ssid");
+                o.put("ssid", unknown ? "" : ssid);
+                o.put("needLoc", unknown && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED);
+                o.put("rssi", wi.getRssi());
+                o.put("level", android.net.wifi.WifiManager.calculateSignalLevel(wi.getRssi(), 5));
+                o.put("link", wi.getLinkSpeed());
+                o.put("connected", wi.getNetworkId() != -1);
+                return o.toString();
+            } catch (Throwable e) { return "{}"; }
+        }
+        @JavascriptInterface
+        public void askLocation() {
+            runOnUiThread(new Runnable() { public void run() {
+                try { requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 2); } catch (Exception e) { }
             } });
         }
         @JavascriptInterface

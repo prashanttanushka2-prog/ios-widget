@@ -451,6 +451,18 @@ html[data-char=girl] #mouth{stroke:#b8465a;stroke-width:4.5;filter:none}
 html[data-char=girl] #mouth.open{fill:#7a2434}
 html[data-char=girl] .eye{filter:none}
 html[data-char=girl] .bot svg{filter:drop-shadow(0 6px 16px rgba(60,40,120,.35))}
+
+.netpill{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:6;display:flex;align-items:center;gap:7px;min-height:32px;padding:4px 12px 4px 10px;border-radius:18px;background:rgba(255,255,255,.78);color:var(--text);font-size:14px;font-weight:700;border:1px solid var(--line);box-shadow:0 4px 14px rgba(60,60,140,.14)}
+.netpill svg{flex:none}
+html.tod-night .netpill{background:rgba(25,30,87,.85);color:#e6e9ff;border-color:#363e8a}
+html.tod-neon .netpill{background:rgba(14,10,38,.85);color:#e8e1ff;border:1px solid rgba(139,92,255,.6);box-shadow:0 0 16px rgba(139,92,255,.35)}
+html[data-char=photo] .bot svg{filter:drop-shadow(0 6px 18px rgba(60,40,120,.4))}
+html[data-char=photo] .vbars rect{fill:var(--accent);opacity:0;transform-box:fill-box;transform-origin:center bottom}
+html[data-char=photo] .stage[data-state=speaking] .vbars rect,html[data-char=photo] .stage[data-state=alert] .vbars rect{opacity:.95;animation:vbar .6s ease-in-out infinite alternate}
+html[data-char=photo] .stage[data-state=speaking] .vbars rect:nth-child(2){animation-delay:.15s}
+html[data-char=photo] .stage[data-state=speaking] .vbars rect:nth-child(3){animation-delay:.3s}
+html[data-char=photo] .stage[data-state=speaking] .vbars rect:nth-child(4){animation-delay:.45s}
+@keyframes vbar{from{transform:scaleY(.3)}to{transform:scaleY(1.3)}}
 </style>
 </head>
 <body>
@@ -544,6 +556,7 @@ html[data-char=girl] .bot svg{filter:drop-shadow(0 6px 16px rgba(60,40,120,.35))
 <div id="ss" class="ss" style="display:none" role="button" aria-label="Screensaver. Tap to wake."><div class="ssimg" id="ssa"></div><div class="ssimg" id="ssb"></div><div class="ssshade"></div>
 <div class="sscl"><div class="sstime"><span id="sstime">12:00</span><small id="ssap">PM</small></div><div class="ssdate" id="ssdate"></div></div>
 <div class="ssinfo"><div id="sswx"></div><div id="ssnext"></div></div><div class="sshint">Tap anywhere or say &ldquo;Motu&rdquo;</div></div>
+<button type="button" id="net" class="netpill" data-sheet="net" aria-label="Internet status"><svg viewBox="0 0 24 20" width="20" height="16" aria-hidden="true"><rect id="nb1" x="1" y="13" width="4" height="6" rx="1"/><rect id="nb2" x="7" y="9" width="4" height="10" rx="1"/><rect id="nb3" x="13" y="5" width="4" height="14" rx="1"/><rect id="nb4" x="19" y="1" width="4" height="18" rx="1"/></svg><span id="netmbps">-- Mbps</span></button>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
  <div class="sheet-head"><div class="sheet-title" id="sheettitle"></div><button id="sheetclose" class="primary" type="button">Done</button></div>
@@ -561,6 +574,19 @@ html[data-char=girl] .bot svg{filter:drop-shadow(0 6px 16px rgba(60,40,120,.35))
  <h2 style="margin-top:14px">Tracking link</h2>
  <input id="foodtrack" type="text" placeholder="Paste the link from your DoorDash text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Tracking link">
  <p class="small muted">DoorDash does not let other apps place orders or read live delivery status. Motu opens the DoorDash app (or doordash.com) for you, and keeps your favorites and the tracking link ready. Say &ldquo;order food&rdquo; or &ldquo;track my order&rdquo;.</p></section></div>
+ <div class="panel" id="p-net"><section class="card" aria-label="Internet"><h2>Internet</h2>
+ <div id="netbig" style="font-size:44px;font-weight:300;line-height:1.1">-- Mbps</div>
+ <div class="small muted" id="netstat" style="margin-bottom:10px"></div>
+ <div class="srow"><span class="grow">Wi-Fi name</span><span id="netssid">--</span></div>
+ <div class="srow"><span class="grow">Signal</span><span id="netsig">--</span></div>
+ <div class="srow"><span class="grow">Router link</span><span id="netlink">--</span></div>
+ <div class="srow"><span class="grow">Ping</span><span id="netping">--</span></div>
+ <div class="srow"><span class="grow">Last speed test</span><span id="netwhen">not yet</span></div>
+ <div id="netspark" style="margin:12px 0"></div>
+ <div class="row" style="margin:6px 0"><span class="grow">Automatic speed test</span><select id="netevery" style="width:200px"><option value="0">Off</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option><option value="180">Every 3 hours</option></select></div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="nettest" class="primary">Test now</button><button type="button" id="netloc">Show Wi-Fi name</button></div>
+ <div class="msg" id="netmsg"></div>
+ <p class="small muted">Each test downloads about 1.5 MB. Motu also checks that you are online once a minute using almost no data. Say &ldquo;how is my internet&rdquo; for a spoken result.</p></section></div>
  <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
@@ -693,7 +719,8 @@ html[data-char=girl] .bot svg{filter:drop-shadow(0 6px 16px rgba(60,40,120,.35))
 </div>
   <div class="panel" id="p-settings"><section class="card" aria-label="Look"><h2>Look</h2>
  <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:240px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option><option value="neon">Neon glow</option></select></div>
- <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="girl">Illustrated avatar</option></select></div>
+ <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="girl">Illustrated avatar</option><option value="photo">My photo</option></select></div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px"><button type="button" id="setface">Choose photo for Motu</button></div><div class="msg" id="charmsg"></div>
  <label class="toggle"><input id="setmoods" type="checkbox">Show weather, birthday and bedtime scenes around Motu</label></section>
 <section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
  <label class="toggle"><input id="sson" type="checkbox">Show photos and a big clock when idle</label>
@@ -2094,7 +2121,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   var SHEETS = {
     weather: ['p-weather', 'Weather'], events: ['p-events', 'Calendar'], timers: ['p-timers', 'Timers'],
-    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
+    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
   };
   function openSheet(name) {
     var def = SHEETS[name]; if (!def) { return; }
@@ -2103,7 +2130,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('sheettitle').textContent = def[1];
     $('sheet').className = 'sheet open'; $('scrim').className = 'scrim open';
     sheetOpen = true; $('sheetbody').scrollTop = 0;
-    if (name === 'home') { haRender(); haRefresh(); } else if (name === 'settings') { devRefresh(); }
+    if (name === 'net') { netWifi(); netPaint(); netSpark(); } if (name === 'home') { haRender(); haRefresh(); } else if (name === 'settings') { devRefresh(); }
   }
   function closeSheet() { $('sheet').className = 'sheet'; $('scrim').className = 'scrim'; sheetOpen = false; }
   function look(x, y) {
@@ -2532,6 +2559,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       runUpdateCheck(false);
       return true;
     }
+    if (/^(?:how(?:s| is) (?:my |the )?(?:internet|wi ?fi)|(?:internet|wi ?fi) speed|speed test|test my (?:internet|wi ?fi))$/.test(t)) { reply('Testing your internet.', false, true); netTest(function (ok) { reply(ok ? 'Your internet is running at ' + netNow.mbps + ' megabits per second, with ' + netNow.ping + ' milliseconds ping.' : 'I could not get a connection.', !ok); }); return true; }
     if (/^(?:order (?:some |me )?(?:food|dinner|lunch|breakfast|takeout|takeaway)|open door ?dash|door ?dash)$/.test(t)) { reply('Opening DoorDash.', false, true); openDoorDash(); return true; }
     if (/^(?:track|where is|check) (?:my )?(?:food|order|delivery|door ?dash(?: order)?)$/.test(t)) { reply('Opening your order.', false, true); trackOrder(); return true; }
     return haCommand(t);
@@ -2753,9 +2781,131 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function setChar(c) {
     var b = $('bot'); if (!b) { return; }
     if (!CUB_HTML) { CUB_HTML = b.innerHTML; }
+    if (c === 'photo') { if (NATIVE && NATIVE.hasFace && NATIVE.hasFace()) { setCharPhoto(); return; } c = 'cub'; settings.char = 'cub'; $('setchar').value = 'cub'; say('charmsg', 'Choose a photo first.', true); }
     b.innerHTML = c === 'girl' ? HUMAN_HTML : CUB_HTML;
     document.documentElement.setAttribute('data-char', c === 'girl' ? 'girl' : 'cub');
     setMouth('smile', false); applyLook();
+  }
+
+  /* ======================= phase 6: net speed + photo face ======================= */
+  var PHOTO_HTML = "<svg viewBox=\"0 0 240 250\" aria-hidden=\"true\" class=\"photo\"><defs><clipPath id=\"fcl\"><circle cx=\"120\" cy=\"116\" r=\"90\"/></clipPath></defs><circle cx=\"120\" cy=\"116\" r=\"97\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"5\" opacity=\".85\"/><image x=\"30\" y=\"26\" width=\"180\" height=\"180\" clip-path=\"url(#fcl)\" preserveAspectRatio=\"xMidYMid slice\" id=\"facepic\"/><g id=\"eyes\" style=\"display:none\"></g><path id=\"mouth\" style=\"display:none\" d=\"\"/><g class=\"vbars\"><rect x=\"92\" y=\"226\" width=\"8\" height=\"16\" rx=\"4\"/><rect x=\"108\" y=\"226\" width=\"8\" height=\"16\" rx=\"4\"/><rect x=\"124\" y=\"226\" width=\"8\" height=\"16\" rx=\"4\"/><rect x=\"140\" y=\"226\" width=\"8\" height=\"16\" rx=\"4\"/></g></svg>";
+  var facev = load('hub.facev', 0);
+  function setCharPhoto() {
+    var b = $('bot');
+    b.innerHTML = PHOTO_HTML;
+    var im = $('facepic'), u = 'https://appassets.androidplatform.net/face/face.jpg?v=' + facev;
+    im.setAttribute('href', u); im.setAttributeNS('http://www.w3.org/1999/xlink', 'href', u);
+    document.documentElement.setAttribute('data-char', 'photo');
+    setMouth('smile', false); applyLook();
+  }
+  window.__motuFace = {
+    done: function (ok) {
+      if (ok) { facev = new Date().getTime(); save('hub.facev', facev); settings.char = 'photo'; save('hub.settings', settings); $('setchar').value = 'photo'; setChar('photo'); say('charmsg', 'Photo set. Motu now uses it as the face.', 'ok'); }
+      else { say('charmsg', 'No photo was chosen.', ''); }
+    },
+    fail: function (path) { say('charmsg', 'This device has no photo picker. Copy a photo with: adb push face.jpg ' + path, true); }
+  };
+  var NET_URL = 'https://speed.cloudflare.com/__down';
+  var net = load('hub.net', { hist: [], every: 60 });
+  var netNow = { online: true, mbps: 0, ping: 0, at: 0, wifi: null };
+  function netColor(m) { return m >= 25 ? '#1fb86a' : (m >= 5 ? '#f0a020' : '#e0443c'); }
+  function netLevel() {
+    if (netNow.wifi && netNow.wifi.connected && typeof netNow.wifi.level === 'number') { return netNow.wifi.level; }
+    var m = netNow.mbps;
+    return m >= 50 ? 4 : (m >= 25 ? 3 : (m >= 10 ? 2 : (m >= 1 ? 1 : 0)));
+  }
+  function netPaint() {
+    var lv = netLevel(), col = netNow.online ? (netNow.mbps ? netColor(netNow.mbps) : '#8a90b8') : '#9aa0b4', i;
+    for (i = 1; i <= 4; i++) {
+      var r = $('nb' + i); r.setAttribute('fill', (netNow.online && i <= Math.max(1, lv)) ? col : 'rgba(130,135,170,.4)');
+    }
+    $('netmbps').textContent = !netNow.online ? 'Offline' : (netNow.mbps ? (netNow.mbps >= 100 ? Math.round(netNow.mbps) : netNow.mbps.toFixed(1).replace(/\.0$/, '')) + ' Mbps' : '-- Mbps');
+    $('netbig').textContent = $('netmbps').textContent;
+    $('netbig').style.color = col;
+    $('netping').textContent = netNow.online && netNow.ping ? netNow.ping + ' ms' : '--';
+    var w = netNow.wifi;
+    $('netssid').textContent = w && w.ssid ? w.ssid : (w && w.needLoc ? 'Allow location to show the name' : '--');
+    $('netsig').textContent = w && w.connected ? (w.rssi + ' dBm  (' + w.level + ' of 4 bars)') : '--';
+    $('netlink').textContent = w && w.connected && w.link > 0 ? w.link + ' Mbps' : '--';
+    $('netwhen').textContent = netNow.at ? new Date(netNow.at).toLocaleTimeString() : 'not yet';
+    $('netstat').textContent = !netNow.online ? 'No internet connection.' : (netNow.mbps >= 25 ? 'Fast. Good for streaming and video calls.' : (netNow.mbps >= 5 ? 'OK for browsing and music.' : (netNow.mbps > 0 ? 'Slow. Move closer to the router.' : 'Connected.')));
+  }
+  function netSpark() {
+    var box = $('netspark'); box.innerHTML = '';
+    var h = net.hist.slice(-24), i, mx = 1;
+    if (h.length < 2) { box.textContent = 'The chart appears after a few tests.'; return; }
+    for (i = 0; i < h.length; i++) { if (h[i].m > mx) { mx = h[i].m; } }
+    var W = 300, H = 70, pts = [];
+    for (i = 0; i < h.length; i++) { pts.push(Math.round(i * W / (h.length - 1)) + ',' + Math.round(H - 6 - (h[i].m / mx) * (H - 12))); }
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%'); svg.setAttribute('height', '80');
+    var pl = document.createElementNS(ns, 'polyline');
+    pl.setAttribute('points', pts.join(' ')); pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', '#6a5cff'); pl.setAttribute('stroke-width', '3'); pl.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(pl); box.appendChild(svg);
+    var cap = document.createElement('div'); cap.className = 'small muted'; cap.textContent = 'Last ' + h.length + ' tests, peak ' + Math.round(mx) + ' Mbps'; box.appendChild(cap);
+  }
+  function netXhr(url, buf, cb) {
+    var x = new XMLHttpRequest(), done = false;
+    function fin(ok, size) { if (!done) { done = true; cb(ok, size); } }
+    try {
+      x.open('GET', url, true); x.timeout = 15000;
+      if (buf) { x.responseType = 'arraybuffer'; }
+      x.onload = function () { if (x.status >= 200 && x.status < 300) { fin(true, buf && x.response ? x.response.byteLength : 0); } else { fin(false, 0); } };
+      x.onerror = function () { fin(false, 0); };
+      x.ontimeout = function () { fin(false, 0); };
+      x.send();
+    } catch (e) { fin(false, 0); }
+  }
+  function netWifi() {
+    if (NATIVE && NATIVE.wifiInfo) { try { netNow.wifi = JSON.parse(NATIVE.wifiInfo()); } catch (e) { netNow.wifi = null; } }
+  }
+  function netPing(cb) {
+    var t0 = new Date().getTime();
+    netXhr(NET_URL + '?bytes=0&r=' + t0, false, function (ok) {
+      var was = netNow.online;
+      netNow.online = ok; if (ok) { netNow.ping = Math.max(1, new Date().getTime() - t0); }
+      netWifi(); netPaint();
+      if (was && !ok && botState === 'idle' && !ssOn) { setBubble('The internet connection dropped.', true); }
+      if (cb) { cb(ok); }
+    });
+  }
+  function netSpeed(cb) {
+    var t0 = new Date().getTime(), bytes = 1500000;
+    netXhr(NET_URL + '?bytes=' + bytes + '&r=' + t0, true, function (ok, size) {
+      var dt = (new Date().getTime() - t0) / 1000;
+      if (ok && size > 0 && dt > 0) {
+        netNow.online = true; netNow.mbps = Math.round(size * 8 / dt / 1e5) / 10; netNow.at = new Date().getTime();
+        net.hist.push({ t: netNow.at, m: netNow.mbps }); if (net.hist.length > 60) { net.hist = net.hist.slice(-60); }
+        save('hub.net', net);
+      } else { netNow.online = false; }
+      netWifi(); netPaint(); netSpark();
+      if (cb) { cb(ok); }
+    });
+  }
+  function netTest(cb) {
+    say('netmsg', 'Testing...', '');
+    netPing(function (ok) {
+      if (!ok) { say('netmsg', 'No internet connection.', true); if (cb) { cb(false); } return; }
+      netSpeed(function (ok2) { say('netmsg', ok2 ? 'Done.' : 'Test failed. Try again.', ok2 ? 'ok' : true); if (cb) { cb(ok2); } });
+    });
+  }
+  function netTick() {
+    netPing(function (ok) {
+      if (ok && net.every > 0 && new Date().getTime() - netNow.at >= net.every * 60000) { netSpeed(); }
+    });
+  }
+  function initNet() {
+    if (net.hist.length) { var l = net.hist[net.hist.length - 1]; netNow.mbps = l.m; netNow.at = l.t; }
+    $('netevery').value = String(net.every);
+    $('netevery').onchange = function () { net.every = +this.value; save('hub.net', net); };
+    $('nettest').onclick = function () { netTest(); };
+    $('netloc').onclick = function () { if (NATIVE && NATIVE.askLocation) { NATIVE.askLocation(); say('netmsg', 'Allow location, then reopen this screen to see the Wi-Fi name.', ''); } };
+    $('setface').onclick = function () {
+      if (NATIVE && NATIVE.pickFace) { say('charmsg', 'Choose a photo...', ''); NATIVE.pickFace(); } else { say('charmsg', 'Choosing a photo works in the Android app.', true); }
+    };
+    netWifi(); netPaint(); netSpark();
+    window.setTimeout(function () { netTick(); }, 4000);
+    window.setInterval(netTick, 60000);
   }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
@@ -2841,6 +2991,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initSched();
   initDevice();
   initFood();
+  initNet();
   initLook();
   var exBox = $('examples');
   for (var ex = 0; ex < EXAMPLES.length; ex++) { exBox.appendChild(el('span', 'chip', EXAMPLES[ex])); }
