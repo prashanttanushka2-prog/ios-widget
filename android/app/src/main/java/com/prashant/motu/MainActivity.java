@@ -149,6 +149,8 @@ public class MainActivity extends Activity {
                     return true;
                 }
                 if ("appassets.androidplatform.net".equals(u.getHost())) { return false; }
+                String hh = u.getHost() == null ? "" : u.getHost();
+                if (hh.endsWith("spotify.com") || hh.endsWith("scdn.co") || hh.endsWith("spotifycdn.com") || hh.endsWith("facebook.com") || hh.endsWith("google.com") || hh.endsWith("apple.com")) { return false; }
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
                 return true;
             }
