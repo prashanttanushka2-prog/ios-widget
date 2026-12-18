@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <title>Motu</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eef2ff">
+<meta name="theme-color" content="#07080e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -545,6 +547,44 @@ html.tod-night .glance .tile.spw{background:linear-gradient(135deg,#252c78,#323a
 html.tod-neon .glance .tile.spw{background:rgba(20,15,52,.72);border:1px solid rgba(139,92,255,.6);box-shadow:0 0 26px rgba(139,92,255,.25);color:#f1eeff}
 .tile.spw .tl{margin-bottom:8px}
 .tile.spw input{min-height:44px}
+
+/* GLASS CSS: dark glass override, last in cascade */
+html,html.tod-sunrise,html.tod-day,html.tod-dusk,html.tod-night,html.tod-neon{--bg:#07080e;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--text:#f3f5ff;--muted:#8a90ab;--amber:#7dd3fc;--ok:#5eead4;--bad:#fb7185;color-scheme:dark}
+html,body,html.tod-sunrise body,html.tod-dusk body,html.tod-night body,html.tod-neon body{background:#07080e!important;color:#f3f5ff;font-family:"Inter","Sora",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:-.01em}
+body.night .app,body.night .aurora,body.night .dock{filter:none}
+.aurora,.aurora *{background:none!important}
+.aurora{background:radial-gradient(60% 50% at 18% 12%,rgba(99,102,241,.38),transparent 70%),radial-gradient(50% 45% at 88% 20%,rgba(34,211,238,.22),transparent 70%),radial-gradient(60% 50% at 70% 100%,rgba(168,85,247,.25),transparent 70%)!important}
+.clock,.clock *{color:#f3f5ff!important}
+.clock .time,#time,.clock>div:first-child{font-weight:200!important;letter-spacing:-.04em}
+.clock small,.clock .date,#date{color:#8a90ab!important;font-weight:500}
+.tile,.glance .tile,.glance .tile:nth-child(1),.glance .pair .tile:nth-child(1),.glance .pair .tile:nth-child(2),.glance .tile.spw,html.tod-sunrise .glance .tile.spw,html.tod-dusk .glance .tile.spw,html.tod-night .glance .tile.spw,html.tod-neon .glance .tile.spw,html.tod-day .glance .tile{background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important;color:#f3f5ff!important;border-radius:28px;-webkit-backdrop-filter:blur(28px) saturate(140%);backdrop-filter:blur(28px) saturate(140%)}
+.tile .tl,.tl{color:#8a90ab!important;font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.tile *,.card *{color:inherit}
+.muted,.small,.tile .small{color:#8a90ab!important}
+.card,.sheet .card,html.tod-night .card,html.tod-neon .card{background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.1);box-shadow:none;color:#f3f5ff;border-radius:22px}
+.sheet{background:rgba(10,11,20,.92)!important;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);color:#f3f5ff;border-left:1px solid rgba(255,255,255,.1)}
+.sheet-title{color:#f3f5ff;font-weight:700}
+input,select,textarea{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;color:#f3f5ff!important;border-radius:16px!important}
+input::placeholder{color:#6f7590}
+button{font-family:inherit}
+button.primary,.primary{background:linear-gradient(135deg,#7c5cff,#22d3ee)!important;color:#05060c!important;border:0!important;font-weight:700;border-radius:16px;box-shadow:0 6px 22px rgba(124,92,255,.4)}
+button:not(.primary):not(.micbtn){background:rgba(255,255,255,.08);color:#e8ebff;border:1px solid rgba(255,255,255,.12);border-radius:16px}
+.spchip{background:rgba(94,234,212,.14)!important;color:#7ff0dc!important;border:1px solid rgba(94,234,212,.35)!important;border-radius:999px}
+#bubble{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;color:#f3f5ff!important;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#bubble::before{background:#14151f!important;border-color:rgba(255,255,255,.1)!important}
+#reply{color:#f3f5ff!important}
+.hint,.botwrap .hint,.botwrap>.small{color:#8a90ab!important}
+.dock{background:rgba(14,15,26,.72)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 14px 50px rgba(0,0,0,.55)!important;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.dock button{color:#8a90ab!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.dock button svg{background:rgba(255,255,255,.07)!important;color:#c9d2ff;border-radius:14px;padding:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.dock button:hover svg,.dock button.on svg{background:linear-gradient(135deg,#7c5cff,#22d3ee)!important;color:#05060c}
+.netpill,#gohome{background:rgba(255,255,255,.07)!important;color:#e8ebff!important;border:1px solid rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.sugs{display:none!important}
+#bot,.botwrap button,button.bot{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html[data-screen=hub] .glance .pair,html[data-screen=hub] .glance .tile.stk{display:none!important}
+.glance .tile[data-sheet=events] .gt,.gt{color:#f3f5ff}
+.gw{color:#7dd3fc!important}
+.nrow,.srow{border-color:rgba(255,255,255,.08)!important}
 </style>
 </head>
 <body>
@@ -2856,9 +2896,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('setlook').onchange = function () { settings.look = this.value; save('hub.settings', settings); applyTod(new Date()); };
     $('setmoods').onchange = function () { settings.moods = this.checked; save('hub.settings', settings); moodKey = ''; updateScene(new Date()); };
     applyTod(new Date());
-    $('setchar').value = settings.char || 'cub';
+    $('setchar').value = settings.char || 'girl';
     $('setchar').onchange = function () { settings.char = this.value; save('hub.settings', settings); setChar(this.value); };
-    setChar(settings.char || 'cub');
+    setChar(settings.char || 'girl');
   }
 
 
