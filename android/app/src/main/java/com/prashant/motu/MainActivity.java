@@ -669,6 +669,22 @@ public class MainActivity extends Activity {
             } });
         }
         @JavascriptInterface
+        public boolean hasApp(String pkg) {
+            try { return getPackageManager().getLaunchIntentForPackage(pkg) != null; } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) {
+                    js("var m=document.getElementById('foodmsg');if(m){m.textContent='No browser or app on this device can open that link.';m.className='msg err';}");
+                }
+            } });
+        }
+        @JavascriptInterface
         public void abort() {
             runOnUiThread(new Runnable() { public void run() { killRecognizer(); } });
         }
