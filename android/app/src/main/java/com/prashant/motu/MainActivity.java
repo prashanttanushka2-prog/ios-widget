@@ -61,6 +61,11 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final String HOME = "https://appassets.androidplatform.net/assets/index.html";
     private WebView web;
+    private android.widget.FrameLayout root;
+    private android.widget.LinearLayout viewerBox;
+    private WebView viewer;
+    private View customView;
+    private WebChromeClient.CustomViewCallback customCb;
     private SpeechRecognizer sr;
     private final Handler h = new Handler(Looper.getMainLooper());
     private boolean cont = false, running = false;
@@ -104,7 +109,9 @@ public class MainActivity extends Activity {
                     }
                 }).build();
         web = new WebView(this);
-        setContentView(web);
+        root = new android.widget.FrameLayout(this);
+        root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -576,6 +583,63 @@ public class MainActivity extends Activity {
         js("window.__motuHttp&&window.__motuHttp(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(text) + ");");
     }
 
+    private void closeViewerUi() {
+        try {
+            if (customView != null) { root.removeView(customView); customView = null; if (customCb != null) { customCb.onCustomViewHidden(); } }
+            if (viewerBox != null) { root.removeView(viewerBox); viewerBox = null; }
+            if (viewer != null) { viewer.loadUrl("about:blank"); viewer.destroy(); viewer = null; }
+            android.webkit.CookieManager.getInstance().flush();
+        } catch (Exception e) { }
+    }
+    private android.widget.TextView barBtn(String t, View.OnClickListener l) {
+        android.widget.TextView b = new android.widget.TextView(this);
+        b.setText(t); b.setTextColor(0xFFFFFFFF); b.setTextSize(18); b.setGravity(android.view.Gravity.CENTER);
+        b.setPadding(40, 0, 40, 0); b.setOnClickListener(l);
+        return b;
+    }
+    private void showViewer(String url) {
+        closeViewerUi();
+        viewerBox = new android.widget.LinearLayout(this);
+        viewerBox.setOrientation(android.widget.LinearLayout.VERTICAL);
+        viewerBox.setBackgroundColor(0xFF000000);
+        android.widget.LinearLayout bar = new android.widget.LinearLayout(this);
+        bar.setBackgroundColor(0xFF1B1F5A);
+        bar.addView(barBtn("\u25C0  Back", new View.OnClickListener() { public void onClick(View v) { if (viewer != null && viewer.canGoBack()) { viewer.goBack(); } else { closeViewerUi(); } } }), new android.widget.LinearLayout.LayoutParams(-2, -1));
+        bar.addView(barBtn("Reload", new View.OnClickListener() { public void onClick(View v) { if (viewer != null) { viewer.reload(); } } }), new android.widget.LinearLayout.LayoutParams(-2, -1));
+        android.view.View sp = new android.view.View(this);
+        bar.addView(sp, new android.widget.LinearLayout.LayoutParams(0, -1, 1f));
+        bar.addView(barBtn("Close  \u2715", new View.OnClickListener() { public void onClick(View v) { closeViewerUi(); } }), new android.widget.LinearLayout.LayoutParams(-2, -1));
+        viewerBox.addView(bar, new android.widget.LinearLayout.LayoutParams(-1, 96));
+        viewer = new WebView(this);
+        WebSettings ws = viewer.getSettings();
+        ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setLoadWithOverviewMode(true); ws.setUseWideViewPort(true); ws.setSupportMultipleWindows(false);
+        ws.setUserAgentString("Mozilla/5.0 (Linux; Android 10; Portal) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
+        android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+        cm.setAcceptCookie(true); cm.setAcceptThirdPartyCookies(viewer, true);
+        viewer.setWebViewClient(new WebViewClient());
+        viewer.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(final PermissionRequest req) { runOnUiThread(new Runnable() { public void run() { try { req.grant(req.getResources()); } catch (Exception e) { } } }); }
+            @Override public void onShowCustomView(View v, CustomViewCallback cb) {
+                if (customView != null) { cb.onCustomViewHidden(); return; }
+                customView = v; customCb = cb;
+                root.addView(v, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            }
+            @Override public void onHideCustomView() {
+                if (customView != null) { root.removeView(customView); customView = null; if (customCb != null) { customCb.onCustomViewHidden(); } }
+            }
+        });
+        viewerBox.addView(viewer, new android.widget.LinearLayout.LayoutParams(-1, 0, 1f));
+        root.addView(viewerBox, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        viewer.loadUrl(url);
+    }
+    @Override
+    public void onBackPressed() {
+        if (customView != null) { closeViewerUi(); return; }
+        if (viewer != null) { if (viewer.canGoBack()) { viewer.goBack(); } else { closeViewerUi(); } return; }
+        super.onBackPressed();
+    }
+
     private class Bridge {
         @JavascriptInterface
         public int setVolume(int pct) {
@@ -794,6 +858,13 @@ public class MainActivity extends Activity {
             } });
             return true;
         }
+        @JavascriptInterface
+        public void openViewer(final String url) {
+            if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) { return; }
+            runOnUiThread(new Runnable() { public void run() { try { showViewer(url); } catch (Exception e) { } } });
+        }
+        @JavascriptInterface
+        public void closeViewer() { runOnUiThread(new Runnable() { public void run() { closeViewerUi(); } }); }
         @JavascriptInterface
         public String spotifyPackage() { return spotifyPkg(); }
         @JavascriptInterface

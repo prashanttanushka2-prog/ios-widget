@@ -677,7 +677,7 @@ input[type=range]{min-height:36px}
  <div class="msg" id="askmsg"></div>
  <p class="small muted">The key stays on this device. Your questions go to Anthropic to get an answer, so keep it to things you are happy to send. Nova is told to keep answers short and kid-friendly.</p></section></div>
  <div class="panel" id="p-apps"><section class="card" aria-label="Apps"><div id="appgrid" class="appgrid"></div><div class="msg" id="appsmsg"></div>
- <p class="small muted">Motu opens the app if it is installed on this display, otherwise the website. Sign in once inside each app. Say &ldquo;open Netflix&rdquo;, &ldquo;open YouTube&rdquo; or &ldquo;open Prime Video&rdquo;.</p></section></div>
+ <p class="small muted">Motu opens the app if it is installed on this display, otherwise a built-in viewer (use Back or Close at the top; the Back button on the device works too). Sign in once inside each app. Say &ldquo;open Netflix&rdquo;, &ldquo;open YouTube&rdquo; or &ldquo;open Prime Video&rdquo;.</p></section></div>
  <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
@@ -3474,14 +3474,15 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* ======================= phase 10: apps, voice-only ======================= */
   var APPS = {
     netflix: { n: 'Netflix', keys: 'com.netflix.mediaclient,com.netflix.ninja,netflix', url: 'https://www.netflix.com', c: '#e50914,#8a0710' },
-    youtube: { n: 'YouTube', keys: 'com.google.android.youtube.tv,com.google.android.youtube,youtube', url: 'https://www.youtube.com/tv', c: '#ff3b30,#b3120c' },
+    youtube: { n: 'YouTube', keys: 'com.google.android.youtube.tv,com.google.android.youtube,youtube', url: 'https://www.youtube.com', c: '#ff3b30,#b3120c' },
     prime: { n: 'Prime Video', keys: 'com.amazon.avod.thirdpartyclient,com.amazon.amazonvideo.livingroom,primevideo,prime video,avod', url: 'https://www.primevideo.com', c: '#25b5ff,#0a5bd6' }
   };
   function appFound(k) { try { return !!(NATIVE && NATIVE.findApp && NATIVE.findApp(APPS[k].keys) !== ''); } catch (e) { return false; } }
   function launchAppKey(k) {
     var a = APPS[k]; if (!a) { return; }
     try { if (NATIVE && NATIVE.launchApp && NATIVE.launchApp(a.keys)) { say('appsmsg', 'Opening ' + a.n + '...', 'ok'); return; } } catch (e) { }
-    if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl(a.url); say('appsmsg', a.n + ' is not installed here, so I tried its website.', true); }
+    if (NATIVE && NATIVE.openViewer) { NATIVE.openViewer(a.url); say('appsmsg', 'Opening ' + a.n + ' in the built-in viewer. Sign in once and it remembers you.', 'ok'); }
+    else if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl(a.url); say('appsmsg', a.n + ' is not installed here, so I tried its website.', true); }
     else { window.open(a.url, '_blank'); }
   }
   function renderApps() {
@@ -3493,7 +3494,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         var a = APPS[key], b = document.createElement('button'); b.type = 'button'; b.className = 'apptile';
         b.style.background = 'linear-gradient(135deg,' + a.c.split(',')[0] + ',' + a.c.split(',')[1] + ')';
         var t = document.createElement('b'); t.textContent = a.n;
-        var st = document.createElement('span'); st.textContent = appFound(key) ? 'Installed' : 'Not found';
+        var st = document.createElement('span'); st.textContent = appFound(key) ? 'Installed' : ((NATIVE && NATIVE.openViewer) ? 'Built-in viewer' : 'Not found');
         b.appendChild(t); b.appendChild(st); b.onclick = function () { launchAppKey(key); };
         box.appendChild(b);
       })(k);
@@ -3501,6 +3502,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function appCommand(raw) {
     var t = raw.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    if (/^(?:close|exit|stop|quit)(?: the)? (?:video|netflix|youtube|you tube|prime video|prime|viewer|app|tv)$/.test(t)) { if (NATIVE && NATIVE.closeViewer) { NATIVE.closeViewer(); } reply('Closed.', false, true); return true; }
     var m = /^(?:open|launch|start|watch|play|put on|go to)(?: me)? (?:some )?(netflix|youtube|you tube|prime video|prime|amazon prime|amazon video)(?: app)?$/.exec(t);
     if (!m) { if (/^(?:open )?(?:my )?(?:apps|tv apps|streaming)$/.test(t)) { openSheet('apps'); return true; } return false; }
     var k = /netflix/.test(m[1]) ? 'netflix' : (/you/.test(m[1]) ? 'youtube' : 'prime');
