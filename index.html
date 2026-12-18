@@ -3742,11 +3742,20 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* ======================= phase 12: wake fuzz + Spotify widget ======================= */
   var wakeHitAt = 0;
   var WAKE_FUZZ = /\b(?:motu+|moto+|motto|mottu|mothu|modu|moodu|mootu|mo ?too|mo ?to|mo ?tu|mo ?toe|mo ?thu|mo ?two|mow ?to|mode ?(?:to|too|two)|moat ?to|mutu)\b|\b(?:hi|hey|hello|ok|okay)\s+(?:motor|mode|more to|mo)\b/i;
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function firstOrListen() {
+    var k = todayKey(), last = '';
+    try { last = window.localStorage.getItem('hub.briefDay') || ''; } catch (e) { }
+    if (last !== k) {
+      try { window.localStorage.setItem('hub.briefDay', k); } catch (e2) { }
+      runBriefing();
+    } else { goHub(); reply('Yes? I am listening.', false, true); window.setTimeout(startListening, 250); }
+  }
   function wakeFix(raw) {
     var t = normT(raw);
     var tail = '(?:motu+|moto+|mottu|mothu|modu|moodu|mootu|mo ?tu|mo ?toe|mo ?thu|motto|mo ?too|mo ?to|mo ?two|mow ?to|mode ?(?:to|too|two)|motor|mutu|moat ?to)';
-    if (new RegExp('^(?:(?:hi|hey|hello|ok|okay|namaste)\\s+)?(?:good|gud) (?:morning|mornin|afternoon|evening)(?:\\s+' + tail + ')?$').test(t)) { runBriefing(); return true; }
-    if (new RegExp('^(?:(?:hi|hey|hello|ok|okay|high|hay|namaste)\\s+)?' + tail + '$').test(t)) { reply('Yes? I am listening.', false, true); window.setTimeout(startListening, 250); return true; }
+    if (new RegExp('^(?:(?:hi|hey|hello|ok|okay|namaste)\\s+)?(?:good|gud) (?:morning|mornin|afternoon|evening)(?:\\s+' + tail + ')?$').test(t)) { firstOrListen(); return true; }
+    if (new RegExp('^(?:(?:hi|hey|hello|ok|okay|high|hay|namaste)\\s+)?' + tail + '$').test(t)) { firstOrListen(); return true; }
     return false;
   }
   var spMsg0 = spMsg;
@@ -4113,7 +4122,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.setInterval(loadWeather, 20 * 60 * 1000);
 
   /* test hook, used only by the automated tests */
-  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, dedupeNews: dedupeNews, humanize: humanize, voiceSay: voiceSay, radioCommand: radioCommand, radioFind: radioFind, wakeFix: wakeFix, spwRender: spwRender, goHub: goHub, goHome: goHome, runTour: runTour, tourCommand: tourCommand, screen: function () { return screenMode; }, touring: function () { return touring; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
+  window.__hubTest = { parseCommand: parseCommand, parseICS: parseICS, extraCommand: extraCommand, startSS: startSS, stopSS: stopSS, ssTick: ssTick, setWx: function (o) { lastWx = o; moodKey = ''; updateScene(new Date()); }, tod: function (p) { settings.look = p; applyTod(new Date()); }, isSS: function () { return ssOn; }, ha: function () { return ha; }, dedupeNews: dedupeNews, humanize: humanize, voiceSay: voiceSay, radioCommand: radioCommand, radioFind: radioFind, wakeFix: wakeFix, firstOrListen: firstOrListen, spwRender: spwRender, goHub: goHub, goHome: goHome, runTour: runTour, tourCommand: tourCommand, screen: function () { return screenMode; }, touring: function () { return touring; }, sha: function (x) { var b = sha256(strBytes(x)), h = '', i; for (i = 0; i < b.length; i++) { h += (b[i] < 16 ? '0' : '') + b[i].toString(16); } return h; }, spot: function () { return spot; }, setExpr: setExpr, askNova: askNova, spCommand: spCommand, faceCommand: faceCommand, askCommand: askCommand, spPlay: spPlay, parseSpotLink: parseSpotLink };
 })();
 </script>
 </body>
