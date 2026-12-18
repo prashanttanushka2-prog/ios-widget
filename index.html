@@ -407,6 +407,43 @@ html.tod-night .confirm{background:rgba(143,157,255,.15);border-color:rgba(143,1
 html.tod-night .ghost{background:transparent;color:#c9cfff;border-color:#4a53a8}
 html.tod-night .chip.on{background:var(--amber);color:#10143c}
 select{text-overflow:ellipsis}
+html.tod-neon{--bg:#07060f;--card:#120f2a;--text:#f1eeff;--muted:#a79fd6;--line:#2d2660;--amber:#8b5cff}
+html.tod-neon,html.tod-neon body{background:#07060f}
+html.tod-neon .aurora{background:radial-gradient(55% 45% at 50% -5%,rgba(120,80,255,.45),transparent 70%),radial-gradient(45% 45% at 100% 40%,rgba(70,110,255,.25),transparent 70%),radial-gradient(60% 40% at 40% 108%,rgba(200,70,255,.38),transparent 70%)}
+html.tod-neon .aurora::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:radial-gradient(circle,rgba(176,150,255,.55) 1px,transparent 1.6px) 0 0/20px 20px;-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+html.tod-neon .stage{--accent:#a67cff;--accent-soft:rgba(166,124,255,.3);--g1:rgba(120,90,255,.95);--g2:rgba(220,80,255,.8)}
+html.tod-neon .stage[data-state=listening]{--g1:rgba(80,200,255,.9);--g2:rgba(120,90,255,.85)}
+html.tod-neon .stage[data-state=speaking]{--g1:rgba(190,90,255,.95);--g2:rgba(255,110,190,.85)}
+html.tod-neon .bot svg{filter:drop-shadow(0 0 24px rgba(150,100,255,.6))}
+html.tod-neon #time{background:linear-gradient(90deg,#fff,#d6c6ff 55%,#ff9ad9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html.tod-neon .tile,html.tod-neon .wxtile,html.tod-neon .glance .tile:nth-child(1),html.tod-neon .glance .pair .tile:nth-child(1),html.tod-neon .glance .pair .tile:nth-child(2){background:rgba(20,15,52,.72);border:1px solid rgba(139,92,255,.6);box-shadow:0 0 26px rgba(139,92,255,.25),inset 0 0 22px rgba(139,92,255,.08);color:#f1eeff}
+html.tod-neon .wxtile .muted,html.tod-neon .wxtile .gd b,html.tod-neon .wxtile .gd .rn{color:#cdc3ff}
+html.tod-neon .wxtile .gdays{border-top-color:rgba(139,92,255,.35)}
+html.tod-neon .tl{color:#a79fd6}html.tod-neon .gw{color:#c2a8ff}
+html.tod-neon #bubble{background:rgba(20,15,52,.72);border:1px solid rgba(139,92,255,.55);box-shadow:0 0 24px rgba(139,92,255,.25);color:#f1eeff}
+html.tod-neon .sugs button:nth-child(n){background:rgba(24,18,60,.85);color:#e4dcff;border:1px solid rgba(139,92,255,.5)}
+html.tod-neon .dock{background:rgba(12,9,32,.88);border:1px solid rgba(139,92,255,.55);box-shadow:0 0 30px rgba(139,92,255,.3)}
+html.tod-neon .dock button{color:#c9bcff}
+html.tod-neon .sheet{background:#0d0a26;border:1px solid rgba(139,92,255,.55);box-shadow:0 0 50px rgba(139,92,255,.35)}
+html.tod-neon .sheet-title{color:#fff}
+html.tod-neon .card,html.tod-neon section.card{background:#141032!important;border:1px solid rgba(139,92,255,.35);color:#f1eeff}
+html.tod-neon .card h2{color:#b9a6ff}
+html.tod-neon .toggle,html.tod-neon .row,html.tod-neon .small,html.tod-neon .muted,html.tod-neon .msg{color:#c4b9f5}
+html.tod-neon .msg.ok{color:#7ff0b5}html.tod-neon .msg.err{color:#ff9b9b}
+html.tod-neon .srow,html.tod-neon .nrow,html.tod-neon .hedit{border-color:#2d2660;color:#f1eeff}
+html.tod-neon button{background:#1c1745;color:#e8e1ff;border:1px solid #3a3080}
+html.tod-neon button.primary,html.tod-neon .micbtn,html.tod-neon .hatile.on{background:linear-gradient(135deg,#7b5cff,#c05cff);color:#fff;border:0;box-shadow:0 0 22px rgba(160,100,255,.5)}
+html.tod-neon .ghost{background:transparent;border-color:#4a3fa0;color:#c4b9f5}
+html.tod-neon .chip{background:#1a1544;color:#e4dcff;border-color:#3a3080}
+html.tod-neon .chip.on{background:var(--amber);color:#fff}
+html.tod-neon input,html.tod-neon select,html.tod-neon textarea,html.tod-neon input[type=password]{background:#0f0b2a;color:#f1eeff;border:1px solid #3a3080}
+html.tod-neon .confirm{background:rgba(139,92,255,.15);border:1px solid rgba(139,92,255,.5);color:#f1eeff}
+html.tod-neon .scene .drop{background:rgba(190,170,255,.65)}
+html.tod-neon input[type=text],html.tod-neon input[type=date],html.tod-neon input[type=time]{background:#0f0b2a;color:#f1eeff;border:1px solid #3a3080}
+html.tod-neon input::placeholder{color:#8479c0}
+html.tod-neon #cmdin{background:#0f0b2a!important;color:#f1eeff!important;border:1px solid #3a3080!important}
+html.tod-night #cmdin{background:#1a1f5a!important;color:#e6e9ff!important;border:1px solid #363e8a!important}
+html.tod-night input[type=text],html.tod-night input[type=date],html.tod-night input[type=time]{background:#1a1f5a;color:#e6e9ff;border-color:#363e8a}
 input[type=password]{width:100%;background:#fffdf9;color:var(--text);border:1px solid var(--line);padding:10px 12px;min-height:44px;font-size:16px;border-radius:12px}
 html.tod-night input[type=password]{background:#1a1f5a;color:#e6e9ff;border-color:#363e8a}
 </style>
@@ -650,7 +687,7 @@ html.tod-night input[type=password]{background:#1a1f5a;color:#e6e9ff;border-colo
  <p class="small muted">In Home Assistant open your profile, Security, Long-lived access tokens, Create token. Motu talks to it over your Wi-Fi. Then say &ldquo;turn on the kitchen light&rdquo; or tap a tile.</p></section>
 </div>
   <div class="panel" id="p-settings"><section class="card" aria-label="Look"><h2>Look</h2>
- <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:240px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option></select></div>
+ <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:240px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option><option value="neon">Neon glow</option></select></div>
  <label class="toggle"><input id="setmoods" type="checkbox">Show weather, birthday and bedtime scenes around Motu</label></section>
 <section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
  <label class="toggle"><input id="sson" type="checkbox">Show photos and a big clock when idle</label>
