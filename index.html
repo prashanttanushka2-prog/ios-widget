@@ -315,6 +315,14 @@ button{background:#e6e9ff}
 button:active{background:#d6dbff}
 button.primary{background:var(--amber);color:#fff}
 .micbtn{background:var(--amber);color:#fff}
+
+.srow{display:flex;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.srow input{width:22px;height:22px;margin-right:10px;flex:none}
+.srow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow button{min-height:36px;padding:2px 12px}
+input[type=range]{accent-color:#6a5cff;padding:0;min-height:30px;background:none;border:0;margin:0 8px}
+.chip.on{background:var(--amber);color:#fff;border-color:var(--amber)}
+button.chip{min-height:36px}
 </style>
 </head>
 <body>
@@ -404,6 +412,7 @@ button.primary{background:var(--amber);color:#fff}
 
 <nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
 
+<div id="schedyt" style="display:none;position:fixed;left:12px;bottom:100px;width:240px;height:135px;z-index:15;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#000"><iframe id="schedytf" allow="autoplay; encrypted-media" title="Music video" style="width:100%;height:100%;border:0"></iframe></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle">
  <div class="sheet-head"><div class="sheet-title" id="sheettitle"></div><button id="sheetclose" class="primary" type="button">Done</button></div>
@@ -469,7 +478,18 @@ button.primary{background:var(--amber);color:#fff}
     <button type="button" data-min="60">1 hour</button>
   </div>
 </section></div>
-  <div class="panel" id="p-music"><section class="card" aria-label="Speaker"><h2>Play on a speaker</h2><button type="button" class="primary" id="spkbtn">Choose speaker</button><p class="small muted" style="margin-top:10px">Opens the Android sound output switcher, where you can pick a Bluetooth speaker. Music plays through whichever speaker is connected. Google Nest speakers cannot be picked here: use the Google Home app (Cast my audio) or Spotify Connect.</p><div class="row" style="margin-top:10px"><button type="button" id="spkbt" class="ghost" style="margin-right:8px">Bluetooth settings</button><button type="button" id="spkgh" class="ghost">Open Google Home</button></div></section><section class="card" aria-label="Music">
+  <div class="panel" id="p-music"><section class="card" aria-label="Scheduled music"><h2>Scheduled music</h2>
+ <label class="toggle"><input id="scon" type="checkbox">Play automatically</label>
+ <div class="row" style="margin:6px 0"><span class="grow">Time</span><input id="sctime" type="time" style="width:150px"></div>
+ <div class="chips" id="scdays"></div>
+ <div class="row" style="margin:12px 0"><span style="width:70px">Volume</span><input id="scvol" type="range" min="5" max="100" step="5" class="grow"><span id="scvolv" style="width:52px;text-align:right"></span></div>
+ <div class="small muted" style="margin-bottom:4px">Songs (ticked ones play in order)</div><div id="scsongs"></div>
+ <div class="row" style="margin-top:10px"><input id="scq" type="text" placeholder="Search a song to add" class="grow" style="margin-right:8px"><button id="scfind" type="button">Find</button></div>
+ <div id="scres"></div>
+ <div class="row" style="margin-top:8px"><input id="scurl" type="text" placeholder="Or paste a YouTube or MP3 link" class="grow" style="margin-right:8px"><button id="scadd" type="button">Add</button></div>
+ <div class="row" style="margin-top:12px"><button id="sctest" type="button" class="primary" style="margin-right:8px">Play now</button><button id="scstop" type="button" class="ghost">Stop</button></div>
+ <div class="msg" id="scmsg"></div>
+ <p class="small muted">Searched songs are 30 second previews. Use a YouTube link for a full song. Motu has to be open at the set time, and it sets the device volume when the music starts.</p></section><section class="card" aria-label="Speaker"><h2>Play on a speaker</h2><button type="button" class="primary" id="spkbtn">Choose speaker</button><p class="small muted" style="margin-top:10px">Opens the Android sound output switcher, where you can pick a Bluetooth speaker. Music plays through whichever speaker is connected. Google Nest speakers cannot be picked here: use the Google Home app (Cast my audio) or Spotify Connect.</p><div class="row" style="margin-top:10px"><button type="button" id="spkbt" class="ghost" style="margin-right:8px">Bluetooth settings</button><button type="button" id="spkgh" class="ghost">Open Google Home</button></div></section><section class="card" aria-label="Music">
   <h2>Music</h2>
   <div class="row np" id="np">
     <img class="art" id="npart" alt="" width="72" height="72">
@@ -905,6 +925,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('stage').setAttribute('data-sleep', night ? '1' : '0');
     if (night !== sleeping) { sleeping = night; setBot(botState); }
     renderGlance();
+    checkSched(d);
     checkSoon(d);
     tickTimers();
   }
@@ -1591,7 +1612,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       case 'none': setBot('idle'); return;
       case 'confirm': confirmPending(); return;
       case 'cancel': if (pending) { hideConfirm(); reply('Cancelled.', false); } else { reply('Nothing to cancel.', false, true); } return;
-      case 'stopmusic': try { player.pause(); } catch (e) { } reply('Okay, stopped.', false, true); return;
+      case 'stopmusic': stopSched(); try { player.pause(); } catch (e) { } reply('Okay, stopped.', false, true); return;
       case 'resumemusic': try { player.play(); } catch (e2) { } reply('Resuming.', false); return;
       case 'cleartimers': timers = []; save('hub.timers', timers); renderTimers(); reply('All timers cleared.', false); return;
       case 'timer': startTimer(c.secs); reply('Timer set for ' + speakDur(c.secs) + '.', false); return;
@@ -1847,7 +1868,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     for (i = 0; i < timers.length; i++) { if (!active || (!timers[i].done && timers[i].end < active.end)) { active = timers[i]; } }
     $('gtimer').textContent = !active ? 'None' : (active.done ? 'Done' : fmtDur(Math.max(0, Math.ceil((active.end - new Date().getTime()) / 1000))));
     var np = $('nptitle').textContent;
-    $('gmusic').textContent = np ? np : 'Say \u201Cplay \u2026\u201D';
+    $('gmusic').textContent = np ? np : (sched.on && sched.songs.length ? 'Wake-up ' + time12(sched.time) : 'Say \u201Cplay \u2026\u201D');
   }
 
   function pickSpeaker() {
@@ -1897,6 +1918,157 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var dy = (y - (r.top + r.height / 2)) / Math.max(220, window.innerHeight / 2);
     lookX = Math.max(-1, Math.min(1, dx)) * 8; lookY = Math.max(-1, Math.min(1, dy)) * 5;
     applyLook();
+  }
+
+
+  /* ======================= scheduled music ======================= */
+  var sched = load('hub.sched', { on: false, time: '07:00', days: [1, 1, 1, 1, 1, 1, 1], vol: 50, songs: [], last: '' });
+  if (!sched.days || sched.days.length !== 7) { sched.days = [1, 1, 1, 1, 1, 1, 1]; }
+  if (!sched.songs) { sched.songs = []; }
+  var schedTok = 0, ytDone = null, ytTimer = null, scCb = 0;
+  function nativeVol() { return !!(window.MotuNative && window.MotuNative.setVolume); }
+  function scMsg(t, kind) { say('scmsg', t, kind || ''); }
+  function saveSched() { save('hub.sched', sched); renderSched(); renderGlance(); }
+  function renderSched() {
+    $('scon').checked = !!sched.on; $('sctime').value = sched.time; $('scvol').value = sched.vol; $('scvolv').textContent = sched.vol + '%';
+    var dayBox = $('scdays'), i; dayBox.innerHTML = '';
+    var names = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], full = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    for (i = 0; i < 7; i++) {
+      (function (k) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (sched.days[k] ? ' on' : '');
+        b.textContent = full[k]; b.setAttribute('aria-pressed', sched.days[k] ? 'true' : 'false');
+        b.onclick = function () { sched.days[k] = sched.days[k] ? 0 : 1; saveSched(); };
+        dayBox.appendChild(b);
+      })(i);
+    }
+    var box = $('scsongs'); box.innerHTML = '';
+    if (!sched.songs.length) { box.innerHTML = '<div class="small muted" style="padding:6px 0">No songs yet. Add some below.</div>'; }
+    for (i = 0; i < sched.songs.length; i++) {
+      (function (k) {
+        var sg = sched.songs[k], row = document.createElement('div'); row.className = 'srow';
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!sg.sel;
+        cb.onchange = function () { sg.sel = cb.checked; save('hub.sched', sched); };
+        var t = document.createElement('div'); t.className = 't'; t.textContent = sg.title + (sg.artist ? ' \u00B7 ' + sg.artist : '');
+        var tag = document.createElement('span'); tag.className = 'small muted'; tag.style.margin = '0 8px'; tag.textContent = sg.kind === 'youtube' ? 'YouTube' : (sg.kind === 'url' ? 'MP3' : '30s');
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'ghost'; x.textContent = '\u2715'; x.setAttribute('aria-label', 'Remove ' + sg.title);
+        x.onclick = function () { sched.songs.splice(k, 1); saveSched(); };
+        row.appendChild(cb); row.appendChild(t); row.appendChild(tag); row.appendChild(x); box.appendChild(row);
+      })(i);
+    }
+  }
+  function addSong(sg) {
+    if (sched.songs.length >= 15) { scMsg('The list is full (15 songs). Remove one first.', 'err'); return; }
+    sg.sel = true; sched.songs.push(sg); saveSched(); scMsg('Added: ' + sg.title, 'ok');
+  }
+  function ytId(u) { var m = /(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/.exec(u); return m ? m[1] : ''; }
+  function schedSearch(q) {
+    var name = 'hubSc' + (++scCb), el = document.createElement('script'), done = false;
+    function cleanup() { try { delete window[name]; } catch (e) { window[name] = undefined; } if (el.parentNode) { el.parentNode.removeChild(el); } }
+    window[name] = function (r) {
+      done = true; cleanup();
+      var box = $('scres'), i, n = 0; box.innerHTML = '';
+      for (i = 0; r && r.results && i < r.results.length; i++) {
+        (function (it) {
+          if (!it.previewUrl) { return; }
+          n++;
+          var row = document.createElement('div'); row.className = 'srow';
+          var t = document.createElement('div'); t.className = 't'; t.textContent = it.trackName + ' \u00B7 ' + it.artistName;
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Add';
+          b.onclick = function () { addSong({ title: it.trackName, artist: it.artistName, kind: 'preview', src: it.previewUrl }); box.innerHTML = ''; };
+          row.appendChild(t); row.appendChild(b); box.appendChild(row);
+        })(r.results[i]);
+      }
+      scMsg(n ? 'Tap Add on the one you want.' : 'No songs found. Try another name.', n ? '' : 'err');
+    };
+    el.onerror = function () { if (!done) { cleanup(); scMsg('Could not reach the song search. Check the Wi-Fi.', 'err'); } };
+    el.src = 'https://itunes.apple.com/search?media=music&entity=song&limit=6&term=' + encodeURIComponent(q) + '&callback=' + name;
+    document.head.appendChild(el);
+    window.setTimeout(function () { if (!done) { cleanup(); scMsg('The song search timed out.', 'err'); } }, 12000);
+  }
+  function applyVolume(pct) {
+    try {
+      if (nativeVol()) { window.MotuNative.setVolume(pct); player.volume = 1; } else { player.volume = pct / 100; }
+    } catch (e) { }
+  }
+  function hideYt() {
+    if (ytTimer) { window.clearTimeout(ytTimer); ytTimer = null; }
+    ytDone = null;
+    var f = $('schedytf'); if (f) { f.onload = null; f.src = 'about:blank'; }
+    $('schedyt').style.display = 'none';
+  }
+  function showYt(id, done) {
+    var f = $('schedytf'); $('schedyt').style.display = 'block';
+    ytDone = done;
+    f.onload = function () {
+      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) { }
+      if (!nativeVol()) { window.setTimeout(function () { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [sched.vol], id: 1, channel: 'widget' }), '*'); } catch (e2) { } }, 1500); }
+    };
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&enablejsapi=1&playsinline=1&rel=0';
+    ytTimer = window.setTimeout(function () { if (ytDone) { var d = ytDone; ytDone = null; d(); } }, 600000);
+  }
+  function playSong(sg, tok, done) {
+    setBubble('Playing: ' + sg.title + (sg.artist ? ' by ' + sg.artist : ''), false);
+    $('heard').textContent = 'Scheduled music'; $('heard').className = 'muted';
+    $('nptitle').textContent = sg.title; $('npartist').textContent = sg.artist || '';
+    if (sg.kind === 'youtube') { showYt(sg.src, function () { if (tok === schedTok) { hideYt(); done(); } }); return; }
+    hideYt();
+    player.src = sg.src;
+    player.onended = function () { if (tok === schedTok) { done(); } };
+    player.onerror = function () { if (tok === schedTok) { done(); } };
+    try { var p = player.play(); if (p && p.catch) { p.catch(function () { if (tok === schedTok) { done(); } }); } } catch (e) { done(); }
+  }
+  function stopSched() {
+    schedTok++;
+    try { player.pause(); } catch (e) { }
+    hideYt();
+  }
+  function startSched() {
+    var list = [], i;
+    for (i = 0; i < sched.songs.length; i++) { if (sched.songs[i].sel) { list.push(sched.songs[i]); } }
+    if (!list.length) { scMsg('Tick at least one song first.', 'err'); setBubble('Tick at least one song in the Music tab first.', true); return; }
+    stopSeq(); stopSched();
+    var tok = ++schedTok, idx = 0;
+    applyVolume(sched.vol);
+    setBot('speaking');
+    function next() {
+      if (tok !== schedTok) { return; }
+      if (idx >= list.length) { hideYt(); setBot('idle'); setBubble('Your music is finished.', false); return; }
+      playSong(list[idx++], tok, next);
+    }
+    next();
+  }
+  function checkSched(d) {
+    if (!sched.on || !sched.songs.length) { return; }
+    var p = sched.time.split(':'), key = ymd(d);
+    if (+p[0] === d.getHours() && +p[1] === d.getMinutes() && sched.last !== key && sched.days[d.getDay()]) {
+      sched.last = key; save('hub.sched', sched);
+      unlockAudio(); startSched();
+    }
+  }
+  function initSched() {
+    renderSched();
+    $('scon').onchange = function () { sched.on = this.checked; sched.last = ''; saveSched(); scMsg(sched.on ? 'Music will play at ' + time12(sched.time) + ' on the days selected.' : 'Scheduled music is off.', sched.on ? 'ok' : ''); };
+    $('sctime').onchange = function () { if (this.value) { sched.time = this.value; sched.last = ''; saveSched(); } };
+    $('scvol').oninput = function () { sched.vol = +this.value; $('scvolv').textContent = sched.vol + '%'; };
+    $('scvol').onchange = function () { sched.vol = +this.value; save('hub.sched', sched); };
+    $('scfind').onclick = function () { var q = $('scq').value.replace(/^\s+|\s+$/g, ''); if (q) { scMsg('Searching...', ''); schedSearch(q); } };
+    $('scq').onkeydown = function (e) { if ((e.keyCode || e.which) === 13) { $('scfind').onclick(); } };
+    $('scadd').onclick = function () {
+      var u = $('scurl').value.replace(/^\s+|\s+$/g, ''), id = ytId(u);
+      if (!u) { return; }
+      if (id) { addSong({ title: 'YouTube video ' + id, artist: '', kind: 'youtube', src: id }); $('scurl').value = ''; }
+      else if (/^https?:\/\/.+/i.test(u)) { addSong({ title: u.split('/').pop().split('?')[0] || 'Song', artist: '', kind: 'url', src: u }); $('scurl').value = ''; }
+      else { scMsg('Paste a YouTube link or a link that starts with http.', 'err'); }
+    };
+    $('sctest').onclick = function () { unlockAudio(); startSched(); };
+    $('scstop').onclick = function () { stopSched(); setBot('idle'); setBubble('Okay, stopped.', false); };
+    window.addEventListener('message', function (e) {
+      var m = e.data;
+      if (typeof m === 'string') { try { m = JSON.parse(m); } catch (x) { return; } }
+      if (!m || !ytDone) { return; }
+      var ended = (m.event === 'onStateChange' && m.info === 0) || (m.event === 'infoDelivery' && m.info && m.info.playerState === 0) || m.event === 'onError';
+      if (ended) { var f = ytDone; ytDone = null; f(); }
+    }, false);
   }
 
   /* ======================= wire up ======================= */
@@ -1980,6 +2152,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   document.addEventListener('touchstart', function (e) { if (e.touches && e.touches[0]) { look(e.touches[0].clientX, e.touches[0].clientY); } }, false);
   document.addEventListener('mousemove', function (e) { look(e.clientX, e.clientY); }, false);
   window.setInterval(idleTick, 13000);
+  initSched();
   var exBox = $('examples');
   for (var ex = 0; ex < EXAMPLES.length; ex++) { exBox.appendChild(el('span', 'chip', EXAMPLES[ex])); }
 

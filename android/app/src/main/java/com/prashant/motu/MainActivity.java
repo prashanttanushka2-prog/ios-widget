@@ -357,6 +357,14 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface
+        public int setVolume(int pct) {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            int v = Math.max(0, Math.min(max, Math.round(max * pct / 100f)));
+            try { am.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0); } catch (Exception e) { }
+            return am.getStreamVolume(AudioManager.STREAM_MUSIC);
+        }
+        @JavascriptInterface
         public boolean ttsReady() { return ttsOk && tts != null; }
         @JavascriptInterface
         public String ttsInfo() {
