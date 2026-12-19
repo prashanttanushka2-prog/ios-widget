@@ -633,6 +633,43 @@ html.tod-neon .aurora .o2{background:radial-gradient(circle,rgba(57,255,200,.35)
 .nowcard button{min-height:44px;padding:0 16px}
 html[data-screen=hub] .nowcard{display:none!important}
 html.touring .nowcard{display:none!important}
+
+.glance .tile.stw{background:linear-gradient(135deg,rgba(52,224,143,.13),rgba(34,211,238,.10))!important}
+.stwhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.stwhead .small{opacity:.7;max-width:210px;text-align:right;font-size:12px}
+.stwrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.stwrow:last-child{border-bottom:0}
+.stwl{flex:1;min-width:0}.stwr{text-align:right;min-width:84px}
+#stwrefresh{min-height:34px;padding:4px 12px}
+#stwrefresh.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---- motion ---- */
+@keyframes riseIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{opacity:0;transform:translate(-50%,40px) scale(.94)}60%{opacity:1;transform:translate(-50%,-6px) scale(1.005)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html[data-screen=hub] .glance .tile{animation:riseIn .55s cubic-bezier(.2,.8,.2,1) both}
+html[data-screen=hub] .glance .tile:nth-child(2){animation-delay:.06s}
+html[data-screen=hub] .glance .tile:nth-child(3){animation-delay:.12s}
+html[data-screen=hub] .glance .tile:nth-child(4){animation-delay:.18s}
+html[data-screen=hub] .glance .tile:nth-child(5){animation-delay:.24s}
+html[data-screen=hub] .glance .tile:nth-child(6){animation-delay:.30s}
+html[data-screen=hub] .dock{animation:fadeUp .5s .1s both}
+html[data-screen=home] #bot,html[data-screen=home] .botwrap{animation:riseIn .6s cubic-bezier(.2,.8,.2,1) both}
+.sheet.open{animation:popIn .45s cubic-bezier(.2,.9,.25,1) both}
+.sheet.open .sheet-head{animation:fadeUp .4s .08s both}
+.sheet.open .panel.on .card,.sheet.open .panel[style*=block] .card{animation:fadeUp .45s .14s both}
+.sheet.open .srow,.sheet.open .nrow,.sheet.open .stkrow{animation:fadeUp .4s both}
+.sheet.open .srow:nth-child(2),.sheet.open .nrow:nth-child(2){animation-delay:.18s}
+.sheet.open .srow:nth-child(3),.sheet.open .nrow:nth-child(3){animation-delay:.22s}
+.sheet.open .srow:nth-child(4),.sheet.open .nrow:nth-child(4){animation-delay:.26s}
+.sheet.open .srow:nth-child(5),.sheet.open .nrow:nth-child(5){animation-delay:.30s}
+.scrim{transition:opacity .35s ease!important;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+.scrim.open{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+button,.tile,.dock button{transition:transform .15s ease,background .2s ease,box-shadow .2s ease}
+button:active,.tile:active,.dock button:active{transform:scale(.94)}
+.dock button.on svg{animation:pulseG 2.4s ease-in-out infinite}
+@keyframes pulseG{0%,100%{box-shadow:0 0 0 0 rgba(124,92,255,.5)}50%{box-shadow:0 0 0 8px rgba(124,92,255,0)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
 </head>
 <body>
@@ -722,6 +759,9 @@ html.touring .nowcard{display:none!important}
     <div id="spwnow" style="display:none;margin-top:8px"><div class="row" style="gap:12px;align-items:center"><img id="spwart" class="spwart" alt="" style="display:none"><div class="grow" style="min-width:0"><b id="spwt"></b><div class="small muted" id="spwa"></div></div></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" id="spwprev">Prev</button><button type="button" id="spwpp" class="primary">Pause</button><button type="button" id="spwnext">Next</button></div></div>
     <div class="msg" id="spwmsg"></div>
     <button type="button" id="spwconn" class="ghost" style="margin-top:6px;min-height:36px">Connect Spotify to search and play</button></div>
+   <div class="tile stw" id="stwidget"><div class="stwhead"><div class="tl" style="margin:0">Stocks</div><div class="row" style="gap:8px;align-items:center"><span class="small" id="stwupd"></span><button type="button" id="stwrefresh" aria-label="Refresh stocks">&#8635;</button></div></div>
+    <div id="stwlist"></div>
+    <div class="row" style="gap:6px;margin-top:8px"><input id="stwsym" type="text" placeholder="Add symbol (e.g. TSLA)" class="grow" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Add stock symbol"><button type="button" id="stwadd" class="primary">Add</button></div></div>
    <div class="tile ytw" id="ytwidget"><div class="tl">YouTube Music</div>
     <div class="row" style="gap:6px;margin-bottom:6px"><input id="ytwq" type="text" placeholder="Search YouTube Music" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search YouTube Music"><button type="button" id="ytwgo" class="primary">Go</button></div>
     <div id="ytwchips" class="spwrap"></div></div>
@@ -4283,6 +4323,86 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   var WAKE_STRIP_RE = new RegExp('^\\s*(?:(?:hi|hey|hello|ok|okay|namaste|high|hay)\\s+)?(?:(?:good|gud)\\s+(?:morning|mornin|afternoon|evening)\\s+)?' + WAKE_VAR + '\\b[\\s,.!?]*', 'i');
   function WAKE_STRICT(t) { return WAKE_GREET_RE.test(t) || WAKE_ONLY_RE.test(t); }
   function stripWake(t) { var m = WAKE_STRIP_RE.exec(t); if (!m) { return t; } var rest = t.slice(m[0].length).replace(/^\s+|\s+$/g, ''); return rest ? rest : t; }
+
+  /* ======================= phase 22: robust stocks + hub widget ======================= */
+  var stkLast = { at: 0, errs: [] };
+  function parseNasdaq(txt) {
+    try {
+      var o = JSON.parse(txt), d = o.data.primaryData, p = parseFloat(String(d.lastSalePrice).replace(/[$,]/g, '')), ch = parseFloat(String(d.netChange).replace(/[+,]/g, ''));
+      if (!(p > 0)) { return null; }
+      if (isNaN(ch)) { ch = 0; }
+      return { p: p, prev: p - ch, sp: [p - ch, p] };
+    } catch (e) { return null; }
+  }
+  var STK_SRC = [
+    ['yahoo', function (sym) { return 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=1d&interval=15m'; }, parseYahoo],
+    ['yahoo2', function (sym) { return 'https://query2.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=1d&interval=15m'; }, parseYahoo],
+    ['nasdaq', function (sym) { return 'https://api.nasdaq.com/api/quote/' + encodeURIComponent(sym) + '/info?assetclass=stocks'; }, parseNasdaq],
+    ['stooq', function (sym) { return 'https://stooq.com/q/l/?s=' + encodeURIComponent(sym.toLowerCase()) + '.us&f=sd2t2ohlcv&h&e=csv'; }, parseStooq]
+  ];
+  fetchQuote = function (sym, cb) {
+    var i = 0;
+    function next() {
+      if (i >= STK_SRC.length) { cb(null); return; }
+      var src = STK_SRC[i++];
+      httpReq('GET', src[1](sym), { 'User-Agent': 'Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 Chrome/120 Safari/537.36', 'Accept': 'application/json,text/csv,*/*', 'Origin': 'https://www.nasdaq.com', 'Referer': 'https://www.nasdaq.com/' }, '', function (st, body) {
+        var q = st === 200 ? src[2](body) : null;
+        if (q) { cb(q); return; }
+        stkLast.errs.push(src[0] + ':' + st);
+        next();
+      });
+    }
+    next();
+  };
+  refreshStocks = function (cb) {
+    var i = 0, okc = 0; stkLast.errs = [];
+    function next() {
+      if (i >= stocks.list.length) { if (okc) { stkLast.at = new Date().getTime(); stocks.at = stkLast.at; } save('hub.stocks', stocks); renderStocks(); if (cb) { cb(okc); } return; }
+      var it = stocks.list[i++];
+      fetchQuote(it.s, function (q) { if (q) { q.at = new Date().getTime(); stocks.q[it.s] = q; okc++; } renderStocks(); next(); });
+    }
+    next();
+  };
+  var renderStocksBase = renderStocks;
+  renderStocks = function () { renderStocksBase(); renderStw(); };
+  function renderStw() {
+    var box = $('stwlist'), i; if (!box) { return; }
+    box.innerHTML = '';
+    for (i = 0; i < stocks.list.length; i++) {
+      (function (it) {
+        var q = stocks.q[it.s], up = stkChg(q) >= 0, col = q ? (up ? '#34e08f' : '#ff6b6b') : '#8a90b8';
+        var row = document.createElement('div'); row.className = 'stwrow';
+        var l = document.createElement('div'); l.className = 'stwl';
+        var a = document.createElement('b'); a.textContent = it.s;
+        var n = document.createElement('div'); n.className = 'small muted'; n.textContent = it.n;
+        l.appendChild(a); l.appendChild(n);
+        var sp = stkSpark(q ? q.sp : null, up);
+        var r = document.createElement('div'); r.className = 'stwr';
+        var p = document.createElement('div'); p.textContent = q ? '$' + q.p.toFixed(2) : '--'; p.style.fontWeight = '700';
+        var c = document.createElement('div'); c.className = 'small'; c.style.color = col; c.textContent = q ? (up ? '\u25B2 ' : '\u25BC ') + stkFmt(q) : '';
+        r.appendChild(p); r.appendChild(c);
+        row.appendChild(l); row.appendChild(sp); row.appendChild(r); box.appendChild(row);
+      })(stocks.list[i]);
+    }
+    var an = stocks.anth || {};
+    if (an.p > 0) {
+      var row2 = document.createElement('div'); row2.className = 'stwrow';
+      row2.innerHTML = '<div class="stwl"><b>Anthropic</b><div class="small muted">manual</div></div><div></div><div class="stwr"><div style="font-weight:700">$' + an.p.toFixed(2) + '</div></div>';
+      box.appendChild(row2);
+    }
+    var up2 = $('stwupd'); if (up2) { var at = stocks.at || stkLast.at; up2.textContent = at ? 'Updated ' + time12(pad(new Date(at).getHours()) + ':' + pad(new Date(at).getMinutes())) : 'Not updated yet'; }
+  }
+  function initStw() {
+    var b = $('stwrefresh'); if (!b) { return; }
+    b.onclick = function () {
+      b.classList.add('spin'); $('stwupd').textContent = 'Updating...';
+      refreshStocks(function (n) { b.classList.remove('spin'); renderStw(); if (!n) { $('stwupd').textContent = 'No prices (' + stkLast.errs.slice(0, 4).join(', ') + ')'; } });
+    };
+    $('stwadd').onclick = function () { var v = $('stwsym').value.replace(/[^A-Za-z.\-]/g, '').toUpperCase(); if (!v) { return; } var j; for (j = 0; j < stocks.list.length; j++) { if (stocks.list[j].s === v) { return; } } stocks.list.push({ s: v, n: v }); save('hub.stocks', stocks); $('stwsym').value = ''; renderStw(); b.onclick(); };
+    $('stwsym').onkeydown = function (e) { if (e.keyCode === 13) { $('stwadd').onclick(); } };
+    renderStw();
+    window.setTimeout(function () { var any = false, k; for (k in stocks.q) { any = true; } if (!any || !stocks.at || new Date().getTime() - stocks.at > 300000) { b.onclick(); } }, 2500);
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -4369,6 +4489,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initFood();
   initNet();
   initStocks();
+  initStw();
   initHome();
   initSpw();
   initNow();
