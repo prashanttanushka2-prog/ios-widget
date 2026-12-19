@@ -690,6 +690,8 @@ button:active,.tile:active,.dock button:active{transform:scale(.94)}
 .dock button:hover svg,.dock button.on svg{color:#fff!important;filter:brightness(1.12) saturate(1.1)}
 .dock button.on svg{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 8px 18px rgba(0,0,0,.45)!important;animation:none!important}
 html.touring .sheet,html.touring .sheet.open{animation:none!important}
+
+.glance .tile.stw{display:none!important}
 </style>
 </head>
 <body>
@@ -4291,10 +4293,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var p = $('nextpill'); if (!p) { return; }
     var items = upcoming(), today = 0, i;
     for (i = 0; i < items.length; i++) { if (items[i].diff === 0) { today++; } }
-    p.style.display = today ? 'flex' : 'none';
-    $('nexttxt').textContent = today > 1 ? 'Events (' + today + ')' : 'Event';
+    p.style.display = 'flex';
+    $('nexttxt').textContent = today > 1 ? 'Events (' + today + ')' : (today ? 'Event today' : 'Events');
     $('nextdot').style.display = today ? 'block' : 'none';
-    p.setAttribute('aria-label', today + ' event' + (today > 1 ? 's' : '') + ' today');
+    p.setAttribute('aria-label', today ? today + ' event' + (today > 1 ? 's' : '') + ' today' : 'Events');
   };
 
   /* ======================= phase 20: now-playing card (home screen) ======================= */
