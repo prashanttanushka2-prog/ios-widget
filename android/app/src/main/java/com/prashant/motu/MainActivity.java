@@ -210,7 +210,7 @@ public class MainActivity extends Activity {
     }
 
     private void killRecognizer() {
-        running = false;
+        running = false; cloudRun = false;
         if (voskSvc != null) { try { voskSvc.cancel(); voskSvc.shutdown(); } catch (Exception e) { } voskSvc = null; }
         h.removeCallbacksAndMessages(null);
         if (sr != null) {
@@ -338,6 +338,103 @@ public class MainActivity extends Activity {
         js("window.__motuSR.onend();");
     }
 
+
+    private boolean cloudNoNet() {
+        try { android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE); android.net.NetworkInfo ni = cm.getActiveNetworkInfo(); return ni == null || !ni.isConnected(); } catch (Exception e) { return false; }
+    }
+    private volatile String cloudKey = "";
+    private volatile boolean cloudRun = false;
+
+    private byte[] wavOf(byte[] pcm) {
+        int n = pcm.length;
+        java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(44 + n).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        b.put("RIFF".getBytes()); b.putInt(36 + n); b.put("WAVE".getBytes()); b.put("fmt ".getBytes()); b.putInt(16); b.putShort((short) 1); b.putShort((short) 1);
+        b.putInt(16000); b.putInt(32000); b.putShort((short) 2); b.putShort((short) 16); b.put("data".getBytes()); b.putInt(n); b.put(pcm);
+        return b.array();
+    }
+
+    private String cloudTranscribe(byte[] wav) {
+        java.net.HttpURLConnection c = null;
+        try {
+            String bd = "----motu" + System.currentTimeMillis();
+            c = (java.net.HttpURLConnection) new java.net.URL("https://api.openai.com/v1/audio/transcriptions").openConnection();
+            c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(8000); c.setReadTimeout(20000);
+            c.setRequestProperty("Authorization", "Bearer " + cloudKey);
+            c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + bd);
+            java.io.OutputStream o = c.getOutputStream();
+            String prompt = "Voice commands for a home assistant called Motu. Examples: Hi Motu. Play ghazal on Spotify. Play bhajan radio. Play Arijit Singh. Play Jagjit Singh ghazals. Remind me to call mom tomorrow at five thirty pm. Set an alarm for six thirty. Set a timer for ten minutes. Add milk to the shopping list. How is traffic to work? Good night.";
+            String[][] f = {{"model", "whisper-1"}, {"language", "en"}, {"response_format", "text"}, {"temperature", "0"}, {"prompt", prompt}};
+            for (String[] kv : f) { o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"" + kv[0] + "\"\r\n\r\n" + kv[1] + "\r\n").getBytes("UTF-8")); }
+            o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes());
+            o.write(wav); o.write(("\r\n--" + bd + "--\r\n").getBytes()); o.flush(); o.close();
+            int code = c.getResponseCode();
+            java.io.InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r;
+            while (in != null && (r = in.read(buf)) > 0) { bo.write(buf, 0, r); }
+            if (code >= 200 && code < 300) { return bo.toString("UTF-8").trim(); }
+            return null;
+        } catch (Exception e) { return null; } finally { if (c != null) { c.disconnect(); } }
+    }
+
+    private void cloudListen() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { running = false; js("window.__motuSR.onerror('not-allowed');window.__motuSR.onend();"); return; }
+        cloudRun = true;
+        new Thread(new Runnable() { public void run() {
+            android.media.AudioRecord ar = null;
+            boolean fell = false;
+            try {
+                int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
+                ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 8192));
+                if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) { throw new RuntimeException("audio"); }
+                ar.startRecording();
+                js("window.__motuSR.onstart();");
+                short[] chunk = new short[1600];
+                java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
+                java.util.LinkedList<byte[]> pre = new java.util.LinkedList<byte[]>();
+                long t0 = System.currentTimeMillis(), lastVoice = 0, startVoice = 0; double floor = 0; int cal = 0; boolean speech = false;
+                while (cloudRun && running) {
+                    int n = ar.read(chunk, 0, chunk.length); if (n <= 0) { continue; }
+                    double sum = 0; for (int i = 0; i < n; i++) { sum += (double) chunk[i] * chunk[i]; }
+                    double rms = Math.sqrt(sum / n);
+                    byte[] bytes = new byte[n * 2]; for (int i = 0; i < n; i++) { bytes[i * 2] = (byte) (chunk[i] & 0xff); bytes[i * 2 + 1] = (byte) ((chunk[i] >> 8) & 0xff); }
+                    long now = System.currentTimeMillis();
+                    if (cal < 3) { floor = Math.max(floor, rms); cal++; pre.add(bytes); continue; }
+                    double thr = Math.max(700, floor * 2.6);
+                    if (!speech) {
+                        pre.add(bytes); if (pre.size() > 4) { pre.removeFirst(); }
+                        if (rms > thr) { speech = true; startVoice = now; lastVoice = now; for (byte[] b : pre) { pcm.write(b, 0, b.length); } pre.clear(); }
+                        else if (now - t0 > 8000) { break; }
+                    } else {
+                        pcm.write(bytes, 0, bytes.length);
+                        if (rms > thr * 0.8) { lastVoice = now; }
+                        if (now - lastVoice > 1300 || now - startVoice > 15000) { break; }
+                    }
+                }
+                try { ar.stop(); } catch (Exception e) { }
+                ar.release(); ar = null;
+                if (!cloudRun || !running) { return; }
+                if (!speech || pcm.size() < 6400) { cloudRun = false; running = false; js("window.__motuSR.onerror('no-speech');window.__motuSR.onend();"); return; }
+                js("var hh=document.getElementById('heard');if(hh){hh.textContent='Thinking...';}");
+                String txt = cloudTranscribe(wavOf(pcm.toByteArray()));
+                if (!cloudRun) { return; }
+                cloudRun = false;
+                if (txt == null) { fell = true; }
+                else {
+                    running = false;
+                    if (txt.length() > 0) { emitText(txt, true); } else { js("window.__motuSR.onerror('no-speech');"); }
+                    js("window.__motuSR.onend();"); return;
+                }
+            } catch (Exception e) {
+                cloudRun = false; try { if (ar != null) { ar.release(); } } catch (Exception e2) { }
+                fell = true;
+            }
+            if (fell) {
+                js("var hh=document.getElementById('heard');if(hh){hh.textContent='Smart listening failed, using offline voice.';}");
+                runOnUiThread(new Runnable() { public void run() { if (running) { startVosk(); } } });
+            }
+        } }).start();
+    }
+
     private void startVosk() {
         if (voskModel == null) {
             if (voskLoading) { return; }
@@ -355,12 +452,25 @@ public class MainActivity extends Activity {
         beginVosk();
     }
 
+
+    private String wakeGrammar() {
+        String[] greet = {"hi", "hey", "hello", "ok", "okay", "namaste", "good morning", "gud morning", "good afternoon", "good evening", "high", "hay"};
+        String[] vari = {"moto", "motto", "mo to", "mo too", "mo tu", "mo toe", "motu", "modu", "moodu", "mootu", "mothu", "mo thu", "mottu"};
+        String[] decoy = {"hi there", "hey there", "hello there", "hi mom", "hey mom", "hi mommy", "hi dad", "hi baby", "hey baby", "hi buddy", "good morning", "good night", "good evening", "good afternoon", "how are you", "what is that", "what are you doing", "come here", "let us go", "thank you", "i love you", "no no no", "yes please", "okay then", "all right", "not now", "play", "stop", "music", "the", "and", "you", "what", "why", "who", "where", "when", "that", "this", "is", "it", "to", "more", "motor", "mother", "mode", "mood", "moon", "most", "mom", "mama", "papa", "daddy", "baby", "water", "food", "milk", "tv", "phone", "door", "car", "bye", "wow", "oh", "uh", "um", "yeah", "yes", "no", "please", "sorry", "look", "see", "come", "go", "want", "give", "take", "eat", "drink", "sleep", "wake up", "sit down", "clean up", "i do not know", "let me see", "just a minute", "one two three", "turn it off", "turn it on", "louder", "quieter", "hot", "cold", "big", "small", "red", "blue", "mickey", "movie", "motion", "moment", "monday", "morning", "money", "monkey", "mouth", "mouse", "move", "much", "mud", "mug", "mute", "motel", "mojo", "mocha", "model", "modem", "module"};
+        StringBuilder sb = new StringBuilder("[");
+        boolean first = true;
+        for (String g : greet) { for (String v : vari) { if (!first) { sb.append(", "); } first = false; sb.append("\"").append(g).append(' ').append(v).append("\""); } }
+        for (String d : decoy) { sb.append(", \"").append(d).append("\""); }
+        sb.append(", \"[unk]\"]");
+        return sb.toString();
+    }
+
     private void beginVosk() {
         final boolean c = cont;
         try {
             Recognizer rec;
             if (c) {
-                rec = new Recognizer(voskModel, 16000.0f, "[\"moto\", \"motto\", \"mo to\", \"mo too\", \"mo tu\", \"mo toe\", \"motu\", \"modu\", \"moodu\", \"mootu\", \"mothu\", \"mo thu\", \"hi moto\", \"hi motto\", \"hi mo to\", \"hi mo too\", \"hi mo tu\", \"hi mo toe\", \"hi motu\", \"hi modu\", \"hi moodu\", \"hi mootu\", \"hi mothu\", \"hi mo thu\", \"hey moto\", \"hey motto\", \"hey mo to\", \"hey mo too\", \"hey mo tu\", \"hey mo toe\", \"hey motu\", \"hey modu\", \"hey moodu\", \"hey mootu\", \"hey mothu\", \"hey mo thu\", \"hello moto\", \"hello motto\", \"hello mo to\", \"hello mo too\", \"hello mo tu\", \"hello mo toe\", \"hello motu\", \"hello modu\", \"hello moodu\", \"hello mootu\", \"hello mothu\", \"hello mo thu\", \"ok moto\", \"ok motto\", \"ok mo to\", \"ok mo too\", \"ok mo tu\", \"ok mo toe\", \"ok motu\", \"ok modu\", \"ok moodu\", \"ok mootu\", \"ok mothu\", \"ok mo thu\", \"okay moto\", \"okay motto\", \"okay mo to\", \"okay mo too\", \"okay mo tu\", \"okay mo toe\", \"okay motu\", \"okay modu\", \"okay moodu\", \"okay mootu\", \"okay mothu\", \"okay mo thu\", \"namaste moto\", \"namaste motto\", \"namaste mo to\", \"namaste mo too\", \"namaste mo tu\", \"namaste mo toe\", \"namaste motu\", \"namaste modu\", \"namaste moodu\", \"namaste mootu\", \"namaste mothu\", \"namaste mo thu\", \"good morning moto\", \"good morning motto\", \"good morning mo to\", \"good morning mo too\", \"good morning mo tu\", \"good morning mo toe\", \"good morning motu\", \"good morning modu\", \"good morning moodu\", \"good morning mootu\", \"good morning mothu\", \"good morning mo thu\", \"good afternoon moto\", \"good afternoon motto\", \"good afternoon mo to\", \"good afternoon mo too\", \"good afternoon mo tu\", \"good afternoon mo toe\", \"good afternoon motu\", \"good afternoon modu\", \"good afternoon moodu\", \"good afternoon mootu\", \"good afternoon mothu\", \"good afternoon mo thu\", \"good evening moto\", \"good evening motto\", \"good evening mo to\", \"good evening mo too\", \"good evening mo tu\", \"good evening mo toe\", \"good evening motu\", \"good evening modu\", \"good evening moodu\", \"good evening mootu\", \"good evening mothu\", \"good evening mo thu\", \"hi good morning moto\", \"hi good morning motto\", \"hi good morning mo to\", \"hi good morning mo too\", \"hi good morning mo tu\", \"hi good morning mo toe\", \"hi good morning motu\", \"hi good morning modu\", \"hi good morning moodu\", \"hi good morning mootu\", \"hi good morning mothu\", \"hi good morning mo thu\", \"hey good morning moto\", \"hey good morning motto\", \"hey good morning mo to\", \"hey good morning mo too\", \"hey good morning mo tu\", \"hey good morning mo toe\", \"hey good morning motu\", \"hey good morning modu\", \"hey good morning moodu\", \"hey good morning mootu\", \"hey good morning mothu\", \"hey good morning mo thu\", \"[unk]\"]");
+                rec = new Recognizer(voskModel, 16000.0f, wakeGrammar());
             } else {
                 rec = new Recognizer(voskModel, 16000.0f);
             }
@@ -714,6 +824,8 @@ public class MainActivity extends Activity {
             } });
         }
         @JavascriptInterface
+        public void setCloudStt(String k) { cloudKey = k == null ? "" : k.trim(); }
+        @JavascriptInterface
         public boolean hasHindi() {
             try { return tts != null && tts.isLanguageAvailable(new Locale("hi", "IN")) >= TextToSpeech.LANG_AVAILABLE; } catch (Exception e) { return false; }
         }
@@ -744,6 +856,7 @@ public class MainActivity extends Activity {
                 killRecognizer();
                 lang = (l == null || l.length() == 0) ? "en-US" : l;
                 cont = c; running = true;
+                if (!c && cloudKey.length() > 0 && !cloudNoNet()) { cloudListen(); return; }
                 listen();
             } });
         }

@@ -839,7 +839,7 @@ button.big{font-size:22px;padding:16px 30px;min-height:64px}
  <div class="sheet-head"><div class="sheet-title" id="sheettitle"></div><button id="sheetclose" class="primary" type="button">Done</button></div>
  <div id="sheetbody">
   <div class="panel" id="p-news"><section class="card" aria-label="News"><h2>News</h2>
- <div class="row" style="margin-bottom:10px"><select id="newstopic" aria-label="News topic" class="grow" style="margin-right:8px"><option value="top">Top stories</option><option value="world">World</option><option value="us">US</option><option value="india">India</option><option value="technology">Technology</option><option value="business">Business</option><option value="science">Science</option><option value="health">Health</option><option value="sports">Sports</option><option value="entertainment">Entertainment</option></select><button id="newsread" type="button" class="primary">Read it to me</button></div>
+ <div class="row" style="margin-bottom:10px"><select id="newstopic" aria-label="News topic" class="grow" style="margin-right:8px"><option value="top">Top stories</option><option value="world">World</option><option value="us">US</option><option value="india">India</option><option value="technology">Technology</option><option value="business">Business</option><option value="science">Science</option><option value="health">Health</option><option value="sports">Sports</option><option value="entertainment">Entertainment</option></select><button id="newsread" type="button" class="primary">Read it to me</button><button id="newsrefresh" type="button" class="ghost" style="margin-left:6px">Refresh</button></div>
  <div class="small muted" id="newslabel">Tap Read it to me to load the headlines.</div><div id="newslist"></div></section></div>
  <div class="panel" id="p-food"><section class="card" aria-label="Food"><h2>Food and delivery</h2>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px"><button type="button" id="fooddd" class="primary">Open DoorDash</button><button type="button" id="foodtrackbtn">Track my order</button></div>
@@ -907,7 +907,8 @@ button.big{font-size:22px;padding:16px 30px;min-height:64px}
  <p class="small muted">The Portal's built-in voice sounds robotic. For a much more human voice, paste an OpenAI API key (platform.openai.com &rarr; API keys, with a few dollars of credit). Motu sends only the text it is about to say. If it fails, the built-in voice is used.</p>
  <input id="voicekey" type="text" placeholder="OpenAI API key (sk-...)" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="OpenAI key">
  <select id="voicepick" aria-label="Voice" style="margin-bottom:6px"><option value="nova">Nova (warm, female)</option><option value="shimmer">Shimmer (soft, female)</option><option value="coral">Coral (friendly, female)</option><option value="alloy">Alloy (neutral)</option><option value="onyx">Onyx (deep, male)</option><option value="echo">Echo (male)</option></select>
- <div class="row" style="gap:8px"><button type="button" id="voicesave" class="primary">Save</button><button type="button" id="voicetest">Test voice</button><button type="button" id="voiceoff" class="ghost">Turn off</button></div>
+ <label class="row" style="gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sttcloud"><span><b>Smart listening</b><br><span class="small muted">Uses your OpenAI key to understand what you say after &ldquo;Hi Motu&rdquo;. Much better for accents, song and artist names. Costs a fraction of a cent per command.</span></span></label>
+<div class="row" style="gap:8px"><button type="button" id="voicesave" class="primary">Save</button><button type="button" id="voicetest">Test voice</button><button type="button" id="voiceoff" class="ghost">Turn off</button></div>
  <div class="msg" id="voicemsg"></div></section></div>
  <div class="panel" id="p-alarms"><section class="card" aria-label="Alarms"><h2>Alarms</h2>
  <div id="alarmlist"></div>
@@ -2054,14 +2055,15 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       var doc = new DOMParser().parseFromString(xml, 'text/xml'), nodes = doc.getElementsByTagName('item'), j;
       for (j = 0; j < nodes.length; j++) {
         var te = nodes[j].getElementsByTagName('title')[0], le = nodes[j].getElementsByTagName('link')[0];
-        if (te) { out.push({ t: cleanHead(te.textContent), u: le ? le.textContent : '' }); }
+        var pe = nodes[j].getElementsByTagName('pubDate')[0], se = nodes[j].getElementsByTagName('source')[0];
+        if (te) { out.push({ t: cleanHead(te.textContent), u: le ? le.textContent : '', d: pe ? Date.parse(pe.textContent) : 0, s: se ? cleanHead(se.textContent) : '' }); }
       }
     } catch (e) { }
     return out;
   }
   function fetchNews(topic, cb) {
     var f = FEEDS[topic] || FEEDS.top, hit = newsCache[topic], now = new Date().getTime();
-    if (hit && now - hit.at < 600000) { cb(hit.items, f[0]); return; }
+    if (hit && now - hit.at < 180000) { cb(hit.items, f[0]); return; }
     function ok(items) { newsCache[topic] = { at: now, items: items }; cb(items, f[0]); }
     function viaWeb() {
     getText('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f[1]), function (good, txt) {
@@ -4405,7 +4407,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   var WAKE_GREET_RE = new RegExp('(?:^|\\s)(?:hi|hey|hello|ok|okay|namaste|high|hay|(?:good|gud)\\s+(?:morning|mornin|afternoon|evening))[ ,]+' + WAKE_VAR + '(?:\\s|$|[.,!?])', 'i');
   var WAKE_ONLY_RE = new RegExp('^\\s*' + WAKE_VAR + '\\s*[.!?]?\\s*$', 'i');
   var WAKE_STRIP_RE = new RegExp('^\\s*(?:(?:hi|hey|hello|ok|okay|namaste|high|hay)\\s+)?(?:(?:good|gud)\\s+(?:morning|mornin|afternoon|evening)\\s+)?' + WAKE_VAR + '\\b[\\s,.!?]*', 'i');
-  function WAKE_STRICT(t) { return WAKE_GREET_RE.test(t) || WAKE_ONLY_RE.test(t); }
+  function WAKE_STRICT(t) { return WAKE_GREET_RE.test(t); }
   function stripWake(t) { var m = WAKE_STRIP_RE.exec(t); if (!m) { return t; } var rest = t.slice(m[0].length).replace(/^\s+|\s+$/g, ''); return rest ? rest : t; }
 
   /* ======================= phase 22: robust stocks + hub widget ======================= */
@@ -4996,6 +4998,79 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     window.setTimeout(cmUpdatePill, 5000);
     window.setInterval(cmUpdatePill, 10 * 60000);
   };
+
+  /* ======================= phase 26: fresh news, cloud speech ======================= */
+  var GN = 'hl=en-US&gl=US&ceid=US:en', GN_IN = 'hl=en-IN&gl=IN&ceid=IN:en';
+  var GNEWS = { top: 'https://news.google.com/rss?' + GN, world: 'https://news.google.com/rss/headlines/section/topic/WORLD?' + GN, us: 'https://news.google.com/rss/headlines/section/topic/NATION?' + GN, india: 'https://news.google.com/rss?' + GN_IN, technology: 'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?' + GN, business: 'https://news.google.com/rss/headlines/section/topic/BUSINESS?' + GN, science: 'https://news.google.com/rss/headlines/section/topic/SCIENCE?' + GN, health: 'https://news.google.com/rss/headlines/section/topic/HEALTH?' + GN, sports: 'https://news.google.com/rss/headlines/section/topic/SPORTS?' + GN, entertainment: 'https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?' + GN };
+  var FEED_ORIG = {}, fk;
+  for (fk in FEEDS) { FEED_ORIG[fk] = FEEDS[fk][1]; if (GNEWS[fk]) { FEEDS[fk][1] = GNEWS[fk]; } }
+  var fetchNews26 = fetchNews, newsAt = 0;
+  fetchNews = function (topic, cb) {
+    fetchNews26(topic, function (items, label) {
+      function fin(its, lb) {
+        if (its) {
+          var i, out = [];
+          for (i = 0; i < its.length; i++) {
+            var it = its[i], t = it.t, src = it.s || '', m = /^(.*\S)\s+-\s+([^\-]{2,40})$/.exec(t);
+            if (m && m[1].length > 20) { t = m[1]; if (!src) { src = m[2]; } }
+            out.push({ t: t, u: it.u, d: it.d || 0, s: src });
+          }
+          out.sort(function (a, b) { return (b.d || 0) - (a.d || 0); });
+          newsAt = new Date().getTime(); its = out;
+        }
+        cb(its, lb);
+      }
+      if (items && items.length) { fin(items, label); return; }
+      var f = FEEDS[topic] || FEEDS.top, saved = f[1]; f[1] = FEED_ORIG[topic] || FEED_ORIG.top; newsCache[topic] = null;
+      fetchNews26(topic, function (it2, lb2) { f[1] = saved; fin(it2, lb2); });
+    });
+  };
+  function ageText(ms) {
+    if (!ms) { return ''; }
+    var m = Math.round((new Date().getTime() - ms) / 60000);
+    if (m < 1) { return 'just now'; } if (m < 60) { return m + ' min ago'; }
+    var h = Math.round(m / 60); if (h < 24) { return h + ' h ago'; } return Math.round(h / 24) + ' d ago';
+  }
+  renderNews = function (items, label) {
+    var box = $('newslist'), i; box.innerHTML = '';
+    var at = newsAt ? new Date(newsAt) : new Date();
+    $('newslabel').textContent = (label || '') + ' \u00B7 updated ' + time12(pad(at.getHours()) + ':' + pad(at.getMinutes()));
+    for (i = 0; i < items.length; i++) {
+      var a = document.createElement('a'); a.href = items[i].u || '#'; a.target = '_blank'; a.rel = 'noopener'; a.className = 'nrow';
+      var h = document.createElement('div'); h.textContent = items[i].t; a.appendChild(h);
+      var meta = [items[i].s, ageText(items[i].d)].filter(function (x) { return x; }).join(' \u00B7 ');
+      if (meta) { var sm = document.createElement('div'); sm.className = 'small muted'; sm.textContent = meta; a.appendChild(sm); }
+      box.appendChild(a);
+    }
+  };
+  function newsReload(quiet) {
+    var tp = settings.newsTopic || 'top'; newsCache[tp] = null;
+    if (!quiet) { $('newslabel').textContent = 'Refreshing...'; }
+    fetchNews(tp, function (items, label) {
+      if (items && items.length) { renderNews(items.slice(0, Math.max(settings.newsCount || 8, 12)), label); }
+      else if (!quiet) { $('newslabel').textContent = 'Could not load news. Check the Wi-Fi.'; }
+    });
+  }
+  function initNewsFresh() {
+    $('newsrefresh').onclick = function () { newsReload(false); };
+    var nb = document.querySelectorAll('[data-sheet=news]'), i;
+    for (i = 0; i < nb.length; i++) { nb[i].addEventListener('click', function () { if (!newsAt || new Date().getTime() - newsAt > 120000) { window.setTimeout(function () { newsReload(false); }, 350); } }); }
+    $('newstopic').addEventListener('change', function () { window.setTimeout(function () { newsReload(false); }, 100); });
+    window.setInterval(function () { newsCache = {}; }, 300000);
+  }
+  /* ---- cloud speech (OpenAI) for commands ---- */
+  var scfg = load('hub.stt', { on: false });
+  function syncStt() {
+    try { if (window.MotuNative && window.MotuNative.setCloudStt) { window.MotuNative.setCloudStt(scfg.on && vcfg.key ? vcfg.key : ''); } } catch (e) { }
+  }
+  function initStt() {
+    var cb = $('sttcloud'); if (!cb) { return; }
+    cb.checked = !!scfg.on;
+    cb.onchange = function () { scfg.on = this.checked; save('hub.stt', scfg); syncStt(); say('voicemsg', this.checked ? (vcfg.key ? 'Smart listening on. Commands are understood much better.' : 'Add and save your OpenAI key above first.') : 'Smart listening off. Using offline recognition.', vcfg.key || !this.checked ? 'ok' : true); };
+    $('voicesave').addEventListener('click', function () { window.setTimeout(syncStt, 200); });
+    $('voiceoff').addEventListener('click', function () { window.setTimeout(syncStt, 200); });
+    syncStt(); window.setTimeout(syncStt, 3000);
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -5095,6 +5170,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initYtm();
   initRadio();
   initVoice();
+  initStt();
+  initNewsFresh();
   initFaces();
   initAsk();
   initSpot();
