@@ -4839,7 +4839,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function syncLang() { if ($('langsel')) { $('langsel').value = lang.reply; } }
 
   function initPhase23() {
-    renderAlarms(); initTmrPill(); renderShopTile(); initCloud(); syncLang();
+    renderAlarms(); renderShopTile(); initCloud(); syncLang();
     window.setInterval(alarmTick, 5000);
     window.setInterval(function () { var hh = new Date().getHours(); if (cm.key && cm.home && cm.work && hh >= 5 && hh < 11) { cmSentence(true, function () { }); } }, 15 * 60000);
     window.setTimeout(function () { var hh = new Date().getHours(); if (cm.key && cm.home && cm.work && hh >= 5 && hh < 11) { cmSentence(true, function () { }); } }, 8000);
@@ -4989,11 +4989,12 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initStocks();
   initStw();
   initPhase23();
-  initCmPill();
   initHome();
   initSpw();
   initNow();
   initPills();
+  initTmrPill();
+  initCmPill();
   initYtw();
   initSpDev();
   initYtm();
