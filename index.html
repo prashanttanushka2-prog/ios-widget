@@ -653,8 +653,6 @@ html[data-screen=hub] .glance .tile:nth-child(3){animation-delay:.12s}
 html[data-screen=hub] .glance .tile:nth-child(4){animation-delay:.18s}
 html[data-screen=hub] .glance .tile:nth-child(5){animation-delay:.24s}
 html[data-screen=hub] .glance .tile:nth-child(6){animation-delay:.30s}
-html[data-screen=hub] .dock{animation:fadeUp .5s .1s both}
-html[data-screen=home] #bot,html[data-screen=home] .botwrap{animation:riseIn .6s cubic-bezier(.2,.8,.2,1) both}
 .sheet.open{animation:popIn .45s cubic-bezier(.2,.9,.25,1) both}
 .sheet.open .sheet-head{animation:fadeUp .4s .08s both}
 .sheet.open .panel.on .card,.sheet.open .panel[style*=block] .card{animation:fadeUp .45s .14s both}
@@ -670,6 +668,28 @@ button:active,.tile:active,.dock button:active{transform:scale(.94)}
 .dock button.on svg{animation:pulseG 2.4s ease-in-out infinite}
 @keyframes pulseG{0%,100%{box-shadow:0 0 0 0 rgba(124,92,255,.5)}50%{box-shadow:0 0 0 8px rgba(124,92,255,0)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+
+/* ---- samsung-style icons ---- */
+.dock button svg{width:46px!important;height:46px!important;padding:11px!important;border-radius:15px!important;color:#fff!important;margin-bottom:4px!important;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.14)!important}
+.dock button{color:#c9cfee!important;font-weight:600}
+.dock button[data-sheet=weather] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#ffd34d,#ff8a1f)!important}
+.dock button[data-sheet=events] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#ff7a94,#e0306b)!important}
+.dock button[data-sheet=timers] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#4fd8ff,#3568ff)!important}
+.dock button[data-sheet=news] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#8aa0ff,#6a3dff)!important}
+.dock button[data-sheet=food] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#ffb04d,#ff4f2d)!important}
+.dock button[data-sheet=stocks] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#45e58f,#0fa055)!important}
+.dock button[data-sheet=music] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#ff72b8,#a63dff)!important}
+.dock button[data-sheet=spot] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#35e585,#0c9a4c)!important}
+.dock button[data-sheet=lists] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#4de3b6,#139e8a)!important}
+.dock button[data-sheet=home] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#ffe066,#ff9f1a)!important}
+.dock button[data-sheet=settings] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#b3bcd6,#6674a0)!important}
+.dock button[data-sheet=apps] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#ff6a6a,#8f2bff)!important}
+.dock button[data-sheet=radio] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#ff9a5a,#e5384f)!important}
+.dock button[data-sheet=ask] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#9d7cff,#22d3ee)!important}
+.dock button[data-sheet=voice] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#5ee0ff,#6a5cff)!important}
+.dock button:hover svg,.dock button.on svg{color:#fff!important;filter:brightness(1.12) saturate(1.1)}
+.dock button.on svg{box-shadow:0 0 0 2px rgba(255,255,255,.7),0 8px 18px rgba(0,0,0,.45)!important;animation:none!important}
+html.touring .sheet,html.touring .sheet.open{animation:none!important}
 </style>
 </head>
 <body>
