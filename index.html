@@ -622,9 +622,21 @@ html.tod-sunrise .aurora .o1{background:radial-gradient(circle,rgba(255,138,92,.
 html.tod-sunrise .aurora .o2{background:radial-gradient(circle,rgba(255,206,110,.38),rgba(255,206,110,0) 68%)}
 html.tod-neon .aurora .o2{background:radial-gradient(circle,rgba(57,255,200,.35),rgba(57,255,200,0) 68%)}
 @media (prefers-reduced-motion:reduce){.aurora .orb,.aurora .ribbons,.aurora .rb{animation:none!important}}
+
+.nowcard{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:10px 12px;min-width:min(520px,86vw);max-width:92vw;background:rgba(18,19,34,.78);border:1px solid rgba(255,255,255,.14);border-radius:26px;box-shadow:0 18px 60px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);color:#f3f5ff}
+.nowbody{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer}
+.nowcard img{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none;background:rgba(255,255,255,.08)}
+.nowtxt{display:flex;flex-direction:column;min-width:0}
+.nowtxt b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowtxt span{font-size:13px;color:#8a90ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowtxt .nowlab{font-size:10px;letter-spacing:.16em;color:#7ff0dc}
+.nowcard button{min-height:44px;padding:0 16px}
+html[data-screen=hub] .nowcard{display:none!important}
+html.touring .nowcard{display:none!important}
 </style>
 </head>
 <body>
+<div id="nowcard" class="nowcard" style="display:none" aria-label="Now playing"><div id="nowbody" class="nowbody" role="button" tabindex="0"><img id="nowart" alt=""><div class="nowtxt"><span class="nowlab">NOW PLAYING</span><b id="nowt"></b><span id="nowa"></span></div></div><button type="button" id="nowpp" class="primary">Pause</button><button type="button" id="nownext">Next</button></div>
 <div class="aurora" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div>
 <svg class="ribbons" viewBox="0 0 2400 800" preserveAspectRatio="none"><defs><linearGradient id="rg1" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff" stop-opacity="0"/><stop offset=".5" stop-color="#7c5cff" stop-opacity=".55"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient><linearGradient id="rg2" x1="0" x2="1"><stop offset="0" stop-color="#ff4d9d" stop-opacity="0"/><stop offset=".5" stop-color="#ff7ac8" stop-opacity=".4"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></linearGradient></defs>
 <g class="rb r1"><path d="M0 420 C200 300 400 540 600 420 S1000 300 1200 420 S1600 540 1800 420 S2200 300 2400 420" fill="none" stroke="url(#rg1)" stroke-width="3"/><path d="M0 460 C200 340 400 580 600 460 S1000 340 1200 460 S1600 580 1800 460 S2200 340 2400 460" fill="none" stroke="url(#rg1)" stroke-width="2"/><path d="M0 500 C200 380 400 620 600 500 S1000 380 1200 500 S1600 620 1800 500 S2200 380 2400 500" fill="none" stroke="url(#rg2)" stroke-width="2"/></g>
@@ -4210,6 +4222,45 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('nextdot').style.display = today ? 'block' : 'none';
     p.setAttribute('aria-label', today + ' event' + (today > 1 ? 's' : '') + ' today');
   };
+
+  /* ======================= phase 20: now-playing card (home screen) ======================= */
+  var radioIdx = 0, radioPlay20 = radioPlay, nowSrc = '', nowPoll = 0;
+  radioPlay = function (st, idx) { radioIdx = idx; radioPlay20(st, idx); setTimeout0(nowRefresh); };
+  function setTimeout0(fn) { window.setTimeout(fn, 50); }
+  var RADIO_ART = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="25" width="38" height="24" rx="6"/><path d="M20 25l24-10"/><circle cx="26" cy="37" r="5"/><path d="M38 34h7M38 40h7"/></g></svg>');
+  function spPlayingNow() { var b = $('spnow'); return !!(spot.tok && b && b.style.display === 'block' && $('sppp').getAttribute('data-playing') === '1'); }
+  function nowRefresh() {
+    var card = $('nowcard'); if (!card) { return; }
+    var src = radioOn ? 'radio' : (spPlayingNow() ? 'spotify' : '');
+    nowSrc = src;
+    if (!src) { card.style.display = 'none'; return; }
+    card.style.display = '';
+    if (src === 'radio') {
+      $('nowart').src = RADIO_ART; $('nowt').textContent = radioName || 'Radio'; $('nowa').textContent = 'Radio' + (radioCat ? ' \u00B7 ' + radioCat : '');
+      $('nowpp').textContent = 'Stop'; $('nownext').style.display = radioList.length > 1 ? '' : 'none';
+    } else {
+      var a = $('spart'); $('nowart').src = (a && a.getAttribute('src')) || RADIO_ART;
+      $('nowt').textContent = $('sptitle').textContent; $('nowa').textContent = $('spartist').textContent.split('  \u00B7  ')[0];
+      $('nowpp').textContent = 'Pause'; $('nownext').style.display = '';
+    }
+  }
+  function initNow() {
+    $('nowpp').onclick = function () {
+      if (nowSrc === 'radio') { radioStop(); radioMsg('Stopped.'); } else if (nowSrc === 'spotify') { spTransport('pause'); }
+      window.setTimeout(nowRefresh, 900);
+    };
+    $('nownext').onclick = function () {
+      if (nowSrc === 'radio') { var n = (radioIdx + 1) % radioList.length; if (radioList[n]) { radioPlay(radioList[n], n); } }
+      else if (nowSrc === 'spotify') { spTransport('next'); }
+    };
+    $('nowbody').onclick = function () { goHub(); };
+    window.setInterval(function () {
+      if (spot.tok && (spPlayingNow() || new Date().getTime() - nowPoll > 15000)) { nowPoll = new Date().getTime(); spNow(); }
+      nowRefresh();
+    }, 4000);
+    nowRefresh();
+  }
+  var radioStop20 = radioStop; radioStop = function () { radioStop20(); nowRefresh(); };
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -4298,6 +4349,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initStocks();
   initHome();
   initSpw();
+  initNow();
   initPills();
   initYtw();
   initSpDev();
