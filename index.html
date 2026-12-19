@@ -2059,6 +2059,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('heard').textContent = text ? '“' + text + '”' : '';
     $('heard').className = '';
     if (screenMode === 'home') { goHub(); }
+    text = stripWake(text);
     if (convBye(text)) { lastTouch = new Date().getTime(); return; }
     convVoice = convNextVoice; convNextVoice = false;
     if (convVoice) {
@@ -2110,6 +2111,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       case 'agenda': reply(agendaSentence(), false); return;
       case 'event': {
         var line = showConfirm(c);
+        if (convVoice) { var evv = { title: c.title, type: c.type, date: c.date }; if (c.time) { evv.time = c.time; } pushEvent(evv); renderEvents(); hideConfirm(); reply('Added ' + line + '.', false); return; }
         reply('Add ' + line + '? Say yes or tap Add it.', false);
         return;
       }
@@ -2140,12 +2142,24 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     wakeRun = true;
     var r = new SR();
     r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    var wakeBuf = '', wakeDeb = 0;
+    function fireWake(t) {
+      if (wakeDeb) { window.clearTimeout(wakeDeb); wakeDeb = 0; }
+      wakeBuf = '';
+      if (wakeHitAt && new Date().getTime() - wakeHitAt < 5000) { return; }
+      t = t.replace(/\[unk\]/gi, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
+      wakeHitAt = new Date().getTime(); unlockAudio(); lastTouch = new Date().getTime(); convNextVoice = true; runCommand(t);
+    }
     r.onresult = function (e) {
       for (var i = e.resultIndex; i < e.results.length; i++) {
-        var txt = e.results[i][0].transcript;
-        if (wakeHitAt && new Date().getTime() - wakeHitAt < 4000) { continue; }
-        var talking = (botState === 'speaking' || botState === 'alert' || new Date().getTime() < quietUntil);
-        if (WAKE_FUZZ.test(txt) || WAKE_RE.test(txt) || (!talking && GM_RE.test(txt))) { wakeHitAt = new Date().getTime(); unlockAudio(); lastTouch = new Date().getTime(); convNextVoice = true; runCommand(txt); }
+        var txt = e.results[i][0].transcript, fin = !!e.results[i].isFinal;
+        if (!WAKE_STRICT(txt)) { continue; }
+        if (botState === 'speaking' || botState === 'alert' || new Date().getTime() < quietUntil ) { continue; }
+        if (fin) { fireWake(txt); } else {
+          wakeBuf = txt;
+          if (wakeDeb) { window.clearTimeout(wakeDeb); }
+          wakeDeb = window.setTimeout(function () { if (wakeBuf) { fireWake(wakeBuf); } }, 1300);
+        }
       }
     };
     r.onerror = function (e) {
@@ -4261,6 +4275,14 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     nowRefresh();
   }
   var radioStop20 = radioStop; radioStop = function () { radioStop20(); nowRefresh(); };
+
+  /* ======================= phase 21: strict wake word ======================= */
+  var WAKE_VAR = '(?:motu+|moto+|motto|mottu|mothu|modu|moodu|mootu|mo ?too|mo ?tu|mo ?thu|mutu)';
+  var WAKE_GREET_RE = new RegExp('(?:^|\\s)(?:hi|hey|hello|ok|okay|namaste|high|hay|(?:good|gud)\\s+(?:morning|mornin|afternoon|evening))[ ,]+' + WAKE_VAR + '(?:\\s|$|[.,!?])', 'i');
+  var WAKE_ONLY_RE = new RegExp('^\\s*' + WAKE_VAR + '\\s*[.!?]?\\s*$', 'i');
+  var WAKE_STRIP_RE = new RegExp('^\\s*(?:(?:hi|hey|hello|ok|okay|namaste|high|hay)\\s+)?(?:(?:good|gud)\\s+(?:morning|mornin|afternoon|evening)\\s+)?' + WAKE_VAR + '\\b[\\s,.!?]*', 'i');
+  function WAKE_STRICT(t) { return WAKE_GREET_RE.test(t) || WAKE_ONLY_RE.test(t); }
+  function stripWake(t) { var m = WAKE_STRIP_RE.exec(t); if (!m) { return t; } var rest = t.slice(m[0].length).replace(/^\s+|\s+$/g, ''); return rest ? rest : t; }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
