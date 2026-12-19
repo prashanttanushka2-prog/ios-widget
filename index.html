@@ -692,10 +692,29 @@ button:active,.tile:active,.dock button:active{transform:scale(.94)}
 html.touring .sheet,html.touring .sheet.open{animation:none!important}
 
 .glance .tile.stw{display:none!important}
+
+.dock button[data-sheet=alarms] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#7f8cff,#3b2fd1)!important}
+#alarmov{position:fixed;inset:0;z-index:70;background:radial-gradient(circle at 50% 40%,#3b2fd1,#07080e 70%);display:none;align-items:center;justify-content:center;text-align:center;animation:fadeUp .4s both}
+#alarmov .alb{padding:30px}
+#alarmtime{font-size:clamp(70px,16vw,160px);font-weight:200;line-height:1;color:#fff;animation:pulseG 1.6s infinite}
+#alarmlabel{font-size:22px;margin-bottom:10px}
+button.big{font-size:22px;padding:16px 30px;min-height:64px}
+#sleepov{position:fixed;inset:0;z-index:65;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
+#slclock{font-size:clamp(48px,10vw,96px);font-weight:200;color:#3a3d52}
+#sleepstop{margin-top:30px;opacity:.35}
+#p-alarms select{width:auto!important;min-width:140px}#p-alarms #slvol{min-width:140px;width:auto;flex:1}#p-alarms .row{align-items:center}
+.tmrpill{color:#ffd9a8!important}
+.alrow{align-items:center;gap:10px}
+.shopi{padding:2px 0;font-size:15px;color:#e8ebff}
+.glance .tile.shp{background:linear-gradient(135deg,rgba(255,176,77,.14),rgba(255,79,45,.10))!important}
+#ss[data-clock=off] #sstime,#ss[data-clock=off] #ssap,#ss[data-clock=off] #ssdate,#ss[data-clock=off] #sswx,#ss[data-clock=off] #ssnext{display:none!important}
+#ss[data-clock=small] #sstime{font-size:44px!important}#ss[data-clock=small] #ssdate{font-size:15px!important}#ss[data-clock=small] #sswx,#ss[data-clock=small] #ssnext{display:none!important}
 </style>
 </head>
 <body>
 <div id="nowcard" class="nowcard" style="display:none" aria-label="Now playing"><div id="nowbody" class="nowbody" role="button" tabindex="0"><img id="nowart" alt=""><div class="nowtxt"><span class="nowlab">NOW PLAYING</span><b id="nowt"></b><span id="nowa"></span></div></div><button type="button" id="nowpp" class="primary">Pause</button><button type="button" id="nownext">Next</button></div>
+<div id="alarmov" style="display:none"><div class="alb"><div class="small muted" id="alarmlabel"></div><div id="alarmtime"></div><div class="row" style="gap:14px;justify-content:center;margin-top:22px"><button type="button" id="alarmsnooze" class="ghost big">Snooze 9 min</button><button type="button" id="alarmstop" class="primary big">Stop</button></div></div></div>
+<div id="sleepov" style="display:none"><div id="slclock"></div><button type="button" id="sleepstop" class="ghost">Tap to stop</button></div>
 <div class="aurora" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div>
 <svg class="ribbons" viewBox="0 0 2400 800" preserveAspectRatio="none"><defs><linearGradient id="rg1" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff" stop-opacity="0"/><stop offset=".5" stop-color="#7c5cff" stop-opacity=".55"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient><linearGradient id="rg2" x1="0" x2="1"><stop offset="0" stop-color="#ff4d9d" stop-opacity="0"/><stop offset=".5" stop-color="#ff7ac8" stop-opacity=".4"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></linearGradient></defs>
 <g class="rb r1"><path d="M0 420 C200 300 400 540 600 420 S1000 300 1200 420 S1600 540 1800 420 S2200 300 2400 420" fill="none" stroke="url(#rg1)" stroke-width="3"/><path d="M0 460 C200 340 400 580 600 460 S1000 340 1200 460 S1600 580 1800 460 S2200 340 2400 460" fill="none" stroke="url(#rg1)" stroke-width="2"/><path d="M0 500 C200 380 400 620 600 500 S1000 380 1200 500 S1600 620 1800 500 S2200 380 2400 500" fill="none" stroke="url(#rg2)" stroke-width="2"/></g>
@@ -784,6 +803,7 @@ html.touring .sheet,html.touring .sheet.open{animation:none!important}
    <div class="tile stw" id="stwidget"><div class="stwhead"><div class="tl" style="margin:0">Stocks</div><div class="row" style="gap:8px;align-items:center"><span class="small" id="stwupd"></span><button type="button" id="stwrefresh" aria-label="Refresh stocks">&#8635;</button></div></div>
     <div id="stwlist"></div>
     <div class="row" style="gap:6px;margin-top:8px"><input id="stwsym" type="text" placeholder="Add symbol (e.g. TSLA)" class="grow" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Add stock symbol"><button type="button" id="stwadd" class="primary">Add</button></div></div>
+   <div class="tile shp" data-sheet="lists" role="button" tabindex="0"><div class="tl">Shopping list</div><div id="shopitems" class="small muted"></div></div>
    <div class="tile ytw" id="ytwidget"><div class="tl">YouTube Music</div>
     <div class="row" style="gap:6px;margin-bottom:6px"><input id="ytwq" type="text" placeholder="Search YouTube Music" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search YouTube Music"><button type="button" id="ytwgo" class="primary">Go</button></div>
     <div id="ytwchips" class="spwrap"></div></div>
@@ -799,7 +819,7 @@ html.touring .sheet,html.touring .sheet.open{animation:none!important}
  </div>
 </main>
 
-<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="spot" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Spotify</span></button><button type="button" data-sheet="apps" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9.5v4l4-2z"/><path d="M8 21h8"/></svg><span>Watch</span></button><button type="button" data-sheet="radio" aria-label="Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></svg>Radio</button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
+<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="spot" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Spotify</span></button><button type="button" data-sheet="apps" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9.5v4l4-2z"/><path d="M8 21h8"/></svg><span>Watch</span></button><button type="button" data-sheet="radio" aria-label="Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></svg>Radio</button><button type="button" data-sheet="alarms" aria-label="Alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M4 5.5l3-2.2M20 5.5l-3-2.2"/></svg>Alarms</button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
 
 <div id="schedyt" style="display:none;position:fixed;left:12px;bottom:100px;width:240px;height:135px;z-index:15;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#000"><iframe id="schedytf" allow="autoplay; encrypted-media" title="Music video" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="ss" class="ss" style="display:none" role="button" aria-label="Screensaver. Tap to wake."><div class="ssimg" id="ssa"></div><div class="ssimg" id="ssb"></div><div class="ssshade"></div>
@@ -882,7 +902,19 @@ html.touring .sheet,html.touring .sheet.open{animation:none!important}
  <select id="voicepick" aria-label="Voice" style="margin-bottom:6px"><option value="nova">Nova (warm, female)</option><option value="shimmer">Shimmer (soft, female)</option><option value="coral">Coral (friendly, female)</option><option value="alloy">Alloy (neutral)</option><option value="onyx">Onyx (deep, male)</option><option value="echo">Echo (male)</option></select>
  <div class="row" style="gap:8px"><button type="button" id="voicesave" class="primary">Save</button><button type="button" id="voicetest">Test voice</button><button type="button" id="voiceoff" class="ghost">Turn off</button></div>
  <div class="msg" id="voicemsg"></div></section></div>
- <div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
+ <div class="panel" id="p-alarms"><section class="card" aria-label="Alarms"><h2>Alarms</h2>
+ <div id="alarmlist"></div>
+ <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input id="altime" type="time" value="07:00" style="width:130px" aria-label="Alarm time"><input id="allabel" type="text" placeholder="Label (optional)" class="grow" aria-label="Alarm label">
+  <select id="aldays" aria-label="Repeat"><option value="once">Once</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option></select></div>
+ <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select id="almus" aria-label="Wake-up sound"><option value="beep">Beep</option><option value="radio">Radio</option><option value="spotify">Spotify</option></select><input id="alq" type="text" placeholder="Station or song, e.g. bhajan" class="grow" autocapitalize="off" aria-label="Music to play"></div>
+ <div class="row" style="gap:8px;margin-top:10px"><button type="button" id="alsave" class="primary">Save alarm</button><button type="button" id="altest" class="ghost">Test</button></div>
+ <div class="msg" id="almsg"></div>
+ <p class="small muted">Say &ldquo;wake me at 6:30 with bhajan radio&rdquo;, &ldquo;alarm for 7 every weekday&rdquo; or &ldquo;cancel the alarm&rdquo;.</p></section>
+ <section class="card" aria-label="Sleep sounds"><h2>Sleep sounds</h2>
+ <div class="spwrap"><button type="button" class="chip" data-sl="white">White noise</button><button type="button" class="chip" data-sl="brown">Deep hum</button><button type="button" class="chip" data-sl="rain">Rain</button><button type="button" class="chip" data-sl="ocean">Ocean</button><button type="button" class="chip" data-sl="lullaby">Lullaby radio</button><button type="button" class="chip" data-sl="spotify">Lullabies on Spotify</button></div>
+ <div class="row" style="gap:8px;margin-top:10px;align-items:center"><span class="small muted">Stop after</span><select id="slmins"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">1 hour</option><option value="0">Keep going</option></select><span class="small muted">Volume</span><input id="slvol" type="range" min="0.05" max="1" step="0.05" value="0.6" class="grow"></div>
+ <div class="msg" id="slmsg"></div>
+ <p class="small muted">Say &ldquo;good night&rdquo;, &ldquo;play rain sounds&rdquo; or &ldquo;stop&rdquo;. The screen goes dark with a small clock.</p></section></div><div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
     <button id="brief" class="ghost" type="button" style="min-height:36px;padding:4px 12px">Read my briefing</button>
@@ -1012,7 +1044,21 @@ html.touring .sheet,html.touring .sheet.open{animation:none!important}
  <div class="msg" id="hamsg"></div><div id="halist"></div>
  <p class="small muted">In Home Assistant open your profile, Security, Long-lived access tokens, Create token. Motu talks to it over your Wi-Fi. Then say &ldquo;turn on the kitchen light&rdquo; or tap a tile.</p></section>
 </div>
-  <div class="panel" id="p-settings"><section class="card" aria-label="Look"><h2>Look</h2>
+  <div class="panel" id="p-settings"><section class="card" aria-label="Photo frame"><h2>Photo frame (cloud)</h2>
+ <p class="small muted">Use a Google Drive folder shared as &ldquo;Anyone with the link&rdquo;. Create a free API key at console.cloud.google.com (enable Google Drive API). Google Photos albums cannot be read directly &mdash; copy the album pictures into a Drive folder.</p>
+ <input id="cphfolder" type="text" placeholder="Drive folder link" style="width:100%;margin-bottom:6px" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Drive folder link">
+ <input id="cphkey" type="password" placeholder="Google API key" style="width:100%;margin-bottom:6px" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Google API key">
+ <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="cphsave" class="primary">Save and load photos</button><button type="button" id="cphshow" class="ghost">Show photo frame</button><span class="small muted">Clock</span><select id="ssclock"><option value="full">Big clock</option><option value="small">Small clock</option><option value="off">No clock</option></select></div>
+ <div class="msg" id="cphmsg"></div></section>
+ <section class="card" aria-label="Commute"><h2>Commute (traffic)</h2>
+ <p class="small muted">Free TomTom key from developer.tomtom.com (no card). Then ask &ldquo;how is traffic to work?&rdquo;</p>
+ <input id="cmkey" type="password" placeholder="TomTom API key" style="width:100%;margin-bottom:6px" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="TomTom key">
+ <input id="cmhome" type="text" placeholder="Home address" style="width:100%;margin-bottom:6px" aria-label="Home address"><input id="cmwork" type="text" placeholder="Work address" style="width:100%;margin-bottom:6px" aria-label="Work address">
+ <button type="button" id="cmsave" class="primary">Save and test</button><div class="msg" id="cmmsg"></div></section>
+ <section class="card" aria-label="Language"><h2>Nova language</h2>
+ <div class="row" style="gap:8px;align-items:center"><span class="grow">Nova replies in</span><select id="langsel" style="width:230px"><option value="auto">Same as I speak (auto)</option><option value="en">English</option><option value="hi">Hindi</option></select></div>
+ <button type="button" id="langtest" class="ghost" style="margin-top:8px">Test Hindi voice</button><div class="msg" id="langmsg"></div>
+ <p class="small muted">Hindi replies need an Anthropic key (Ask Nova). Hindi is read aloud only if this device has a Hindi voice installed; otherwise it shows on screen.</p></section><section class="card" aria-label="Look"><h2>Look</h2>
  <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:240px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option><option value="neon">Neon glow</option></select></div>
  <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="girl">Nova, glossy bot</option><option value="photo">My photo</option></select></div>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px"><button type="button" id="setface">Choose photo for Motu</button></div><div class="msg" id="charmsg"></div>
@@ -1022,7 +1068,7 @@ html.touring .sheet,html.touring .sheet.open{animation:none!important}
 <section class="card" aria-label="Screensaver"><h2>Photo-frame screensaver</h2>
  <label class="toggle"><input id="sson" type="checkbox">Show photos and a big clock when idle</label>
  <div class="row" style="margin:6px 0"><span class="grow">Start after</span><select id="ssmins" style="width:230px"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div>
- <div class="row" style="margin:6px 0"><span class="grow">Photos from</span><select id="sssrc" style="width:230px"><option value="online">Online nature photos</option><option value="mine">My photos</option></select></div>
+ <div class="row" style="margin:6px 0"><span class="grow">Photos from</span><select id="sssrc" style="width:230px"><option value="online">Online nature photos</option><option value="cloud">My cloud (Google Drive)</option><option value="mine">My photos</option></select></div>
  <div class="row" style="margin:6px 0"><span class="grow">Change photo every</span><select id="sssecs" style="width:230px"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select></div>
  <label class="toggle"><input id="ssnight" type="checkbox">Black screen with a dim clock from 10 pm to 6 am</label>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" id="sspick">Add my photos</button><button type="button" id="ssclear">Remove my photos</button><button type="button" id="sspreview" class="primary">Preview</button></div>
@@ -1086,7 +1132,7 @@ window.__motuTTS={done:function(id){var u=cur[id];delete cur[id];if(u&&u.onend){
 window.SpeechSynthesisUtterance=U;
 window.speechSynthesis={speaking:false,pending:false,paused:false,
 speak:function(u){var t=(u&&u.text)||'';if(!t){window.setTimeout(function(){if(u&&u.onend){u.onend({});}},0);return;}
-if(window.MotuNative.ttsReady()){var id='u'+(++seq);cur[id]=u;window.MotuNative.speak(t,id);return;}
+if(window.MotuNative.ttsReady()){var id='u'+(++seq);cur[id]=u;if(/[ऀ-ॿ]/.test(t)&&window.MotuNative.speakLang){window.MotuNative.speakLang(t,id,'hi');}else{window.MotuNative.speak(t,id);}return;}
 if(orig&&OU){try{var o=new OU(t);o.lang=u.lang;o.onend=u.onend;o.onerror=u.onerror;orig.speak(o);}catch(e){if(u.onerror){u.onerror({});}}}else if(u.onerror){u.onerror({});}},
 cancel:function(){try{window.MotuNative.cancel();}catch(e){}cur={};if(orig){try{orig.cancel();}catch(e2){}}},
 getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</script><script>
@@ -2122,6 +2168,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('heard').className = '';
     if (screenMode === 'home') { goHub(); }
     text = stripWake(text);
+    text = fixTimes(text);
+    if (phase23Command(text)) { lastTouch = new Date().getTime(); return; }
     if (convBye(text)) { lastTouch = new Date().getTime(); return; }
     convVoice = convNextVoice; convNextVoice = false;
     if (convVoice) {
@@ -2446,7 +2494,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   var SHEETS = {
     weather: ['p-weather', 'Weather'], events: ['p-events', 'Calendar'], timers: ['p-timers', 'Timers'],
-    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], spot: ['p-spot', 'Spotify'], voice: ['p-voice', 'Natural voice'], radio: ['p-radio', 'Radio'], apps: ['p-apps', 'Apps'], ask: ['p-ask', 'Ask Nova'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
+    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], spot: ['p-spot', 'Spotify'], voice: ['p-voice', 'Natural voice'], radio: ['p-radio', 'Radio'], alarms: ['p-alarms', 'Alarms and sleep'], apps: ['p-apps', 'Apps'], ask: ['p-ask', 'Ask Nova'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
   };
   function openSheet(name) {
     var def = SHEETS[name]; if (!def) { return; }
@@ -3432,7 +3480,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     askHist.push({ role: 'user', content: q });
     if (askHist.length > 8) { askHist = askHist.slice(askHist.length - 8); }
     while (askHist.length && askHist[0].role !== 'user') { askHist.shift(); }
-    var body = JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, system: ASK_SYS + ' Today is ' + new Date().toDateString() + '.', messages: askHist });
+    var body = JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 300, system: ASK_SYS + langHint() + ' Today is ' + new Date().toDateString() + '.', messages: askHist });
     httpReq('POST', 'https://api.anthropic.com/v1/messages', { 'x-api-key': ask.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' }, body, function (st, txt) {
       var out = '', tag = '';
       if (st === 200) { try { out = JSON.parse(txt).content[0].text; } catch (e) { out = ''; } }
@@ -3795,6 +3843,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       var greet = h < 12 ? 'Good morning.' : (h < 18 ? 'Good afternoon.' : 'Good evening.');
       steps.push({ say: greet + (settings.bDate ? ' Today is ' + DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() + '.' : '') });
       if (settings.bWeather) { steps.push({ sheet: 'weather', weather: true, scroll: true }); }
+      if (cmLast && h < 11 && d.getDay() > 0 && d.getDay() < 6) { steps.push({ say: cmLast }); }
       if (settings.bNews) { steps.push({ sheet: 'news', news: true, topic: settings.newsTopic, count: settings.newsCount }); }
       if (settings.bEvents) { var ag = agendaSentence(); steps.push({ sheet: /^\s*(?:you have )?(?:nothing|no events)[^.]*\.\s*$/i.test(ag) ? '' : 'events', say: ag }); }
       if (settings.bLists) { var ls = listsSentence(); if (ls) { steps.push({ sheet: 'lists', say: ls }); } }
@@ -4074,7 +4123,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (sc && sc.cancel) { var oc = sc.cancel; sc.cancel = function () { vtoken++; vstopCloud(); return oc.apply(sc, arguments); }; }
   })();
   function nativeSay(text, done, tok) {
-    var parts = humanize(text).match(/[^.!?;]+[.!?;]*/g) || [text], i = 0, fin = false;
+    if (DEV_RE.test(text) && !hindiOk()) { done(); return; }
+    var parts = humanize(text).match(/[^.!?;\u0964]+[.!?;\u0964]*/g) || [text], i = 0, fin = false;
     function end() { if (!fin) { fin = true; done(); } }
     function next() {
       if (tok !== vtoken) { return; }
@@ -4082,7 +4132,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       var p = parts[i++].replace(/^\s+|\s+$/g, '');
       if (!p) { next(); return; }
       var u = new SpeechSynthesisUtterance(p), moved = false;
-      u.lang = 'en-US'; u.rate = 0.96; u.pitch = 1.02;
+      u.lang = DEV_RE.test(p) ? 'hi-IN' : 'en-US'; u.rate = 0.96; u.pitch = 1.02;
       function adv() { if (moved) { return; } moved = true; window.setTimeout(next, /[,:]$/.test(p) ? 120 : 260); }
       u.onend = u.onerror = adv;
       try { window.speechSynthesis.speak(u); } catch (e) { adv(); return; }
@@ -4425,6 +4475,401 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     renderStw();
     window.setTimeout(function () { var any = false, k; for (k in stocks.q) { any = true; } if (!any || !stocks.at || new Date().getTime() - stocks.at > 300000) { b.onclick(); } }, 2500);
   }
+
+  /* ======================= phase 23: alarms, sleep, lists, photo cloud, commute, Hindi ======================= */
+  var DEV_RE = /[\u0900-\u097F]/;
+  function fixTimes(text) {
+    if (!/\b(alarm|wake me|remind|event|appointment|meeting|schedule)\b/i.test(text)) { return text; }
+    var t = wordsToNumbers(text.toLowerCase());
+    t = t.replace(/\b(at|by|for)\s+(\d{1,2})\s+(\d{2})\b/g, '$1 $2:$3').replace(/\b(\d{1,2})\s+o'?clock\b/g, '$1');
+    return t;
+  }
+  function clock12to24(h, m, ap) {
+    h = +h; m = +(m || 0);
+    if (ap) { ap = ap.charAt(0); if (ap === 'p' && h < 12) { h += 12; } if (ap === 'a' && h === 12) { h = 0; } }
+    else if (h >= 1 && h <= 11) { h = h; }
+    if (h > 23 || m > 59) { return null; }
+    return pad(h) + ':' + pad(m);
+  }
+  function parseAlarmTime(t) {
+    var m = /(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/.exec(t);
+    if (!m) { return null; }
+    var ap = m[3] ? m[3].replace(/\./g, '') : '';
+    if (!ap && /in the evening|tonight|at night/.test(t)) { ap = 'pm'; }
+    return clock12to24(m[1], m[2], ap);
+  }
+
+  /* ---- alarms ---- */
+  var alarms = load('hub.alarms', []), alarmRing = null, alarmFired = {}, alarmBeepT = 0, alarmMusic = '';
+  function alarmDaysText(a) {
+    if (!a.days || !a.days.length) { return 'Once'; }
+    if (a.days.length === 7) { return 'Every day'; }
+    if (a.days.join() === '1,2,3,4,5') { return 'Weekdays'; }
+    if (a.days.join() === '0,6') { return 'Weekends'; }
+    var o = [], i; for (i = 0; i < a.days.length; i++) { o.push(DAYS_LONG[a.days[i]].slice(0, 3)); } return o.join(' ');
+  }
+  function alarmWhen(a) { var p = a.t.split(':'); return time12(a.t) + (a.label ? ' \u00B7 ' + a.label : ''); }
+  function alarmMusText(a) { return a.mus && a.mus.k === 'radio' ? 'Radio: ' + a.mus.q : (a.mus && a.mus.k === 'spotify' ? 'Spotify: ' + a.mus.q : 'Beep'); }
+  function renderAlarms() {
+    var box = $('alarmlist'); if (!box) { return; }
+    box.innerHTML = '';
+    if (!alarms.length) { var e = document.createElement('div'); e.className = 'small muted'; e.textContent = 'No alarms. Say "wake me at 6:30 with bhajan radio".'; box.appendChild(e); }
+    var i;
+    for (i = 0; i < alarms.length; i++) {
+      (function (a, idx) {
+        var row = document.createElement('div'); row.className = 'srow alrow';
+        var l = document.createElement('div'); l.className = 'grow';
+        var b = document.createElement('b'); b.style.fontSize = '22px'; b.textContent = time12(a.t);
+        var s = document.createElement('div'); s.className = 'small muted'; s.textContent = (a.label ? a.label + ' \u00B7 ' : '') + alarmDaysText(a) + ' \u00B7 ' + alarmMusText(a);
+        l.appendChild(b); l.appendChild(s);
+        var sw = document.createElement('input'); sw.type = 'checkbox'; sw.checked = a.on !== false; sw.onchange = function () { a.on = this.checked; save('hub.alarms', alarms); };
+        var rm = document.createElement('button'); rm.type = 'button'; rm.textContent = 'Delete'; rm.style.minHeight = '34px'; rm.onclick = function () { alarms.splice(idx, 1); save('hub.alarms', alarms); renderAlarms(); };
+        row.appendChild(l); row.appendChild(sw); row.appendChild(rm); box.appendChild(row);
+      })(alarms[i], i);
+    }
+  }
+  function addAlarm(t, label, days, mus) {
+    alarms.push({ id: new Date().getTime(), t: t, label: label || '', days: days || [], mus: mus || { k: 'beep', q: '' }, on: true });
+    alarms.sort(function (a, b) { return a.t < b.t ? -1 : 1; });
+    save('hub.alarms', alarms); renderAlarms();
+  }
+  function stopAlarmSound() {
+    if (alarmBeepT) { window.clearInterval(alarmBeepT); alarmBeepT = 0; }
+    if (alarmMusic === 'radio') { try { radioStop(); } catch (e) { } }
+    if (alarmMusic === 'spotify') { try { spTransport('pause'); } catch (e2) { } }
+    alarmMusic = '';
+  }
+  function alarmDismiss(snooze) {
+    var ov = $('alarmov'); if (ov) { ov.style.display = 'none'; }
+    var a = alarmRing; alarmRing = null; stopAlarmSound();
+    if (snooze && a) {
+      var d = new Date(new Date().getTime() + 9 * 60000);
+      alarms.push({ id: new Date().getTime(), t: pad(d.getHours()) + ':' + pad(d.getMinutes()), label: 'Snooze', days: [], mus: a.mus, on: true, snooze: true });
+      save('hub.alarms', alarms); renderAlarms();
+      reply('Snoozed for nine minutes.', false);
+    }
+  }
+  function alarmFire(a) {
+    if (alarmRing) { return; }
+    alarmRing = a; wakeSS(); try { unlockAudio(); } catch (e) { }
+    var ov = $('alarmov'); $('alarmtime').textContent = time12(a.t); $('alarmlabel').textContent = a.label || 'Alarm'; ov.style.display = 'flex';
+    lastTouch = new Date().getTime();
+    var mus = a.mus || { k: 'beep' };
+    var greet = 'Good morning. It is ' + time12(a.t) + '.';
+    if (mus.k === 'radio' || mus.k === 'spotify') {
+      beep(2);
+      window.setTimeout(function () {
+        if (!alarmRing) { return; }
+        if (mus.k === 'radio') { alarmMusic = 'radio'; radioSearch(mus.q || 'bhajan', false); }
+        else { alarmMusic = 'spotify'; spSearchPlay(mus.q || 'good morning', null); }
+      }, 1500);
+    } else {
+      beep(3); alarmBeepT = window.setInterval(function () { beep(3); }, 3000);
+      window.setTimeout(function () { if (alarmRing === a && alarmBeepT) { alarmDismiss(false); } }, 5 * 60000);
+    }
+  }
+  function alarmTick() {
+    var n = new Date(), hm = pad(n.getHours()) + ':' + pad(n.getMinutes()), key = n.getDate() + hm, i;
+    for (i = 0; i < alarms.length; i++) {
+      var a = alarms[i];
+      if (a.on === false || a.t !== hm || alarmFired[a.id] === key) { continue; }
+      if (a.days && a.days.length) { var dd = false, j; for (j = 0; j < a.days.length; j++) { if (a.days[j] === n.getDay()) { dd = true; } } if (!dd) { continue; } }
+      alarmFired[a.id] = key;
+      if (!a.days || !a.days.length) { a.on = false; if (a.snooze) { alarms.splice(i, 1); } save('hub.alarms', alarms); renderAlarms(); }
+      alarmFire(a); return;
+    }
+  }
+  function parseDaysWord(t) {
+    if (/every ?day|daily/.test(t)) { return [0, 1, 2, 3, 4, 5, 6]; }
+    if (/week ?days?/.test(t)) { return [1, 2, 3, 4, 5]; }
+    if (/week ?ends?/.test(t)) { return [0, 6]; }
+    var out = [], i, names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    if (/\bevery\b/.test(t)) { for (i = 0; i < 7; i++) { if (t.indexOf(names[i]) !== -1) { out.push(i); } } }
+    return out;
+  }
+  function alarmMusicFrom(t) {
+    var m = /(?:with|and play|play|to)\s+(?:some\s+)?(.+?)(?:\s+radio)?(?:\s+on\s+(spotify|radio))?$/.exec(t);
+    if (!m) { return { k: 'beep', q: '' }; }
+    var q = m[1].replace(/\b(every ?day|weekdays?|weekends?|daily)\b/g, '').replace(/^\s+|\s+$/g, '');
+    if (!q || /^(an? )?(alarm|beep|sound)$/.test(q)) { return { k: 'beep', q: '' }; }
+    var onSp = m[2] === 'spotify' || /spotify/.test(t);
+    return { k: onSp ? 'spotify' : 'radio', q: q.replace(/\s+on spotify$/, '') };
+  }
+
+  /* ---- sleep sounds ---- */
+  var slCtx = null, slSrc = null, slGain = null, slNode = null, slTimerT = 0, slOn = false, slKind = '', slEnd = 0, slLast = load('hub.sleeplast', { k: 'white', m: 30 });
+  function slBuffer(kind) {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { return null; }
+    if (!slCtx) { slCtx = new AC(); }
+    if (slCtx.state === 'suspended') { slCtx.resume(); }
+    var len = slCtx.sampleRate * 4, buf = slCtx.createBuffer(1, len, slCtx.sampleRate), d = buf.getChannelData(0), i, last = 0, w;
+    for (i = 0; i < len; i++) {
+      w = Math.random() * 2 - 1;
+      if (kind === 'white' || kind === 'rain') { d[i] = w * 0.5; }
+      else { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+    }
+    return buf;
+  }
+  function sleepStop() {
+    slOn = false;
+    if (slTimerT) { window.clearTimeout(slTimerT); slTimerT = 0; }
+    var ov = $('sleepov'); if (ov) { ov.style.display = 'none'; }
+    try { if (slGain) { slGain.gain.setValueAtTime(slGain.gain.value, slCtx.currentTime); slGain.gain.linearRampToValueAtTime(0, slCtx.currentTime + 1.2); } } catch (e) { }
+    var s = slSrc, g = slGain; slSrc = null; slGain = null;
+    window.setTimeout(function () { try { if (s) { s.stop(); } } catch (e2) { } }, 1400);
+    try { radioStop(); } catch (e3) { }
+    if ($('slmsg')) { say('slmsg', 'Stopped.', ''); }
+  }
+  function sleepStart(kind, mins) {
+    sleepStop(); slOn = true; slKind = kind; slLast = { k: kind, m: mins }; save('hub.sleeplast', slLast);
+    wakeSS();
+    if (kind === 'lullaby') { slOn = true; radioSearch('lullaby', false); }
+    else if (kind === 'spotify') { spSearchPlay('lullaby for babies', null); }
+    else {
+      var b = slBuffer(kind === 'ocean' ? 'brown' : (kind === 'brown' ? 'brown' : 'white')); if (!b) { say('slmsg', 'Sound is not available here.', true); return; }
+      slSrc = slCtx.createBufferSource(); slSrc.buffer = b; slSrc.loop = true;
+      slGain = slCtx.createGain(); slGain.gain.value = 0;
+      var node = slSrc;
+      if (kind === 'rain') { var hp = slCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; var lp = slCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000; node.connect(hp); hp.connect(lp); node = lp; }
+      if (kind === 'ocean') { var lfo = slCtx.createOscillator(), lg = slCtx.createGain(); lfo.frequency.value = 0.1; lg.gain.value = 0.35; lfo.connect(lg); lg.connect(slGain.gain); lfo.start(); }
+      node.connect(slGain); slGain.connect(slCtx.destination);
+      slSrc.start(0);
+      var vol = +($('slvol') ? $('slvol').value : 0.6);
+      slGain.gain.linearRampToValueAtTime(kind === 'ocean' ? vol * 0.6 : vol, slCtx.currentTime + 3);
+    }
+    if (mins > 0) { slEnd = new Date().getTime() + mins * 60000; slTimerT = window.setTimeout(sleepStop, mins * 60000); } else { slEnd = 0; }
+    $('sleepov').style.display = 'flex'; sleepClock();
+    say('slmsg', 'Playing ' + kind + (mins ? ' for ' + mins + ' minutes.' : '.'), 'ok');
+  }
+  function sleepClock() {
+    if (!slOn) { return; }
+    var d = new Date(), h = d.getHours() % 12; if (h === 0) { h = 12; }
+    $('slclock').textContent = h + ':' + pad(d.getMinutes());
+    window.setTimeout(sleepClock, 20000);
+  }
+  function setSlVol(v) { try { if (slGain) { slGain.gain.value = v; } } catch (e) { } }
+
+  /* ---- timers: remaining + home pill ---- */
+  function timerLeft() {
+    var best = null, i; for (i = 0; i < timers.length; i++) { if (!timers[i].done && (!best || timers[i].end < best.end)) { best = timers[i]; } }
+    return best;
+  }
+  function timerSentence() {
+    var t = timerLeft(); if (!t) { return 'You have no timers running.'; }
+    var s = Math.max(0, Math.ceil((t.end - new Date().getTime()) / 1000));
+    return speakDur(s) + ' left on your ' + speakDur(t.secs) + ' timer.';
+  }
+  function updateTimerPill() {
+    var p = $('tmrpill'); if (!p) { return; }
+    var t = timerLeft();
+    if (!t) { p.style.display = 'none'; return; }
+    var s = Math.max(0, Math.ceil((t.end - new Date().getTime()) / 1000));
+    p.style.display = 'flex'; $('tmrtxt').textContent = fmtDur(s);
+  }
+  function initTmrPill() {
+    var row = $('pillrow'); if (!row || $('tmrpill')) { return; }
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'tmrpill'; b.className = 'netpill tmrpill'; b.setAttribute('aria-label', 'Timer');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg><span id="tmrtxt"></span>';
+    b.style.display = 'none'; b.onclick = function () { openSheet('timers'); };
+    row.appendChild(b);
+    window.setInterval(updateTimerPill, 1000);
+  }
+
+  /* ---- shopping list voice + hub tile ---- */
+  function listWords(key) {
+    var items = lists[key] || [], out = [], i;
+    for (i = 0; i < items.length; i++) { if (!items[i].done) { out.push(items[i].t); } }
+    return out;
+  }
+  function listRead(key) {
+    var w = listWords(key), nm = key === 'shopping' ? 'shopping list' : 'to-do list';
+    if (!w.length) { return 'Your ' + nm + ' is empty.'; }
+    return 'Your ' + nm + ' has ' + w.length + (w.length === 1 ? ' item: ' : ' items: ') + w.join(', ') + '.';
+  }
+  function renderShopTile() {
+    var b = $('shopitems'); if (!b) { return; }
+    var w = listWords('shopping'); b.innerHTML = '';
+    if (!w.length) { b.textContent = 'Empty \u2014 say "add milk to the shopping list".'; b.className = 'small muted'; return; }
+    b.className = '';
+    var i; for (i = 0; i < w.length && i < 5; i++) { var d = document.createElement('div'); d.className = 'shopi'; d.textContent = '\u2022 ' + w[i]; b.appendChild(d); }
+    if (w.length > 5) { var m = document.createElement('div'); m.className = 'small muted'; m.textContent = '+' + (w.length - 5) + ' more'; b.appendChild(m); }
+  }
+
+  /* ---- commute ---- */
+  var cm = load('hub.commute', { key: '', home: '', work: '', hl: null, wl: null }), cmLast = null;
+  function cmGeocode(addr, cb) {
+    httpReq('GET', 'https://api.tomtom.com/search/2/geocode/' + encodeURIComponent(addr) + '.json?limit=1&key=' + encodeURIComponent(cm.key), {}, '', function (st, t) {
+      var j = null; try { j = JSON.parse(t); } catch (e) { }
+      if (st === 200 && j && j.results && j.results[0]) { cb(j.results[0].position); } else { cb(null); }
+    });
+  }
+  function cmRoute(a, b, cb) {
+    var url = 'https://api.tomtom.com/routing/1/calculateRoute/' + a.lat + ',' + a.lon + ':' + b.lat + ',' + b.lon + '/json?traffic=true&departAt=now&key=' + encodeURIComponent(cm.key);
+    httpReq('GET', url, {}, '', function (st, t) {
+      var j = null; try { j = JSON.parse(t); } catch (e) { }
+      if (st === 200 && j && j.routes && j.routes[0]) { cb(j.routes[0].summary); } else { cb(null, st); }
+    });
+  }
+  function cmEnsure(cb) {
+    if (!cm.key || !cm.home || !cm.work) { cb(false, 'Add your TomTom key, home and work address in Settings first.'); return; }
+    function haveW() { cb(true); }
+    function needW() { if (cm.wl) { haveW(); return; } cmGeocode(cm.work, function (p) { if (!p) { cb(false, 'I could not find your work address.'); return; } cm.wl = p; save('hub.commute', cm); haveW(); }); }
+    if (cm.hl) { needW(); return; }
+    cmGeocode(cm.home, function (p) { if (!p) { cb(false, 'I could not find your home address. Check the TomTom key and address.'); return; } cm.hl = p; save('hub.commute', cm); needW(); });
+  }
+  function cmSentence(toWork, cb) {
+    cmEnsure(function (ok, msg) {
+      if (!ok) { cb(msg); return; }
+      var a = toWork ? cm.hl : cm.wl, b = toWork ? cm.wl : cm.hl;
+      cmRoute(a, b, function (sm, st) {
+        if (!sm) { cb('I could not get traffic right now.'); return; }
+        var mins = Math.round(sm.travelTimeInSeconds / 60), dl = Math.round((sm.trafficDelayInSeconds || 0) / 60), mi = (sm.lengthInMeters / 1609.34).toFixed(1);
+        var s = 'Driving to ' + (toWork ? 'work' : 'home') + ' takes about ' + mins + ' minutes' + (dl >= 3 ? ', with ' + dl + ' minutes of traffic delay.' : ', and traffic is light.');
+        cmLast = s; cb(s);
+      });
+    });
+  }
+
+  /* ---- cloud photo frame (Google Drive folder) ---- */
+  var cph = load('hub.cloudph', { folder: '', key: '', ids: [], at: 0 });
+  function driveFolderId(v) { var m = /folders\/([A-Za-z0-9_\-]+)/.exec(v) || /[?&]id=([A-Za-z0-9_\-]+)/.exec(v); return m ? m[1] : v.replace(/[^A-Za-z0-9_\-]/g, ''); }
+  function cloudLoad(cb) {
+    if (!cph.folder || !cph.key) { if (cb) { cb(0, 'Add the Drive folder link and API key first.'); } return; }
+    var q = "'" + cph.folder + "' in parents and mimeType contains 'image/' and trashed=false";
+    var url = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) + '&fields=files(id)&pageSize=1000&key=' + encodeURIComponent(cph.key);
+    httpReq('GET', url, {}, '', function (st, t) {
+      var j = null; try { j = JSON.parse(t); } catch (e) { }
+      if (st === 200 && j && j.files) {
+        var ids = [], i; for (i = 0; i < j.files.length; i++) { ids.push(j.files[i].id); }
+        for (i = ids.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), x = ids[i]; ids[i] = ids[k]; ids[k] = x; }
+        cph.ids = ids; cph.at = new Date().getTime(); save('hub.cloudph', cph);
+        if (cb) { cb(ids.length, ''); }
+      } else if (cb) { cb(0, st === 403 || st === 400 ? 'Google refused it (' + st + '). Check the API key, and that Drive API is enabled.' : (st === 404 ? 'Folder not found. Share it as "Anyone with the link".' : 'Could not reach Google Drive (' + st + ').')); }
+    });
+  }
+  var cloudN = 0, ssNextUrl0 = ssNextUrl;
+  ssNextUrl = function () {
+    if (ssCfg.src === 'cloud' && cph.ids && cph.ids.length) {
+      cloudN = (cloudN + 1) % cph.ids.length;
+      return 'https://lh3.googleusercontent.com/d/' + cph.ids[cloudN] + '=w1600';
+    }
+    return ssNextUrl0();
+  };
+  function initCloud() {
+    if (!$('cphfolder')) { return; }
+    $('cphfolder').value = cph.folder; $('cphkey').value = cph.key;
+    $('cphsave').onclick = function () {
+      cph.folder = driveFolderId($('cphfolder').value.replace(/\s/g, '')); cph.key = $('cphkey').value.replace(/\s/g, ''); save('hub.cloudph', cph);
+      say('cphmsg', 'Loading photos...', '');
+      cloudLoad(function (n, err) {
+        if (n) { ssCfg.src = 'cloud'; save('hub.ss', ssCfg); if ($('sssrc')) { $('sssrc').value = 'cloud'; } say('cphmsg', 'Found ' + n + ' photos. The photo frame now uses them.', 'ok'); } else { say('cphmsg', err || 'No photos found in that folder.', true); }
+      });
+    };
+    $('cphshow').onclick = function () { if (ssCfg.src === 'cloud' && !(cph.ids && cph.ids.length)) { cloudLoad(function () { startSS(); }); } else { startSS(); } closeSheet(); };
+    $('ssclock').value = ssCfg.clock || 'full';
+    $('ssclock').onchange = function () { ssCfg.clock = this.value; save('hub.ss', ssCfg); applySsClock(); };
+    applySsClock();
+    if (ssCfg.src === 'cloud' && (!cph.at || new Date().getTime() - cph.at > 86400000)) { window.setTimeout(function () { cloudLoad(); }, 4000); }
+  }
+  function applySsClock() { var c = ssCfg.clock || 'full'; $('ss').setAttribute('data-clock', c); }
+
+  /* ---- language ---- */
+  var lang = load('hub.lang', { reply: 'auto' });
+  function hindiOk() { try { return !!(NATIVE && NATIVE.hasHindi && NATIVE.hasHindi()); } catch (e) { return false; } }
+  function langHint() {
+    if (lang.reply === 'hi') { return ' Always reply in Hindi using Devanagari script, with simple everyday words.'; }
+    if (lang.reply === 'en') { return ''; }
+    return ' If the person writes or speaks Hindi (including Hindi written in English letters), reply in Hindi using Devanagari script. Otherwise reply in English.';
+  }
+
+  /* ---- voice commands ---- */
+  function phase23Command(raw) {
+    var t = normT(raw), m;
+    if (alarmRing && /^(?:stop|dismiss|off|turn off|stop the alarm|okay|ok|enough|quiet)$/.test(t)) { alarmDismiss(false); reply('Alarm stopped.', false); return true; }
+    if (alarmRing && /^snooze/.test(t)) { alarmDismiss(true); return true; }
+    if (slOn && /^(?:stop|turn off|stop (?:the )?(?:sound|sounds|noise|music)|stop sleep(?: mode)?)$/.test(t)) { sleepStop(); reply('Okay, goodnight.', false); return true; }
+    /* alarms */
+    if (/^(?:cancel|delete|remove|turn off|clear) (?:all |my |the )?alarms?$/.test(t)) { var n = alarms.length; alarms = []; save('hub.alarms', alarms); renderAlarms(); reply(n ? 'Alarms cleared.' : 'You have no alarms.', false); return true; }
+    if (/^(?:what|which|any|list|show)(?: are| is)?(?: my| the)? alarms?(?: do i have| set| are set)?$|^do i have (?:an |any )?alarms?$/.test(t)) {
+      var on = [], i; for (i = 0; i < alarms.length; i++) { if (alarms[i].on !== false) { on.push(time12(alarms[i].t) + (alarms[i].days && alarms[i].days.length ? ' ' + alarmDaysText(alarms[i]).toLowerCase() : '')); } }
+      reply(on.length ? 'You have ' + on.length + (on.length > 1 ? ' alarms: ' : ' alarm: ') + on.join(', ') + '.' : 'You have no alarms set.', false); return true;
+    }
+    m = /^(?:wake me(?: up)?|set (?:an |my |the )?alarm|alarm|set (?:a |an )?(?:morning )?alarm)(?: for| at| to)? (.+)$/.exec(t);
+    if (m) {
+      var tm = parseAlarmTime(m[1]);
+      if (!tm) { reply('What time? Say, wake me at 6:30 a.m.', false); return true; }
+      var days = parseDaysWord(t), mus = alarmMusicFrom(m[1].replace(/^\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?\s*/, ''));
+      addAlarm(tm, '', days, mus);
+      reply('Alarm set for ' + time12(tm) + (days.length ? ', ' + alarmDaysText({ days: days }).toLowerCase() : '') + (mus.k !== 'beep' ? ', with ' + mus.q + (mus.k === 'spotify' ? ' on Spotify' : ' radio') : '') + '.', false);
+      return true;
+    }
+    /* timers */
+    if (/^(?:how (?:much )?(?:time|long)(?: is)? (?:left|remaining|is left)(?: on| for)?(?: the| my)?(?: timer)?|how much time is left|time left|timer status|check (?:the |my )?timer)$/.test(t) || /^how long is (?:left )?(?:on|for) (?:the |my )?timer$/.test(t)) { reply(timerSentence(), false); return true; }
+    /* lists */
+    m = /^(?:what(?:s| is| are) on|what do i have on|read|read out|read me|show|open) (?:my |the |our )?(shopping|grocery|groceries|to ?do|todo|task)s?(?: list)?$/.exec(t);
+    if (m) { var key = /shop|groc/.test(m[1]) ? 'shopping' : 'todo'; activeList = key; renderList(); reply(listRead(key), false); return true; }
+    m = /^(?:clear|empty|delete) (?:my |the |our )?(shopping|grocery|to ?do|todo)(?: list)?$/.exec(t);
+    if (m) { var k2 = /shop|groc/.test(m[1]) ? 'shopping' : 'todo'; lists[k2] = []; save('hub.lists', lists); renderList(); renderShopTile(); reply('Cleared your ' + (k2 === 'shopping' ? 'shopping' : 'to-do') + ' list.', false); return true; }
+    /* sleep */
+    if (/^(?:good night|goodnight|good night motu|night night|sleep mode|start sleep mode|bedtime|put (?:the )?baby to sleep)$/.test(t)) {
+      openSheet('alarms'); reply('Good night. Playing ' + (slLast.k === 'lullaby' ? 'lullabies' : slLast.k.replace('white', 'soft white noise') + ' sounds') + ' for ' + (slLast.m || 30) + ' minutes.', false);
+      window.setTimeout(function () { closeSheet(); sleepStart(slLast.k === 'spotify' ? 'white' : slLast.k, slLast.m || 30); }, 3500); return true;
+    }
+    m = /^(?:play |start )?(white noise|brown noise|rain|rain sounds|ocean|ocean sounds|waves|lullaby|lullabies|baby lullabies|sleep sounds)(?: for (\d+) (?:minutes?|hours?))?$/.exec(t);
+    if (m) {
+      var kd = /white/.test(m[1]) ? 'white' : (/brown/.test(m[1]) ? 'brown' : (/rain/.test(m[1]) ? 'rain' : (/ocean|waves/.test(m[1]) ? 'ocean' : (/lullab/.test(m[1]) ? 'lullaby' : slLast.k))));
+      var mi = m[2] ? +m[2] * (/hour/.test(t) ? 60 : 1) : 30;
+      reply('Okay.', false); window.setTimeout(function () { sleepStart(kd, mi); }, 1200); return true;
+    }
+    if (/^(?:open |show )?(?:the )?(?:alarms?|sleep)(?: sounds)?$/.test(t)) { openSheet('alarms'); return true; }
+    /* photo frame */
+    if (/^(?:photo frame|show (?:the )?photos|start (?:the )?(?:photo frame|slideshow)|slideshow|show (?:family )?pictures)$/.test(t)) { reply('Starting the photo frame.', false); window.setTimeout(function () { closeSheet(); startSS(); }, 1500); return true; }
+    /* commute */
+    m = /^(?:how(?:s| is) (?:the )?traffic(?: to| going to| on the way to)? ?(work|home|the office)?|how long(?: is| will it take)?(?: the| my)? (?:commute|drive)(?: to)? ?(work|home)?|traffic(?: to)? ?(work|home)?|commute)$/.exec(t);
+    if (m) {
+      var tw = !/home/.test(t); reply('Checking traffic.', false, true);
+      cmSentence(tw, function (s) { reply(s, false); });
+      return true;
+    }
+    /* language */
+    if (/^(?:speak|talk|reply|answer)(?: to me)? in hindi$|^hindi (?:mode|me bolo|mein bolo)$/.test(t)) { lang.reply = 'hi'; save('hub.lang', lang); syncLang(); reply('Okay, I will reply in Hindi.', false); return true; }
+    if (/^(?:speak|talk|reply|answer)(?: to me)? in english$|^english mode$/.test(t)) { lang.reply = 'en'; save('hub.lang', lang); syncLang(); reply('Okay, English it is.', false); return true; }
+    return false;
+  }
+  function syncLang() { if ($('langsel')) { $('langsel').value = lang.reply; } }
+
+  function initPhase23() {
+    renderAlarms(); initTmrPill(); renderShopTile(); initCloud(); syncLang();
+    window.setInterval(alarmTick, 5000);
+    window.setInterval(function () { var hh = new Date().getHours(); if (cm.key && cm.home && cm.work && hh >= 5 && hh < 11) { cmSentence(true, function () { }); } }, 15 * 60000);
+    window.setTimeout(function () { var hh = new Date().getHours(); if (cm.key && cm.home && cm.work && hh >= 5 && hh < 11) { cmSentence(true, function () { }); } }, 8000);
+    window.setInterval(renderShopTile, 15000);
+    $('alarmstop').onclick = function () { alarmDismiss(false); };
+    $('alarmsnooze').onclick = function () { alarmDismiss(true); };
+    $('sleepstop').onclick = function () { sleepStop(); };
+    $('alsave').onclick = function () {
+      var tm = $('altime').value; if (!tm) { say('almsg', 'Pick a time.', true); return; }
+      var dv = $('aldays').value, days = dv === 'daily' ? [0, 1, 2, 3, 4, 5, 6] : (dv === 'weekdays' ? [1, 2, 3, 4, 5] : (dv === 'weekends' ? [0, 6] : []));
+      var mk = $('almus').value, q = $('alq').value.replace(/^\s+|\s+$/g, '');
+      addAlarm(tm, $('allabel').value, days, mk === 'beep' || !q ? { k: 'beep', q: '' } : { k: mk, q: q });
+      say('almsg', 'Alarm saved for ' + time12(tm) + '.', 'ok');
+    };
+    $('altest').onclick = function () { alarmFire({ id: 0, t: pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()), label: 'Test', days: [], mus: { k: 'beep', q: '' } }); };
+    var sb = document.querySelectorAll('[data-sl]'), i;
+    for (i = 0; i < sb.length; i++) { sb[i].onclick = function () { sleepStart(this.getAttribute('data-sl'), +$('slmins').value); }; }
+    $('slvol').oninput = function () { setSlVol(+this.value); };
+    $('langsel').onchange = function () { lang.reply = this.value; save('hub.lang', lang); };
+    $('langtest').onclick = function () {
+      if (!hindiOk()) { say('langmsg', 'This device has no Hindi voice, so Hindi replies will show on screen only. Install a Hindi voice in Android Settings > Text-to-speech.', true); }
+      speak('\u0928\u092E\u0938\u094D\u0924\u0947! \u092E\u0948\u0902 \u0928\u094B\u0935\u093E \u0939\u0942\u0901\u0964');
+    };
+    $('cmsave').onclick = function () {
+      cm.key = $('cmkey').value.replace(/\s/g, ''); cm.home = $('cmhome').value.replace(/^\s+|\s+$/g, ''); cm.work = $('cmwork').value.replace(/^\s+|\s+$/g, ''); cm.hl = null; cm.wl = null; save('hub.commute', cm);
+      say('cmmsg', 'Checking...', '');
+      cmSentence(true, function (s) { say('cmmsg', s, /could not|first/.test(s) ? true : 'ok'); });
+    };
+    $('cmkey').value = cm.key; $('cmhome').value = cm.home; $('cmwork').value = cm.work;
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -4512,6 +4957,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initNet();
   initStocks();
   initStw();
+  initPhase23();
   initHome();
   initSpw();
   initNow();

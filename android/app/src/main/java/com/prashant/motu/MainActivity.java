@@ -74,6 +74,8 @@ public class MainActivity extends Activity {
     private SpeechService voskSvc;
     private boolean voskLoading = false;
     private TextToSpeech tts;
+    private android.speech.tts.Voice enVoice = null;
+    private boolean hiActive = false;
     private boolean ttsOk = false;
     private String ttsEngine = "none";
     private final ArrayList<String> ttsQueue = new ArrayList<String>();
@@ -297,7 +299,7 @@ public class MainActivity extends Activity {
                                 if (vv.getFeatures() != null && vv.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) { continue; }
                                 if (best == null || vv.getQuality() > best.getQuality()) { best = vv; }
                             }
-                            if (best != null) { tts.setVoice(best); }
+                            if (best != null) { tts.setVoice(best); enVoice = best; }
                             tts.setSpeechRate(0.92f);
                             tts.setPitch(1.0f);
                         } catch (Exception e) { }
@@ -706,6 +708,22 @@ public class MainActivity extends Activity {
                 if (tts == null) { return; }
                 Bundle p = new Bundle();
                 p.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+                if (hiActive) { try { tts.setLanguage(Locale.US); if (enVoice != null) { tts.setVoice(enVoice); } } catch (Exception e) { } hiActive = false; }
+                int r = tts.speak(text, TextToSpeech.QUEUE_FLUSH, p, id);
+                if (r != TextToSpeech.SUCCESS) { js("window.__motuTTS&&window.__motuTTS.done(" + JSONObject.quote(id) + ");"); }
+            } });
+        }
+        @JavascriptInterface
+        public boolean hasHindi() {
+            try { return tts != null && tts.isLanguageAvailable(new Locale("hi", "IN")) >= TextToSpeech.LANG_AVAILABLE; } catch (Exception e) { return false; }
+        }
+        @JavascriptInterface
+        public void speakLang(final String text, final String id, final String lg) {
+            runOnUiThread(new Runnable() { public void run() {
+                if (tts == null) { return; }
+                Bundle p = new Bundle();
+                p.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+                try { int lr = tts.setLanguage(new Locale(lg, "IN")); hiActive = true; if (lr < TextToSpeech.LANG_AVAILABLE) { js("window.__motuTTS&&window.__motuTTS.done(" + JSONObject.quote(id) + ");"); return; } } catch (Exception e) { }
                 int r = tts.speak(text, TextToSpeech.QUEUE_FLUSH, p, id);
                 if (r != TextToSpeech.SUCCESS) { js("window.__motuTTS&&window.__motuTTS.done(" + JSONObject.quote(id) + ");"); }
             } });
