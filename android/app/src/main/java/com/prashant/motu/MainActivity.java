@@ -211,6 +211,8 @@ public class MainActivity extends Activity {
 
     private void killRecognizer() {
         running = false; cloudRun = false;
+        Thread ct = cloudTh;
+        if (ct != null && ct.isAlive() && Thread.currentThread() != ct) { try { ct.join(600); } catch (Exception e) { } }
         if (voskSvc != null) { try { voskSvc.cancel(); voskSvc.shutdown(); } catch (Exception e) { } voskSvc = null; }
         h.removeCallbacksAndMessages(null);
         if (sr != null) {
@@ -423,6 +425,7 @@ public class MainActivity extends Activity {
 
 
     private volatile boolean micBusy = false;
+    private volatile Thread cloudTh = null;
     private volatile int cloudGen = 0;
     private volatile long wakeBlockedUntil = 0;
     private volatile boolean wakeTx = false;
@@ -450,15 +453,17 @@ public class MainActivity extends Activity {
         cloudRun = true;
         final int gen = ++cloudGen;
         new Thread(new Runnable() { public void run() {
+            cloudTh = Thread.currentThread();
             android.media.AudioRecord ar = null;
             boolean fail = false;
             try {
                 waitMic();
+                if (gen != cloudGen) { micBusy = false; return; }
                 int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
                 ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 8192));
                 if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) { throw new RuntimeException("audio"); }
                 ar.startRecording();
-                js("window.__motuSR.onstart();");
+                if (gen == cloudGen) { js("window.__motuSR.onstart();"); }
                 short[] chunk = new short[1600];
                 java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
                 java.util.LinkedList<byte[]> pre = new java.util.LinkedList<byte[]>();
@@ -511,10 +516,12 @@ public class MainActivity extends Activity {
         cloudRun = true;
         final int mygen = ++cloudGen;
         new Thread(new Runnable() { public void run() {
+            cloudTh = Thread.currentThread();
             android.media.AudioRecord ar = null;
             boolean fell = false;
             try {
                 waitMic();
+                if (mygen != cloudGen) { micBusy = false; return; }
                 int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
                 ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 8192));
                 if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) { throw new RuntimeException("audio"); }
@@ -524,7 +531,7 @@ public class MainActivity extends Activity {
                 java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
                 java.util.LinkedList<byte[]> pre = new java.util.LinkedList<byte[]>();
                 long t0 = System.currentTimeMillis(), lastVoice = 0, startVoice = 0; double floor = 0; int cal = 0; boolean speech = false;
-                while (cloudRun && running) {
+                while (cloudRun && running && mygen == cloudGen) {
                     int n = ar.read(chunk, 0, chunk.length); if (n <= 0) { continue; }
                     double sum = 0; for (int i = 0; i < n; i++) { sum += (double) chunk[i] * chunk[i]; }
                     double rms = Math.sqrt(sum / n);
@@ -544,7 +551,7 @@ public class MainActivity extends Activity {
                 }
                 try { ar.stop(); } catch (Exception e) { }
                 ar.release(); ar = null; micBusy = false;
-                if (!cloudRun || !running) { return; }
+                if (!cloudRun || !running || mygen != cloudGen) { return; }
                 if (!speech || pcm.size() < 6400) { cloudRun = false; running = false; js("window.__motuSR.onerror('no-speech');window.__motuSR.onend();"); return; }
                 js("var hh=document.getElementById('heard');if(hh){hh.textContent='Thinking...';}");
                 String txt = cloudTranscribe(wavOf(pcm.toByteArray()));
