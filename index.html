@@ -914,7 +914,7 @@ button.big{font-size:22px;padding:16px 30px;min-height:64px}
  <p class="small muted">The Portal's built-in voice sounds robotic. For a much more human voice, paste an OpenAI API key (platform.openai.com &rarr; API keys, with a few dollars of credit). Motu sends only the text it is about to say. If it fails, the built-in voice is used.</p>
  <input id="voicekey" type="text" placeholder="OpenAI API key (sk-...)" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="OpenAI key">
  <select id="voicepick" aria-label="Voice" style="margin-bottom:6px"><option value="nova">Nova (warm, female)</option><option value="shimmer">Shimmer (soft, female)</option><option value="coral">Coral (friendly, female)</option><option value="alloy">Alloy (neutral)</option><option value="onyx">Onyx (deep, male)</option><option value="echo">Echo (male)</option></select>
- <label class="row" style="gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sttcloud"><span><b>Smart listening</b><br><span class="small muted">Sends what you say after &ldquo;Hi Motu&rdquo; to a cloud speech service. Much better for accents, song and artist names. Uses your OpenAI key if saved, otherwise the Google key from Photo frame settings.</span></span></label>
+ <div class="small muted" style="margin-top:10px">Free listening: get a key at console.groq.com (no card needed), paste it here.</div><div class="row" style="gap:8px;margin:6px 0"><input id="groqkey" type="password" placeholder="Groq API key (free)" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Groq key"><button type="button" id="groqsave" class="primary">Save</button></div><label class="row" style="gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sttcloud"><span><b>Smart listening</b><br><span class="small muted">Sends what you say after &ldquo;Hi Motu&rdquo; to a cloud speech service. Much better for accents, song and artist names. Uses the free Groq key if saved, else your OpenAI key, else the Google key from Photo frame settings.</span></span></label>
 <div class="row" style="gap:8px"><button type="button" id="voicesave" class="primary">Save</button><button type="button" id="voicetest">Test voice</button><button type="button" id="voiceoff" class="ghost">Turn off</button></div>
  <div class="msg" id="voicemsg"></div></section></div>
  <div class="panel" id="p-alarms"><section class="card" aria-label="Alarms"><h2>Alarms</h2>
@@ -5081,7 +5081,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function syncStt() {
     try {
       if (!window.MotuNative) { return; }
-      if (scfg.on && vcfg.key && window.MotuNative.setCloudStt2) { window.MotuNative.setCloudStt2('openai', vcfg.key); }
+      if (scfg.on && scfg.groq && window.MotuNative.setCloudStt2) { window.MotuNative.setCloudStt2('groq', scfg.groq); }
+      else if (scfg.on && vcfg.key && window.MotuNative.setCloudStt2) { window.MotuNative.setCloudStt2('openai', vcfg.key); }
       else if (scfg.on && cph.key && window.MotuNative.setCloudStt2) { window.MotuNative.setCloudStt2('google', cph.key); }
       else if (window.MotuNative.setCloudStt) { window.MotuNative.setCloudStt(''); }
     } catch (e) { }
@@ -5089,7 +5090,15 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function initStt() {
     var cb = $('sttcloud'); if (!cb) { return; }
     cb.checked = !!scfg.on;
-    cb.onchange = function () { scfg.on = this.checked; save('hub.stt', scfg); syncStt(); syncStt(); say('voicemsg', this.checked ? (vcfg.key ? 'Smart listening on (OpenAI).' : (cph.key ? 'Smart listening on (Google). Enable Cloud Speech-to-Text API in your Google project.' : 'Add an OpenAI key above, or a Google key in Photo frame settings, first.')) : 'Smart listening off. Using offline recognition.', (vcfg.key || cph.key) || !this.checked ? 'ok' : true); };
+    cb.onchange = function () { scfg.on = this.checked; save('hub.stt', scfg); syncStt(); syncStt(); say('voicemsg', this.checked ? (scfg.groq ? 'Smart listening on (Groq, free).' : vcfg.key ? 'Smart listening on (OpenAI).' : (cph.key ? 'Smart listening on (Google). Enable Cloud Speech-to-Text API in your Google project.' : 'Add an OpenAI key above, or a Google key in Photo frame settings, first.')) : 'Smart listening off. Using offline recognition.', (scfg.groq || vcfg.key || cph.key) || !this.checked ? 'ok' : true); };
+    $('groqkey').value = scfg.groq ? '********' : '';
+    $('groqsave').onclick = function () {
+      var v = $('groqkey').value.replace(/\s/g, '');
+      if (v && v !== '********') { scfg.groq = v; scfg.on = true; $('sttcloud').checked = true; }
+      else if (!v) { scfg.groq = ''; }
+      save('hub.stt', scfg); $('groqkey').value = scfg.groq ? '********' : ''; syncStt();
+      say('voicemsg', scfg.groq ? 'Groq key saved. Smart listening is on (free).' : 'Groq key removed.', 'ok');
+    };
     $('voicesave').addEventListener('click', function () { window.setTimeout(syncStt, 200); });
     $('voiceoff').addEventListener('click', function () { window.setTimeout(syncStt, 200); });
     syncStt(); window.setTimeout(syncStt, 3000);

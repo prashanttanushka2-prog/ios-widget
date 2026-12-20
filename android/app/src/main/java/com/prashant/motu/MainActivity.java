@@ -396,13 +396,14 @@ public class MainActivity extends Activity {
         java.net.HttpURLConnection c = null;
         try {
             String bd = "----motu" + System.currentTimeMillis();
-            c = (java.net.HttpURLConnection) new java.net.URL("https://api.openai.com/v1/audio/transcriptions").openConnection();
+            boolean gq = "groq".equals(cloudProv);
+            c = (java.net.HttpURLConnection) new java.net.URL(gq ? "https://api.groq.com/openai/v1/audio/transcriptions" : "https://api.openai.com/v1/audio/transcriptions").openConnection();
             c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(8000); c.setReadTimeout(20000);
             c.setRequestProperty("Authorization", "Bearer " + cloudKey);
             c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + bd);
             java.io.OutputStream o = c.getOutputStream();
             String prompt = "Voice commands for a home assistant called Motu. Examples: Hi Motu. Play ghazal on Spotify. Play bhajan radio. Play Arijit Singh. Play Jagjit Singh ghazals. Remind me to call mom tomorrow at five thirty pm. Set an alarm for six thirty. Set a timer for ten minutes. Add milk to the shopping list. How is traffic to work? Good night.";
-            String[][] f = {{"model", "whisper-1"}, {"language", "en"}, {"response_format", "text"}, {"temperature", "0"}, {"prompt", prompt}};
+            String[][] f = {{"model", gq ? "whisper-large-v3-turbo" : "whisper-1"}, {"language", "en"}, {"response_format", "text"}, {"temperature", "0"}, {"prompt", prompt}};
             for (String[] kv : f) { o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"" + kv[0] + "\"\r\n\r\n" + kv[1] + "\r\n").getBytes("UTF-8")); }
             o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes());
             o.write(wav); o.write(("\r\n--" + bd + "--\r\n").getBytes()); o.flush(); o.close();
