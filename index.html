@@ -800,6 +800,32 @@ html[data-ui=soft] .tile,html[data-ui=soft] .glance .tile,html[data-ui=soft] .gl
 html[data-ui=soft] #gohome{color:var(--stx)!important}
 html[data-ui=soft] .dock button span{color:var(--smu)!important}
 html[data-ui=soft] button.primary,html[data-ui=soft] button.primary *{color:var(--sac)!important}
+
+.dock button[data-sheet=planner] svg{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(135deg,#ffb45a,#e8643c)!important}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.bn{margin:0!important;border-radius:24px;padding:14px 16px}
+.bn input[type=text],.bn textarea{min-height:38px;font-size:15px}
+.bh{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:11px;letter-spacing:.1em}
+.bi{width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px}
+.wrow{display:flex;align-items:flex-end;gap:14px}
+.glass{width:44px;height:64px;border:2px solid rgba(255,255,255,.35);border-top:0;border-radius:4px 4px 12px 12px;position:relative;overflow:hidden}
+.glass .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#cfe1ff,#8fb2ff);transition:height .5s cubic-bezier(.3,1.2,.5,1);height:0}
+.big3{font-size:44px;font-weight:700;line-height:1;margin:6px 0}.big3 small{font-size:16px;opacity:.6;font-weight:600;margin-left:4px}
+.dots{display:flex;gap:4px;margin:6px 0 10px}.dots b{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.14)}.dots b.on{background:#8fa4ff}
+.rb{min-width:44px;padding:8px 14px}.rb.acc{background:#8fa4ff;color:#101030}
+.bars{display:flex;gap:10px;align-items:flex-end;height:90px;margin-top:10px}.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bc u{display:block;width:100%;max-width:26px;border-radius:7px;background:#b9a88a;min-height:6px;transition:height .5s cubic-bezier(.3,1.2,.5,1)}.bc u.now{background:#dfe6ff}.bc span{font-size:10px;opacity:.55;margin-top:4px}
+.hrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
+.ck{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35);flex:none;transition:all .25s;cursor:pointer}.ck.on{background:#8fa4ff;border-color:#8fa4ff;box-shadow:inset 0 0 0 5px #1a1d3a}
+.hrow a,.srow2 a{opacity:.4;padding:4px 8px;cursor:pointer;font-size:18px}
+.tin{flex:1;background:transparent!important;border:0!important;box-shadow:none!important;padding:6px 4px!important}
+.srow2{display:flex;align-items:center;gap:12px;padding:8px 0}.sn{font-size:34px;font-weight:700;min-width:44px}
+html[data-ui=soft] .bi,html[data-ui=soft] .dots b{background:var(--sbg)!important;box-shadow:inset 2px 2px 4px var(--sdk),inset -2px -2px 4px var(--slt)}
+html[data-ui=soft] .dots b.on,html[data-ui=soft] .rb.acc,html[data-ui=soft] .ck.on{background:var(--sac)!important;color:#fff!important}
+html[data-ui=soft] .rb.acc{color:#fff!important}
+html[data-ui=soft] .bc u{background:var(--smu)}html[data-ui=soft] .bc u.now{background:var(--sac)}
+html[data-ui=soft] .glass{border-color:var(--smu)}html[data-ui=soft] .glass .fill{background:linear-gradient(#ffb08f,#e8643c)}
+html[data-ui=soft] .ck{border-color:var(--smu)}html[data-ui=soft] .hrow{border-color:rgba(128,128,128,.2)}
 </style>
 </head>
 <body>
@@ -910,7 +936,7 @@ html[data-ui=soft] button.primary,html[data-ui=soft] button.primary *{color:var(
  </div>
 </main>
 
-<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="spot" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Spotify</span></button><button type="button" data-sheet="apps" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9.5v4l4-2z"/><path d="M8 21h8"/></svg><span>Watch</span></button><button type="button" data-sheet="radio" aria-label="Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></svg>Radio</button><button type="button" data-sheet="commute" aria-label="Commute map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7.5 19.5v-3.5M16.5 19.5v-3.5"/><circle cx="8" cy="13" r=".8"/><circle cx="16" cy="13" r=".8"/></svg>Commute</button><button type="button" data-sheet="alarms" aria-label="Alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M4 5.5l3-2.2M20 5.5l-3-2.2"/></svg>Alarms</button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
+<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="spot" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Spotify</span></button><button type="button" data-sheet="apps" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9.5v4l4-2z"/><path d="M8 21h8"/></svg><span>Watch</span></button><button type="button" data-sheet="radio" aria-label="Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></svg>Radio</button><button type="button" data-sheet="commute" aria-label="Commute map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7.5 19.5v-3.5M16.5 19.5v-3.5"/><circle cx="8" cy="13" r=".8"/><circle cx="16" cy="13" r=".8"/></svg>Commute</button><button type="button" data-sheet="alarms" aria-label="Alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M4 5.5l3-2.2M20 5.5l-3-2.2"/></svg>Alarms</button><button type="button" data-sheet="planner" aria-label="Planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5V6M16 2.5V6M8 11h8M8 15h5"/></svg>Planner</button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
 
 <div id="schedyt" style="display:none;position:fixed;left:12px;bottom:100px;width:240px;height:135px;z-index:15;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#000"><iframe id="schedytf" allow="autoplay; encrypted-media" title="Music video" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="ss" class="ss" style="display:none" role="button" aria-label="Screensaver. Tap to wake."><div class="ssimg" id="ssa"></div><div class="ssimg" id="ssb"></div><div class="ssshade"></div>
@@ -1010,7 +1036,15 @@ html[data-ui=soft] button.primary,html[data-ui=soft] button.primary *{color:var(
  <div class="row" style="gap:8px;margin-bottom:8px"><button type="button" id="cmtw" class="chip on">Home to office</button><button type="button" id="cmth" class="chip">Office to home</button><span class="grow"></span><button type="button" id="cmrefresh" class="ghost">Refresh</button></div>
  <div id="cminfo" class="small" style="margin-bottom:8px">Loading...</div>
  <div id="cmmap"></div>
- <p class="small muted">Purple line is your route. Green, orange and red on the roads show live traffic. Map by TomTom.</p></section></div><div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
+ <p class="small muted">Purple line is your route. Green, orange and red on the roads show live traffic. Map by TomTom.</p></section></div><div class="panel" id="p-planner"><div class="bgrid" id="plgrid">
+<section class="card bn" id="pl-top"><div class="bh"><i class="bi">&#9733;</i><b>TOP 3</b><span class="grow"></span><span class="small muted" id="pl-topn"></span></div><div id="pl-topl"></div></section>
+<section class="card bn" id="pl-water"><div class="bh"><i class="bi">&#128167;</i><b>WATER</b><span class="grow"></span><span class="small muted" id="pl-wg"></span></div><div class="wrow"><div class="glass"><div class="fill" id="pl-wfill"></div></div><div class="big3"><span id="pl-wn">0</span><small id="pl-wgoal">/8</small></div></div><div class="dots" id="pl-wdots"></div><div class="row" style="gap:10px"><button type="button" class="rb" data-pl="w-1">&minus;</button><button type="button" class="rb acc" data-pl="w+1">+</button></div></section>
+<section class="card bn" id="pl-sleep"><div class="bh"><i class="bi">&#9790;</i><b>SLEEP</b><span class="grow"></span><span class="small muted" id="pl-savg"></span></div><div class="row" style="align-items:center"><div class="big3"><span id="pl-sn">0</span><small>h</small></div><span class="grow"></span><button type="button" class="rb" data-pl="s-1">&minus;</button><button type="button" class="rb acc" data-pl="s+1">+</button></div><div class="bars" id="pl-sbars"></div></section>
+<section class="card bn" id="pl-hab"><div class="bh"><i class="bi">&#8635;</i><b>HABITS</b><span class="grow"></span><span class="small muted" id="pl-hn"></span></div><div id="pl-hl"></div><div class="row" style="margin-top:8px;gap:8px"><input type="text" id="pl-hnew" placeholder="Add a habit"><button type="button" id="pl-hadd">Add</button></div></section>
+<section class="card bn" id="pl-read"><div class="bh"><i class="bi">&#128214;</i><b>READING</b><span class="grow"></span><span class="small muted">today</span></div><input type="text" id="pl-book" placeholder="Book"><div class="big3"><span id="pl-rn">0</span><small id="pl-rg">/ 20 pages</small></div><div class="row" style="gap:8px"><button type="button" class="rb" data-pl="r-1">&minus;5</button><button type="button" class="rb" data-pl="r+1">+1</button><button type="button" class="rb acc" data-pl="r+5">+5</button></div></section>
+<section class="card bn" id="pl-str"><div class="bh"><i class="bi">&#9889;</i><b>STREAKS</b><span class="grow"></span><span class="small muted">days since</span></div><div id="pl-strl"></div><div class="row" style="margin-top:8px;gap:8px"><input type="text" id="pl-snew" placeholder="Add a streak"><button type="button" id="pl-sadd">Add</button></div></section>
+<section class="card bn" id="pl-line"><div class="bh"><i class="bi">&#9998;</i><b>ONE LINE A DAY</b></div><textarea id="pl-lt" rows="2" placeholder="What is worth remembering about today?"></textarea><div class="row" style="margin-top:8px"><button type="button" id="pl-lsave" class="primary">Save</button></div><div id="pl-ll" class="small muted"></div></section>
+</div></div><div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
     <button id="brief" class="ghost" type="button" style="min-height:36px;padding:4px 12px">Read my briefing</button>
@@ -2595,7 +2629,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   var SHEETS = {
     weather: ['p-weather', 'Weather'], events: ['p-events', 'Calendar'], timers: ['p-timers', 'Timers'],
-    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], spot: ['p-spot', 'Spotify'], voice: ['p-voice', 'Natural voice'], radio: ['p-radio', 'Radio'], commute: ['p-commute', 'Commute'], alarms: ['p-alarms', 'Alarms and sleep'], apps: ['p-apps', 'Apps'], ask: ['p-ask', 'Ask Nova'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
+    news: ['p-news', 'News'], music: ['p-music', 'Music'], food: ['p-food', 'Food'], net: ['p-net', 'Internet'], stocks: ['p-stocks', 'Stocks'], spot: ['p-spot', 'Spotify'], voice: ['p-voice', 'Natural voice'], radio: ['p-radio', 'Radio'], commute: ['p-commute', 'Commute'], alarms: ['p-alarms', 'Alarms and sleep'], planner: ['p-planner', 'Daily planner'], apps: ['p-apps', 'Apps'], ask: ['p-ask', 'Ask Nova'], lists: ['p-lists', 'Lists'], home: ['p-home', 'Home controls'], settings: ['p-settings', 'Settings']
   };
   function openSheet(name) {
     var def = SHEETS[name]; if (!def) { return; }
@@ -5305,6 +5339,70 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     uiApply();
     window.setInterval(function () { if (!uiCfg.mode) { uiApply(); } }, 600000);
   }
+
+  /* ======================= phase 31: daily planner ======================= */
+  var plan = load('hub.plan', { water: {}, wgoal: 8, sleep: {}, habits: [{ n: 'Move for 30 minutes' }, { n: 'Read before bed' }, { n: 'Phone down by 10' }, { n: 'Plan tomorrow' }], hdone: {}, streaks: [], book: '', rdone: {}, rgoal: 20, line: {}, top: [] });
+  function plDay(off) { var d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function plSave() { save('hub.plan', plan); }
+  function plEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function plRender() {
+    if (!$('plgrid')) { return; }
+    var td = plDay(0), w = plan.water[td] || 0, g = plan.wgoal || 8, i, h = '';
+    $('pl-wn').textContent = w; $('pl-wgoal').textContent = '/' + g; $('pl-wg').textContent = Math.round(Math.min(100, w * 100 / g)) + '%';
+    $('pl-wfill').style.height = Math.min(100, w * 100 / g) + '%';
+    for (i = 0; i < g; i++) { h += '<b' + (i < w ? ' class="on"' : '') + '></b>'; } $('pl-wdots').innerHTML = h;
+    var sl = plan.sleep[td] || 0; $('pl-sn').textContent = sl; h = ''; var tot = 0, cnt = 0;
+    for (i = 6; i >= 0; i--) { var k = plDay(-i), v = plan.sleep[k] || 0; if (v) { tot += v; cnt++; } var d = new Date(); d.setDate(d.getDate() - i); h += '<div class="bc"><u style="height:' + Math.round(Math.min(10, v) * 7) + 'px" class="' + (i === 0 ? 'now' : '') + '"></u><span>' + 'SMTWTFS'.charAt(d.getDay()) + '</span></div>'; }
+    $('pl-sbars').innerHTML = h; $('pl-savg').textContent = cnt ? cnt + ' night avg ' + (tot / cnt).toFixed(1) + 'h' : 'log last night';
+    h = ''; var dn = 0, hd = plan.hdone[td] || {};
+    for (i = 0; i < plan.habits.length; i++) { if (hd[i]) { dn++; } h += '<div class="hrow" data-pl="h' + i + '"><span class="ck' + (hd[i] ? ' on' : '') + '"></span><span class="grow">' + plEsc(plan.habits[i].n) + '</span><a data-pl="hx' + i + '">&times;</a></div>'; }
+    $('pl-hl').innerHTML = h || '<div class="small muted">No habits yet.</div>'; $('pl-hn').textContent = dn + '/' + plan.habits.length + ' today';
+    var rd = plan.rdone[td] || 0; $('pl-rn').textContent = rd; $('pl-rg').textContent = '/ ' + plan.rgoal + ' pages'; if (document.activeElement !== $('pl-book')) { $('pl-book').value = plan.book || ''; }
+    h = ''; var now = new Date().getTime();
+    for (i = 0; i < plan.streaks.length; i++) { var st = plan.streaks[i], days = Math.floor((now - st.since) / 86400000); h += '<div class="srow2"><b class="sn">' + days + '</b><div class="grow"><div>' + plEsc(st.n) + '</div><div class="small muted">best ' + Math.max(st.best || 0, days) + '</div></div><button type="button" data-pl="sl' + i + '">Slipped</button><a data-pl="sx' + i + '">&times;</a></div>'; }
+    $('pl-strl').innerHTML = h || '<div class="small muted">Add something you are keeping up.</div>';
+    h = ''; var top = plan.top || [], tdn = 0;
+    for (i = 0; i < 3; i++) { var tt = top[i] || { t: '', d: '' }; if (tt.d === td) { tdn++; } h += '<div class="hrow"><span class="ck' + (tt.d === td ? ' on' : '') + '" data-pl="t' + i + '"></span><input type="text" class="tin" data-ti="' + i + '" value="' + plEsc(tt.t).replace(/"/g, '&quot;') + '" placeholder="' + ['The one thing', 'Then this', 'And this'][i] + '"></div>'; }
+    $('pl-topl').innerHTML = h; $('pl-topn').textContent = tdn + ' of 3';
+    if (document.activeElement !== $('pl-lt')) { $('pl-lt').value = plan.line[td] || ''; }
+    h = ''; var ks = []; for (var kk in plan.line) { if (plan.line.hasOwnProperty(kk) && kk !== td && plan.line[kk]) { ks.push(kk); } } ks.sort().reverse();
+    for (i = 0; i < Math.min(3, ks.length); i++) { h += '<div>' + ks[i].slice(5) + ' &middot; ' + plEsc(plan.line[ks[i]]) + '</div>'; } $('pl-ll').innerHTML = h;
+  }
+  function plAct(a) {
+    var td = plDay(0), m;
+    if (a === 'w+1') { plan.water[td] = (plan.water[td] || 0) + 1; }
+    else if (a === 'w-1') { plan.water[td] = Math.max(0, (plan.water[td] || 0) - 1); }
+    else if (a === 's+1') { plan.sleep[td] = Math.min(14, (plan.sleep[td] || 0) + 0.5); }
+    else if (a === 's-1') { plan.sleep[td] = Math.max(0, (plan.sleep[td] || 0) - 0.5); }
+    else if (a === 'r+1') { plan.rdone[td] = (plan.rdone[td] || 0) + 1; }
+    else if (a === 'r+5') { plan.rdone[td] = (plan.rdone[td] || 0) + 5; }
+    else if (a === 'r-1') { plan.rdone[td] = Math.max(0, (plan.rdone[td] || 0) - 5); }
+    else if ((m = /^hx(\d+)$/.exec(a))) { plan.habits.splice(+m[1], 1); plan.hdone = {}; }
+    else if ((m = /^h(\d+)$/.exec(a))) { var hd = plan.hdone[td] || (plan.hdone[td] = {}); hd[m[1]] = !hd[m[1]]; }
+    else if ((m = /^sx(\d+)$/.exec(a))) { plan.streaks.splice(+m[1], 1); }
+    else if ((m = /^sl(\d+)$/.exec(a))) { var st = plan.streaks[+m[1]], dys = Math.floor((new Date().getTime() - st.since) / 86400000); st.best = Math.max(st.best || 0, dys); st.since = new Date().getTime(); }
+    else if ((m = /^t(\d)$/.exec(a))) { var tp = plan.top || (plan.top = []), x = tp[+m[1]] || (tp[+m[1]] = { t: '', d: '' }); x.d = x.d === td ? '' : td; }
+    plSave(); plRender();
+  }
+  function initPlanner() {
+    var g = $('plgrid'); if (!g) { return; }
+    g.addEventListener('click', function (e) { var n = e.target; while (n && n !== g && !(n.getAttribute && n.getAttribute('data-pl'))) { n = n.parentNode; } if (n && n !== g) { plAct(n.getAttribute('data-pl')); } });
+    g.addEventListener('change', function (e) { var t = e.target, i = t.getAttribute && t.getAttribute('data-ti'); if (i !== null && i !== undefined) { var tp = plan.top || (plan.top = []); tp[+i] = tp[+i] || { t: '', d: '' }; tp[+i].t = t.value; plSave(); } });
+    $('pl-book').onchange = function () { plan.book = this.value; plSave(); };
+    $('pl-hadd').onclick = function () { var v = $('pl-hnew').value.replace(/^\s+|\s+$/g, ''); if (v) { plan.habits.push({ n: v }); $('pl-hnew').value = ''; plSave(); plRender(); } };
+    $('pl-sadd').onclick = function () { var v = $('pl-snew').value.replace(/^\s+|\s+$/g, ''); if (v) { plan.streaks.push({ n: v, since: new Date().getTime(), best: 0 }); $('pl-snew').value = ''; plSave(); plRender(); } };
+    $('pl-lsave').onclick = function () { plan.line[plDay(0)] = $('pl-lt').value; plSave(); plRender(); $('pl-lsave').textContent = 'Saved'; window.setTimeout(function () { $('pl-lsave').textContent = 'Save'; }, 1200); };
+    plRender();
+  }
+  var _p23c = phase23Command;
+  phase23Command = function (t) {
+    var m;
+    if (/^(?:open |show )?(?:the |my )?(?:daily )?planner$/.test(t)) { openSheet('planner'); return true; }
+    if (/\b(?:i )?(?:drank|had|finished) (?:a |another |one )?(?:glass(?:es)? of )?water\b|\blog (?:a )?(?:glass of )?water\b/.test(t)) { plAct('w+1'); reply('Logged. That is ' + (plan.water[plDay(0)] || 0) + ' of ' + plan.wgoal + ' glasses today.', false); return true; }
+    if ((m = /\b(?:i )?read (\d+) pages?\b/.exec(t))) { plan.rdone[plDay(0)] = (plan.rdone[plDay(0)] || 0) + parseInt(m[1], 10); plSave(); plRender(); reply('Nice. ' + plan.rdone[plDay(0)] + ' pages today.', false); return true; }
+    if ((m = /\b(?:i )?slept (?:for )?(\d+(?:\.\d)?) hours?\b/.exec(t))) { plan.sleep[plDay(0)] = parseFloat(m[1]); plSave(); plRender(); reply('Logged ' + m[1] + ' hours of sleep.', false); return true; }
+    return _p23c(t);
+  };
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -5409,6 +5507,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initDockHide();
   initTeddy();
   initSoftUi();
+  initPlanner();
   initMusicDuck();
   groqOnly();
   initNewsFresh();
