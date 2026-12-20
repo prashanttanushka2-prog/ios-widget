@@ -758,6 +758,48 @@ html[data-char=girl] #mouth{stroke:#3a2416!important;filter:none!important}
 html[data-char=girl] #mouth.open{fill:#b04a3c!important;fill-opacity:.9!important}
 html[data-char=girl] .eye{filter:none!important}
 html[data-char=girl] .bot svg{filter:drop-shadow(0 8px 16px rgba(80,40,10,.4))}
+
+html[data-ui=soft]{--sbg:#e7e5e2;--stx:#2a2a2d;--smu:#8b8986;--sac:#e8643c;--sdk:rgba(168,160,150,.62);--slt:rgba(255,255,255,.95);--bg:#e7e5e2;--card:#e7e5e2;--text:#2a2a2d;--muted:#8b8986;--amber:#e8643c;--line:transparent}
+html[data-ui=soft][data-uim=dark]{--sbg:#1f2023;--stx:#f0f0f1;--smu:#8d8e93;--sdk:rgba(0,0,0,.6);--slt:rgba(255,255,255,.055);--bg:#1f2023;--card:#1f2023;--text:#f0f0f1;--muted:#8d8e93}
+html[data-ui=soft],html[data-ui=soft] body,html[data-ui=soft] .app{background:var(--sbg)!important;color:var(--stx)!important;transition:background .5s,color .5s}
+html[data-ui=soft] .aurora,html[data-ui=soft] canvas.wall,html[data-ui=soft] .wave{display:none!important}
+html[data-ui=soft] .app *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(ellipse):not(g){color:var(--stx);text-shadow:none!important}
+html[data-ui=soft] .muted,html[data-ui=soft] .small,html[data-ui=soft] .tl,html[data-ui=soft] label,html[data-ui=soft] .gl,html[data-ui=soft] .tile .muted{color:var(--smu)!important}
+html[data-ui=soft] .tile,html[data-ui=soft] .card,html[data-ui=soft] .panel,html[data-ui=soft] .wxtile,html[data-ui=soft] .glance .tile,html[data-ui=soft] .glance .pair .tile,html[data-ui=soft] .sheet .card{background:var(--sbg)!important;border:0!important;border-radius:30px!important;box-shadow:10px 10px 24px var(--sdk),-10px -10px 24px var(--slt)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=soft] .sheet{background:var(--sbg)!important;border:0!important;border-radius:38px 38px 0 0!important;box-shadow:0 -14px 40px var(--sdk),0 -4px 14px var(--slt)!important}
+html[data-ui=soft] button,html[data-ui=soft] .chip{background:var(--sbg)!important;color:var(--stx)!important;border:0!important;border-radius:999px!important;box-shadow:6px 6px 14px var(--sdk),-6px -6px 14px var(--slt)!important;transition:box-shadow .18s,transform .18s}
+html[data-ui=soft] button:active,html[data-ui=soft] .chip:active{box-shadow:inset 4px 4px 10px var(--sdk),inset -4px -4px 10px var(--slt)!important;transform:scale(.98)}
+html[data-ui=soft] button.primary{color:var(--sac)!important;font-weight:700;box-shadow:6px 6px 14px var(--sdk),-6px -6px 14px var(--slt),inset 0 0 0 2px var(--sac)!important}
+html[data-ui=soft] button.ghost{color:var(--smu)!important}
+html[data-ui=soft] input[type=text],html[data-ui=soft] input[type=date],html[data-ui=soft] input[type=time],html[data-ui=soft] input[type=password],html[data-ui=soft] select,html[data-ui=soft] textarea{background:var(--sbg)!important;color:var(--stx)!important;border:0!important;border-radius:999px!important;padding:12px 20px!important;box-shadow:inset 6px 6px 12px var(--sdk),inset -6px -6px 12px var(--slt)!important}
+html[data-ui=soft] textarea{border-radius:22px!important}
+html[data-ui=soft] .toggle input{accent-color:var(--sac)}
+html[data-ui=soft] .dock{background:var(--sbg)!important;border:0!important;border-radius:36px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:10px 10px 26px var(--sdk),-10px -10px 26px var(--slt)!important}
+html[data-ui=soft] .dock button{box-shadow:none!important;background:transparent!important;color:var(--smu)!important}
+html[data-ui=soft] .dock button svg,html[data-ui=soft] .dock button[data-sheet] svg{background:var(--sbg)!important;border-radius:16px!important;padding:6px!important;width:38px!important;height:38px!important;box-shadow:4px 4px 9px var(--sdk),-4px -4px 9px var(--slt)!important;color:var(--sac)!important;stroke:var(--sac)!important;fill:none}
+html[data-ui=soft] .dock button[data-sheet] svg *{stroke:var(--sac)!important}
+html[data-ui=soft] .dock button:active svg{box-shadow:inset 3px 3px 7px var(--sdk),inset -3px -3px 7px var(--slt)!important}
+html[data-ui=soft] .pill,html[data-ui=soft] #pillrow>*{background:var(--sbg)!important;border:0!important;box-shadow:5px 5px 12px var(--sdk),-5px -5px 12px var(--slt)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=soft] .bot svg{filter:drop-shadow(10px 12px 14px var(--sdk)) drop-shadow(-6px -6px 10px var(--slt))!important}
+html[data-ui=soft] #dockhandle i{background:var(--smu);box-shadow:none}
+#uisw{position:fixed;top:calc(14px + env(safe-area-inset-top));right:18px;z-index:25;width:84px;height:44px;border-radius:999px;border:0;padding:0;cursor:pointer;background:var(--sbg,#e7e5e2);box-shadow:inset 5px 5px 10px var(--sdk,rgba(0,0,0,.35)),inset -5px -5px 10px var(--slt,rgba(255,255,255,.08));display:none}
+html[data-ui=soft] #uisw{display:block;min-height:44px}
+html[data-ui=soft] #uisw i{position:absolute;top:5px;left:5px;width:34px;height:34px;border-radius:50%;background:var(--sbg);box-shadow:4px 4px 9px var(--sdk),-3px -3px 8px var(--slt);display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+html[data-ui=soft][data-uim=dark] #uisw i{transform:translateX(40px)}
+#uisw svg{width:18px;height:18px;stroke:#e8643c;fill:none;stroke-width:2;stroke-linecap:round}
+#uisw .moon{display:none}html[data-uim=dark] #uisw .sun{display:none}html[data-uim=dark] #uisw .moon{display:block}
+@keyframes ringspin{to{transform:rotate(360deg)}}
+html[data-ui=soft] .stage[data-state=listening] .bot svg,html[data-ui=soft] .stage[data-state=thinking] .bot svg{filter:drop-shadow(0 0 0 transparent) drop-shadow(10px 12px 14px var(--sdk)) drop-shadow(0 0 14px rgba(232,100,60,.55))!important}
+
+html[data-ui=soft] body *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(ellipse):not(g):not(button.primary):not(.dock button):not(#uisw *){color:var(--stx)!important}
+html[data-ui=soft] #time,html[data-ui=soft] #time *{color:var(--stx)!important;font-weight:300}
+html[data-ui=soft] #date,html[data-ui=soft] #heard,html[data-ui=soft] .stage .muted{color:var(--smu)!important}
+html[data-ui=soft] #bubble{background:var(--sbg)!important;border:0!important;box-shadow:inset 6px 6px 14px var(--sdk),inset -6px -6px 14px var(--slt)!important;border-radius:34px!important}
+html[data-ui=soft] #bubble::before{background:var(--sbg)!important;border:0!important;box-shadow:none!important}
+html[data-ui=soft] .tile,html[data-ui=soft] .glance .tile,html[data-ui=soft] .glance .tile.ytw,html[data-ui=soft] .glance .pair .tile,html[data-ui=soft] .wxtile{background-image:none!important}
+html[data-ui=soft] #gohome{color:var(--stx)!important}
+html[data-ui=soft] .dock button span{color:var(--smu)!important}
+html[data-ui=soft] button.primary,html[data-ui=soft] button.primary *{color:var(--sac)!important}
 </style>
 </head>
 <body>
@@ -5238,6 +5280,31 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (HUMAN_HTML.indexOf('#3a2416') < 0) { HUMAN_HTML = teddyize(HUMAN_HTML); }
     try { setChar(settings.char || 'girl'); } catch (e) { }
   }
+
+  /* ======================= phase 30: soft neumorphic UI ======================= */
+  var uiCfg = load('hub.ui', { on: true, mode: '' });
+  function uiApply() {
+    var de = document.documentElement;
+    var mode = uiCfg.mode || ((new Date().getHours() >= 7 && new Date().getHours() < 18) ? 'light' : 'dark');
+    if (uiCfg.on) { de.setAttribute('data-ui', 'soft'); } else { de.removeAttribute('data-ui'); }
+    de.setAttribute('data-uim', mode);
+    var sw = $('uisw'); if (sw) { sw.style.display = uiCfg.on ? 'block' : 'none'; }
+    var b = $('uitog'); if (b) { b.textContent = 'Soft look: ' + (uiCfg.on ? 'On' : 'Off'); }
+  }
+  function initSoftUi() {
+    var sw = document.createElement('button'); sw.id = 'uisw'; sw.setAttribute('aria-label', 'Light or dark');
+    sw.innerHTML = '<i><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></i>';
+    document.body.appendChild(sw);
+    sw.onclick = function () { uiCfg.mode = document.documentElement.getAttribute('data-uim') === 'dark' ? 'light' : 'dark'; save('hub.ui', uiCfg); uiApply(); };
+    var ps = $('p-settings');
+    if (ps) {
+      var t = document.createElement('div'); t.className = 'card'; t.innerHTML = '<div class="row"><span class="grow">Look</span><button id="uitog" type="button">Soft look</button></div>';
+      ps.insertBefore(t, ps.firstChild);
+      $('uitog').onclick = function () { uiCfg.on = !uiCfg.on; save('hub.ui', uiCfg); uiApply(); };
+    }
+    uiApply();
+    window.setInterval(function () { if (!uiCfg.mode) { uiApply(); } }, 600000);
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -5341,6 +5408,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initSttTest();
   initDockHide();
   initTeddy();
+  initSoftUi();
   initMusicDuck();
   groqOnly();
   initNewsFresh();
