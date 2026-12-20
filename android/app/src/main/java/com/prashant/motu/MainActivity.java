@@ -470,7 +470,7 @@ public class MainActivity extends Activity {
                     byte[] bytes = new byte[n * 2]; for (int i = 0; i < n; i++) { bytes[i * 2] = (byte) (chunk[i] & 0xff); bytes[i * 2 + 1] = (byte) ((chunk[i] >> 8) & 0xff); }
                     long now = System.currentTimeMillis();
                     if (floor < 0) { floor = rms; }
-                    double thr = Math.max(1000, floor * 3.0);
+                    double thr = Math.max(1500, floor * 3.5);
                     if (!speech) {
                         floor = floor * 0.96 + rms * 0.04;
                         pre.add(bytes); if (pre.size() > 3) { pre.removeFirst(); }
@@ -482,18 +482,18 @@ public class MainActivity extends Activity {
                         if (now - lastV > 700 || now - startV > 4500) {
                             final byte[] seg = pcm.toByteArray(); pcm.reset(); speech = false; loud = 0;
                             double secs = seg.length / 32000.0;
-                            if (secs >= 0.7 && !wakeTx) {
+                            if (secs >= 0.8 && secs <= 4.2 && !wakeTx) {
                                 if (!wakeAllowed(secs)) { fail = true; break; }
                                 wakeTx = true;
                                 new Thread(new Runnable() { public void run() {
                                     String t = null;
-                                    try { t = cloudTranscribe(wavOf(seg), "Hi Motu. Hey Motu. Hello Motu. Good morning Motu."); } catch (Exception e) { }
+                                    try { t = cloudTranscribe(wavOf(seg), "A quiet conversation at home."); } catch (Exception e) { }
                                     wakeTx = false;
                                     if (gen != cloudGen || !running) { return; }
                                     if (t == null) {
                                         if (cloudErr.contains("429") || cloudErr.contains("401") || cloudErr.contains("403")) { wakeBlockedUntil = System.currentTimeMillis() + 20 * 60000; cloudRun = false; h.postDelayed(new Runnable() { public void run() { if (running) { listen(); } } }, 600); }
                                         js("window.__motuStt&&window.__motuStt('wake',false," + JSONObject.quote(cloudErr) + ");");
-                                    } else if (t.length() > 0) { emitText(t, true); }
+                                    } else if (t.length() > 0 && t.toLowerCase().matches("(?s).*(mo+h?[ \\-]?[td]{1,2}h?[ou]{1,2}|mutu|mhotu).*")) { emitText(t, true); }
                                 } }).start();
                             }
                         }

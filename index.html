@@ -753,6 +753,11 @@ html.dockhide .dock{transform:translateX(-50%) translateY(140%)!important;opacit
 #dockhandle i{display:block;width:84px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);box-shadow:0 0 10px rgba(124,92,255,.5)}
 html:not(.dockhide) #dockhandle{opacity:0;pointer-events:none}
 #dockhandle{transition:opacity .3s}
+
+html[data-char=girl] #mouth{stroke:#3a2416!important;filter:none!important}
+html[data-char=girl] #mouth.open{fill:#b04a3c!important;fill-opacity:.9!important}
+html[data-char=girl] .eye{filter:none!important}
+html[data-char=girl] .bot svg{filter:drop-shadow(0 8px 16px rgba(80,40,10,.4))}
 </style>
 </head>
 <body>
@@ -4455,7 +4460,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   /* ======================= phase 21: strict wake word ======================= */
   var WAKE_VAR = '(?:mo+h?[ \\-]?[td]{1,2}h?[ou]{1,2}|mutu|mhotu)';
-  var WAKE_GREET_RE = new RegExp('(?:^|\\s)(?:hi+|hey+|hello|helo|hai|ok|okay|namaste|high|hay|ay|(?:good|gud)\\s+(?:morning|mornin|afternoon|evening))[ ,]+' + WAKE_VAR + '(?:\\s|$|[.,!?])', 'i');
+  var WAKE_GREET_RE = new RegExp('(?:^|\\s)(?:hi+|hey+|hello|helo|hai|okay|namaste|(?:good|gud)\\s+(?:morning|mornin|afternoon|evening))[ ,]+' + WAKE_VAR + '(?:\\s|$|[.,!?])', 'i');
   var WAKE_ONLY_RE = new RegExp('^\\s*' + WAKE_VAR + '\\s*[.!?]?\\s*$', 'i');
   var WAKE_STRIP_RE = new RegExp('^\\s*(?:(?:hi|hey|hello|ok|okay|namaste|high|hay)\\s+)?(?:(?:good|gud)\\s+(?:morning|mornin|afternoon|evening)\\s+)?' + WAKE_VAR + '\\b[\\s,.!?]*', 'i');
   function WAKE_STRICT(t) { return WAKE_GREET_RE.test(t); }
@@ -5216,6 +5221,23 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     syncStt();
     window.setTimeout(function () { if (scfg.on && scfg.groq && settings.wake) { try { stopWake(); window.setTimeout(startWake, 500); } catch (e) { } } }, 4000);
   }
+
+  /* ======================= phase 29: teddy ======================= */
+  function teddyize(h) {
+    var R = [['stop-color="#ffffff"', 'stop-color="#e3aa70"'], ['stop-color="#e9ecff"', 'stop-color="#c98a52"'], ['stop-color="#b9c2ff"', 'stop-color="#a56a3b"'],
+      ['stop-color="#f4f5ff"', 'stop-color="#d9a56f"'], ['stop-color="#aab4f5"', 'stop-color="#a56a3b"'], ['stop-color="#1b1f5a"', 'stop-color="#fdebc8"'], ['stop-color="#0b0d33"', 'stop-color="#f1cd9b"'],
+      ['stop-color="#e8ffff"', 'stop-color="#6b4a36"'], ['stop-color="#6ff3ff"', 'stop-color="#2a1a10"'], ['stop-color="#2f8cff"', 'stop-color="#150b06"'],
+      ['#7ff6ff', '#3a2416'], ['#a9b4ff', '#8a5330'], ['#6f7cff', '#fff3dc']];
+    for (var i = 0; i < R.length; i++) { h = h.split(R[i][0]).join(R[i][1]); }
+    h = h.replace(/<path d="M120 40 L120 22"[^\n]*\n/, '').replace(/<circle cx="120" cy="18"[^\n]*\n/, '').replace(/<ellipse cx="34" cy="116"[^\n]*\n/, '').replace(/<ellipse cx="32" cy="116"[^\n]*\n/, '');
+    h = h.replace('<rect x="38" y="38" width="164" height="156" rx="64" fill="url(#pearl)"/>', '<circle cx="64" cy="50" r="28" fill="url(#pearl2)"/><circle cx="64" cy="50" r="15" fill="#f3c9a0"/><circle cx="176" cy="50" r="28" fill="url(#pearl2)"/><circle cx="176" cy="50" r="15" fill="#f3c9a0"/><rect x="38" y="38" width="164" height="156" rx="72" fill="url(#pearl)"/>');
+    h = h.replace('<g id="eyes">', '<ellipse cx="120" cy="152" rx="30" ry="22" fill="#fff4de"/><ellipse cx="120" cy="139" rx="10" ry="7" fill="#3a2416"/><ellipse cx="117" cy="137" rx="3" ry="1.8" fill="#fff" opacity=".7"/><g id="eyes">');
+    return h;
+  }
+  function initTeddy() {
+    if (HUMAN_HTML.indexOf('#3a2416') < 0) { HUMAN_HTML = teddyize(HUMAN_HTML); }
+    try { setChar(settings.char || 'girl'); } catch (e) { }
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -5318,6 +5340,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initStt();
   initSttTest();
   initDockHide();
+  initTeddy();
   initMusicDuck();
   groqOnly();
   initNewsFresh();
