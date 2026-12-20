@@ -870,6 +870,57 @@ html[data-ui=garden] .pill,html[data-ui=garden] #pillrow>*{background:rgba(48,32
 html[data-ui=garden] .bot svg{filter:drop-shadow(0 10px 18px rgba(20,8,40,.45))!important}
 html[data-ui=garden] .bi{background:rgba(255,255,255,.12)}html[data-ui=garden] .ck.on,html[data-ui=garden] .rb.acc,html[data-ui=garden] .dots b.on{background:#ffc58a!important;color:#3a1a14!important;border-color:#ffc58a}
 html[data-ui=garden] #dockhandle i{background:rgba(255,255,255,.55)}
+
+#setmenu{display:flex;flex-direction:column;gap:8px}
+.srow3{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:12px 16px!important;border-radius:18px!important;min-height:60px}
+.srow3 b{display:block;font-size:16px}.srow3 small{display:block;opacity:.65;font-weight:400;font-size:12px;margin-top:2px}
+.srow3 .chev{font-size:26px;opacity:.5}
+.si{display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff}.si-theme::before{content:'\25D0'}.si-dock::before{content:'\25A6'}.si-voice::before{content:'\25CF'}.si-music::before{content:'\266A'}.si-places::before{content:'\27A4'}.si-device::before{content:'\21BB'}.si-general::before{content:'\2699'}
+.si{width:38px;height:38px;border-radius:12px;flex:none;background:linear-gradient(135deg,#7f8cff,#3b2fd1)}
+.si-theme{background:linear-gradient(135deg,#ff9bd0,#a15cff)}.si-dock{background:linear-gradient(135deg,#ffc15a,#ff7a3b)}.si-voice{background:linear-gradient(135deg,#6ff3ff,#2f8cff)}.si-music{background:linear-gradient(135deg,#6be39a,#1aa862)}.si-places{background:linear-gradient(135deg,#34d6c4,#1670d6)}.si-device{background:linear-gradient(135deg,#9aa4c8,#5d6490)}.si-general{background:linear-gradient(135deg,#c9a7ff,#7a5cff)}
+#setbar{display:none;align-items:center;gap:12px;margin-bottom:10px}#setbar b{font-size:17px}
+.drow{display:flex;align-items:center;gap:6px;padding:4px 0}.drow button{min-width:40px;padding:6px 10px}
+.drow input{margin-right:12px}
+.orb .orbring.r2{transform-origin:120px 124px;animation:orbspin 9s linear infinite}
+@keyframes orbspin{to{transform:rotate(360deg)}}
+.orb .orbcore{transform-origin:120px 124px;animation:orbbreath 5s ease-in-out infinite}
+@keyframes orbbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.stage[data-state=listening] .orb .orbcore{animation:orbpulse 1s ease-in-out infinite}
+.stage[data-state=speaking] .orb .orbcore{animation:orbpulse .5s ease-in-out infinite}
+.stage[data-state=thinking] .orb .orbring.r2{animation-duration:1.2s}
+@keyframes orbpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+html[data-char=orb] .bot svg{filter:drop-shadow(0 12px 30px rgba(200,169,106,.3))!important}
+/* ===== Refined look ===== */
+html[data-ui=refined]{--text:#ebe8e2;--muted:#8f939b;--card:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--amber:#c8a96a}
+html[data-ui=refined],html[data-ui=refined] body{background:#0d0f12!important}
+html[data-ui=refined] .app{background:radial-gradient(90% 70% at 18% 0%,#1b1f27 0%,#0d0f12 70%)!important}
+html[data-ui=refined] .aurora,html[data-ui=refined] canvas.wall,html[data-ui=refined] .wave{display:none!important}
+html[data-ui=refined] body *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(ellipse):not(g):not(button.primary):not(.dock button){color:#ebe8e2!important}
+html[data-ui=refined] .muted,html[data-ui=refined] .small,html[data-ui=refined] .tl,html[data-ui=refined] .gl,html[data-ui=refined] #date,html[data-ui=refined] #heard,html[data-ui=refined] label{color:#8f939b!important}
+html[data-ui=refined] .tile,html[data-ui=refined] .card,html[data-ui=refined] .panel,html[data-ui=refined] .wxtile,html[data-ui=refined] .glance .tile,html[data-ui=refined] .glance .pair .tile,html[data-ui=refined] .glance .tile.ytw{background:rgba(255,255,255,.035)!important;background-image:none!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:16px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=refined] .tl,html[data-ui=refined] h2{font-size:11px!important;text-transform:uppercase;letter-spacing:.16em;font-weight:600!important;color:#8f939b!important}
+html[data-ui=refined] #time{font-weight:200!important;letter-spacing:-.02em}
+html[data-ui=refined] .sheet{background:#13161b!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:22px 22px 0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=refined] .sheet .card{background:rgba(255,255,255,.03)!important}
+html[data-ui=refined] button,html[data-ui=refined] .chip{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:12px!important;box-shadow:none!important;color:#ebe8e2!important;font-weight:500}
+html[data-ui=refined] .chip{border-radius:999px!important}
+html[data-ui=refined] button.primary{background:#c8a96a!important;border:0!important;color:#15110a!important}
+html[data-ui=refined] button.primary *{color:#15110a!important}
+html[data-ui=refined] .chip.on{background:rgba(200,169,106,.18)!important;border-color:rgba(200,169,106,.5)!important}
+html[data-ui=refined] input[type=text],html[data-ui=refined] input[type=date],html[data-ui=refined] input[type=time],html[data-ui=refined] input[type=password],html[data-ui=refined] select,html[data-ui=refined] textarea{background:rgba(255,255,255,.04)!important;color:#ebe8e2!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:12px!important}
+html[data-ui=refined] .dock{background:rgba(19,22,27,.92)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:20px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 18px 50px rgba(0,0,0,.5)!important}
+html[data-ui=refined] .dock button{background:transparent!important;border:0!important}
+html[data-ui=refined] .dock button span{color:#8f939b!important;font-size:10px;letter-spacing:.04em}
+html[data-ui=refined] .dock button svg{background:transparent!important;border-radius:0!important;padding:0!important;width:24px!important;height:24px!important;color:#c8a96a!important;stroke:#c8a96a!important;box-shadow:none!important;stroke-width:1.6}
+html[data-ui=refined] .dock button[data-sheet] svg *{stroke:#c8a96a!important}
+html[data-ui=refined] #bubble{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:16px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=refined] #bubble::before{background:#171a20!important;border-color:rgba(255,255,255,.09)!important}
+html[data-ui=refined] .pill,html[data-ui=refined] #pillrow>*{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:999px!important}
+html[data-ui=refined] .si{background:rgba(200,169,106,.16)!important;border:1px solid rgba(200,169,106,.3)}
+html[data-ui=refined] .bi{background:transparent;border:1px solid rgba(255,255,255,.12)}
+html[data-ui=refined] .ck.on,html[data-ui=refined] .rb.acc,html[data-ui=refined] .dots b.on{background:#c8a96a!important;color:#15110a!important;border-color:#c8a96a}
+html[data-ui=refined] #dockhandle i{background:rgba(255,255,255,.4)}
+html[data-ui=refined] .toggle input{accent-color:#c8a96a}
 </style>
 </head>
 <body>
@@ -5382,9 +5433,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     sw.onclick = function () { uiCfg.mode = document.documentElement.getAttribute('data-uim') === 'dark' ? 'light' : 'dark'; save('hub.ui', uiCfg); uiApply(); };
     var ps = $('p-settings');
     if (ps) {
-      var t = document.createElement('div'); t.className = 'card'; t.id = 'lookrow'; t.innerHTML = '<div class="row" style="flex-wrap:wrap;gap:6px"><span class="grow">App look</span><button type="button" class="chip" data-look="soft">Soft</button><button type="button" class="chip" data-look="garden">Garden</button><button type="button" class="chip" data-look="glass">Classic glass</button></div><div class="row" id="lookTime" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span class="grow small muted">Garden sky</span><button type="button" class="chip" data-tp="">Live</button><button type="button" class="chip" data-tp="6.5">Dawn</button><button type="button" class="chip" data-tp="12.5">Noon</button><button type="button" class="chip" data-tp="18.5">Dusk</button><button type="button" class="chip" data-tp="22">Night</button></div>';
+      var t = document.createElement('div'); t.className = 'card'; t.id = 'lookrow'; t.innerHTML = '<div class="row" style="flex-wrap:wrap;gap:6px"><span class="grow">App look</span><button type="button" class="chip" data-look="soft">Soft</button><button type="button" class="chip" data-look="refined">Refined</button><button type="button" class="chip" data-look="garden">Garden</button><button type="button" class="chip" data-look="glass">Classic glass</button></div><div class="row" id="lookTime" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span class="grow small muted">Garden sky</span><button type="button" class="chip" data-tp="">Live</button><button type="button" class="chip" data-tp="6.5">Dawn</button><button type="button" class="chip" data-tp="12.5">Noon</button><button type="button" class="chip" data-tp="18.5">Dusk</button><button type="button" class="chip" data-tp="22">Night</button></div>';
       ps.insertBefore(t, ps.firstChild);
-      t.onclick = function (e) { var n = e.target, lk = n.getAttribute && n.getAttribute('data-look'), tp = n.getAttribute && n.getAttribute('data-tp'); if (lk) { uiCfg.look = lk; } else if (tp !== null && tp !== undefined) { uiCfg.tp = tp ? parseFloat(tp) : ''; } else { return; } save('hub.ui', uiCfg); uiApply(); };
+      t.onclick = function (e) { var n = e.target, lk = n.getAttribute && n.getAttribute('data-look'), tp = n.getAttribute && n.getAttribute('data-tp'); if (lk) { uiCfg.look = lk; if (lk === 'refined' && (settings.char || 'girl') !== 'orb') { settings.char = 'orb'; save('hub.settings', settings); try { $('setchar').value = 'orb'; setChar('orb'); } catch (e2) { } } } else if (tp !== null && tp !== undefined) { uiCfg.tp = tp ? parseFloat(tp) : ''; } else { return; } save('hub.ui', uiCfg); uiApply(); };
     }
     uiApply();
     window.setInterval(function () { if (!uiCfg.mode || uiLook() === 'garden') { uiApply(); } }, 60000);
@@ -5521,6 +5572,85 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var star = h >= 21 || h < 4.8 ? 1 : (h >= 19.5 ? (h - 19.5) / 1.5 : (h < 6 ? (6 - h) / 1.2 : 0)); $('gstars').style.opacity = Math.max(0, Math.min(1, star));
     $('gwin').setAttribute('opacity', (h >= 18 || h < 6.5) ? 1 : .25);
   }
+
+  /* ======================= phase 33: settings sections, dock apps, orb avatar, music prefs ======================= */
+  var dcfg = load('hub.dock', { hide: [], order: [] });
+  var mcfg = load('hub.music', { duck: true });
+  var DOCK_NAMES = {};
+  function dockApply() {
+    var d = document.querySelector('.dock'); if (!d) { return; }
+    var btns = d.querySelectorAll('button[data-sheet]'), arr = [], i, k;
+    for (i = 0; i < btns.length; i++) { arr.push(btns[i]); }
+    function idx(b) { var n = dcfg.order.indexOf(b.getAttribute('data-sheet')); return n < 0 ? 999 + arr.indexOf(b) : n; }
+    arr.sort(function (a, b) { return idx(a) - idx(b); });
+    for (i = 0; i < arr.length; i++) { d.appendChild(arr[i]); k = arr[i].getAttribute('data-sheet'); DOCK_NAMES[k] = arr[i].getAttribute('aria-label') || k; arr[i].style.display = (dcfg.hide.indexOf(k) >= 0 && k !== 'settings') ? 'none' : ''; }
+  }
+  function dockSave() { save('hub.dock', dcfg); dockApply(); dockRender(); }
+  function dockRender() {
+    var box = $('dockrows'); if (!box) { return; }
+    var d = document.querySelector('.dock'), btns = d.querySelectorAll('button[data-sheet]'), h = '', i;
+    for (i = 0; i < btns.length; i++) {
+      var k = btns[i].getAttribute('data-sheet'), nm = DOCK_NAMES[k] || k, off = dcfg.hide.indexOf(k) >= 0;
+      h += '<div class="drow"><label class="toggle grow"><input type="checkbox" data-dk="' + k + '"' + (off ? '' : ' checked') + (k === 'settings' ? ' disabled' : '') + '>' + nm + '</label><button type="button" data-dm="' + k + '|-1" ' + (i === 0 ? 'disabled' : '') + '>&uarr;</button><button type="button" data-dm="' + k + '|1" ' + (i === btns.length - 1 ? 'disabled' : '') + '>&darr;</button></div>';
+    }
+    box.innerHTML = h;
+  }
+  var ORB_HTML = '<svg viewBox="0 0 240 250" aria-hidden="true" class="robo orb"><defs><radialGradient id="orbc" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fffaf0"/><stop offset=".35" stop-color="#e6c98a"/><stop offset="1" stop-color="#6b4f25"/></radialGradient><radialGradient id="orbg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e6c98a" stop-opacity=".45"/><stop offset="1" stop-color="#e6c98a" stop-opacity="0"/></radialGradient></defs>' +
+    '<circle cx="120" cy="124" r="112" fill="url(#orbg)" class="orbhalo"/><circle cx="120" cy="124" r="100" fill="none" stroke="#e6c98a" stroke-width="1.2" opacity=".35" class="orbring r1"/><circle cx="120" cy="124" r="100" fill="none" stroke="#e6c98a" stroke-width="2.4" stroke-dasharray="60 570" stroke-linecap="round" class="orbring r2"/>' +
+    '<circle cx="120" cy="124" r="76" fill="url(#orbc)" class="orbcore"/><ellipse cx="98" cy="96" rx="28" ry="16" fill="#fff" opacity=".35" transform="rotate(-28 98 96)"/>' +
+    '<g id="eyes"></g><path id="mouth" d="M100 158 Q120 172 140 158" style="display:none"/></svg>';
+  var _setChar0 = setChar;
+  setChar = function (c) {
+    if (c === 'orb') { var b = $('bot'); if (!b) { return; } b.innerHTML = ORB_HTML; document.documentElement.setAttribute('data-char', 'orb'); try { setMouth('smile', false); applyLook(); } catch (e) { } return; }
+    _setChar0(c);
+  };
+  var _musicPause0 = musicPause;
+  musicPause = function () { if (mcfg.duck === false) { return; } _musicPause0(); };
+  var SETCATS = [['theme', 'Theme and display', 'Look, character, screensaver, photos'], ['dock', 'Dock and apps', 'Choose and order your apps'], ['voice', 'Voice and assistant', 'Wake word, language, Nova, briefing'], ['music', 'Music', 'Spotify, radio, sleep sounds'], ['places', 'Commute', 'Traffic and map'], ['device', 'Device and updates', 'Updates, start-up, home screen'], ['general', 'General and help', 'Sound, backup, what can I say']];
+  var SETMAP = { 'Photo frame': 'theme', 'Look': 'theme', 'Screensaver': 'theme', 'Commute': 'places', 'Language': 'voice', 'Morning briefing': 'voice', 'This device': 'device', 'Settings': 'general', 'Help': 'general' };
+  var setCur = '';
+  function setShow(cat) {
+    setCur = cat; var ps = $('p-settings'); if (!ps) { return; }
+    var kids = ps.children, i;
+    for (i = 0; i < kids.length; i++) {
+      var k = kids[i]; if (k.id === 'setmenu' || k.id === 'setbar') { continue; }
+      k.style.display = (cat && k.getAttribute('data-cat') === cat) ? '' : 'none';
+    }
+    $('setmenu').style.display = cat ? 'none' : '';
+    $('setbar').style.display = cat ? 'flex' : 'none';
+    var nm = ''; for (i = 0; i < SETCATS.length; i++) { if (SETCATS[i][0] === cat) { nm = SETCATS[i][1]; } }
+    $('setbarT').textContent = nm; $('sheettitle').textContent = cat ? 'Settings' : 'Settings';
+    if (cat === 'dock') { dockRender(); } $('sheetbody').scrollTop = 0;
+  }
+  function initSettingsPages() {
+    var ps = $('p-settings'); if (!ps) { return; }
+    var kids = ps.children, i, lbl;
+    for (i = 0; i < kids.length; i++) { lbl = kids[i].getAttribute('aria-label'); kids[i].setAttribute('data-cat', kids[i].id === 'lookrow' ? 'theme' : (SETMAP[lbl] || 'general')); }
+    function card(cat, html) { var c = document.createElement('section'); c.className = 'card'; c.setAttribute('data-cat', cat); c.innerHTML = html; ps.appendChild(c); return c; }
+    var vc = card('voice', '<h2>Assistant</h2><div id="vcbtns"></div>');
+    var ab = document.querySelector('#p-settings button[data-sheet=ask]'), nb = document.querySelector('#p-settings button[data-sheet=voice]');
+    if (ab) { $('vcbtns').appendChild(ab); } if (nb) { $('vcbtns').appendChild(nb); }
+    var mc = card('music', '<h2>Music</h2><label class="toggle"><input type="checkbox" id="mduck">Pause music when I say Hi Motu, and resume afterwards</label><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" data-go="spotify">Spotify</button><button type="button" data-go="radio">Radio</button><button type="button" data-go="music">Music apps</button><button type="button" data-go="alarms">Sleep sounds</button></div>');
+    $('mduck').checked = mcfg.duck !== false; $('mduck').onchange = function () { mcfg.duck = this.checked; save('hub.music', mcfg); };
+    mc.onclick = function (e) { var g = e.target.getAttribute && e.target.getAttribute('data-go'); if (g) { openSheet(g); } };
+    var dc = card('dock', '<h2>Dock apps</h2><p class="small muted">Switch an app off to hide it from the bottom bar. Use the arrows to reorder.</p><div id="dockrows"></div><div class="row" style="margin-top:10px"><button type="button" id="dockreset" class="ghost">Show all</button></div>');
+    dc.onclick = function (e) {
+      var t = e.target, dm = t.getAttribute && t.getAttribute('data-dm');
+      if (dm) { var p = dm.split('|'), d = document.querySelector('.dock'), bs = d.querySelectorAll('button[data-sheet]'), ord = [], j; for (j = 0; j < bs.length; j++) { ord.push(bs[j].getAttribute('data-sheet')); } var ix = ord.indexOf(p[0]), nx = ix + parseInt(p[1], 10); if (nx >= 0 && nx < ord.length) { var tmp = ord[ix]; ord[ix] = ord[nx]; ord[nx] = tmp; dcfg.order = ord; dockSave(); } }
+      if (t.id === 'dockreset') { dcfg.hide = []; dockSave(); }
+    };
+    dc.onchange = function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-dk'); if (!k) { return; } var ix = dcfg.hide.indexOf(k); if (e.target.checked) { if (ix >= 0) { dcfg.hide.splice(ix, 1); } } else if (ix < 0) { dcfg.hide.push(k); } dockSave(); };
+    var menu = document.createElement('div'); menu.id = 'setmenu'; var h = '';
+    for (i = 0; i < SETCATS.length; i++) { h += '<button type="button" class="srow3" data-sc="' + SETCATS[i][0] + '"><span class="si si-' + SETCATS[i][0] + '"></span><span class="grow"><b>' + SETCATS[i][1] + '</b><small>' + SETCATS[i][2] + '</small></span><span class="chev">&rsaquo;</span></button>'; }
+    menu.innerHTML = h; ps.insertBefore(menu, ps.firstChild);
+    var bar = document.createElement('div'); bar.id = 'setbar'; bar.innerHTML = '<button type="button" id="setback">&lsaquo; Settings</button><b id="setbarT"></b>'; ps.insertBefore(bar, ps.firstChild);
+    menu.onclick = function (e) { var n = e.target; while (n && n !== menu && !(n.getAttribute && n.getAttribute('data-sc'))) { n = n.parentNode; } if (n && n !== menu) { setShow(n.getAttribute('data-sc')); } };
+    $('setback').onclick = function () { setShow(''); };
+    var cg = document.querySelectorAll('#p-settings #setchar'); if (cg.length && !document.querySelector('#setchar option[value=orb]')) { var o = document.createElement('option'); o.value = 'orb'; o.textContent = 'Orb (minimal)'; $('setchar').appendChild(o); }
+    var _os0 = openSheet;
+    openSheet = function (n) { _os0(n); if (n === 'settings') { setShow(''); } };
+    dockApply(); setShow('');
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -5626,6 +5756,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initTeddy();
   initSoftUi();
   initPlanner();
+  initSettingsPages();
   initMusicDuck();
   groqOnly();
   initNewsFresh();
