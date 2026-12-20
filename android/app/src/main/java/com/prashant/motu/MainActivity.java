@@ -344,6 +344,7 @@ public class MainActivity extends Activity {
     }
     private volatile String cloudKey = "";
     private volatile String cloudProv = "openai";
+    private volatile String cloudErr = "";
     private volatile boolean cloudRun = false;
 
     private byte[] wavOf(byte[] pcm) {
@@ -385,8 +386,7 @@ public class MainActivity extends Activity {
             }
             String em = "Google speech error " + code;
             try { em = new JSONObject(resp).getJSONObject("error").optString("message", em); } catch (Exception e2) { }
-            final String fm = em.replace("'", " ").replace("\n", " ");
-            js("var hh=document.getElementById('heard');if(hh){hh.textContent='" + fm + "';}");
+            cloudErr = "HTTP " + code + ": " + em;
             return null;
         } catch (Exception e) { return null; } finally { if (c != null) { c.disconnect(); } }
     }
@@ -412,8 +412,11 @@ public class MainActivity extends Activity {
             java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r;
             while (in != null && (r = in.read(buf)) > 0) { bo.write(buf, 0, r); }
             if (code >= 200 && code < 300) { return bo.toString("UTF-8").trim(); }
+            String body = bo.toString("UTF-8"); String em = "";
+            try { em = new JSONObject(body).getJSONObject("error").optString("message", ""); } catch (Exception e2) { }
+            cloudErr = "HTTP " + code + (em.length() > 0 ? ": " + em : "");
             return null;
-        } catch (Exception e) { return null; } finally { if (c != null) { c.disconnect(); } }
+        } catch (Exception e) { cloudErr = String.valueOf(e); return null; } finally { if (c != null) { c.disconnect(); } }
     }
 
     private void cloudListen() {
@@ -458,6 +461,7 @@ public class MainActivity extends Activity {
                 String txt = cloudTranscribe(wavOf(pcm.toByteArray()));
                 if (!cloudRun) { return; }
                 cloudRun = false;
+                js("window.__motuStt&&window.__motuStt(" + JSONObject.quote(cloudProv) + "," + (txt != null) + "," + JSONObject.quote(txt == null ? cloudErr : "") + ");");
                 if (txt == null) { fell = true; }
                 else {
                     running = false;

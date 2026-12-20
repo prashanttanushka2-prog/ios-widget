@@ -723,6 +723,29 @@ button.big{font-size:22px;padding:16px 30px;min-height:64px}
 .ssimg::before{left:-10%;top:-10%;right:-10%;bottom:-10%;background-size:cover;filter:blur(34px) brightness(.5) saturate(1.35)}
 .ssimg::after{left:3%;top:3%;right:3%;bottom:3%;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 16px 44px rgba(0,0,0,.75)) drop-shadow(0 2px 6px rgba(0,0,0,.5))}
 .ssshade{background:linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,0) 40%)!important}
+
+.ripple-host{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.38);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(-4deg)}100%{transform:scale(1)}}
+.dock button svg.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+.dock button:active svg{transform:scale(.88)}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.sheet.open .panel[style*=block] .card{animation:cardIn .55s cubic-bezier(.2,.85,.25,1) both!important}
+.sheet.open .panel[style*=block] .card:nth-child(1){animation-delay:.10s!important}
+.sheet.open .panel[style*=block] .card:nth-child(2){animation-delay:.18s!important}
+.sheet.open .panel[style*=block] .card:nth-child(3){animation-delay:.26s!important}
+.sheet.open .panel[style*=block] .card:nth-child(4){animation-delay:.34s!important}
+.sheet.open .panel[style*=block] .card:nth-child(5){animation-delay:.42s!important}
+.sheet.open .panel[style*=block] .card:nth-child(n+6){animation-delay:.5s!important}
+.sheet.open .panel[style*=block] .card h2{animation:fadeUp .5s .2s both}
+.chip{transition:transform .2s cubic-bezier(.3,1.6,.5,1),background .25s,box-shadow .25s}
+.chip.on{transform:scale(1.04);box-shadow:0 0 0 2px rgba(124,92,255,.7),0 6px 16px rgba(124,92,255,.3)}
+input[type=checkbox]{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+input[type=checkbox]:active{transform:scale(.8)}
+input:focus,select:focus{box-shadow:0 0 0 2px rgba(124,92,255,.65);transition:box-shadow .25s}
+.msg:not(:empty){animation:fadeUp .35s both}
+button.primary:active{transform:scale(.95);filter:brightness(1.15)}
 </style>
 </head>
 <body>
@@ -914,7 +937,7 @@ button.big{font-size:22px;padding:16px 30px;min-height:64px}
  <p class="small muted">The Portal's built-in voice sounds robotic. For a much more human voice, paste an OpenAI API key (platform.openai.com &rarr; API keys, with a few dollars of credit). Motu sends only the text it is about to say. If it fails, the built-in voice is used.</p>
  <input id="voicekey" type="text" placeholder="OpenAI API key (sk-...)" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="OpenAI key">
  <select id="voicepick" aria-label="Voice" style="margin-bottom:6px"><option value="nova">Nova (warm, female)</option><option value="shimmer">Shimmer (soft, female)</option><option value="coral">Coral (friendly, female)</option><option value="alloy">Alloy (neutral)</option><option value="onyx">Onyx (deep, male)</option><option value="echo">Echo (male)</option></select>
- <div class="small muted" style="margin-top:10px">Free listening: get a key at console.groq.com (no card needed), paste it here.</div><div class="row" style="gap:8px;margin:6px 0"><input id="groqkey" type="password" placeholder="Groq API key (free)" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Groq key"><button type="button" id="groqsave" class="primary">Save</button></div><label class="row" style="gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sttcloud"><span><b>Smart listening</b><br><span class="small muted">Sends what you say after &ldquo;Hi Motu&rdquo; to a cloud speech service. Much better for accents, song and artist names. Uses the free Groq key if saved, else your OpenAI key, else the Google key from Photo frame settings.</span></span></label>
+ <div class="small muted" style="margin-top:10px">Free listening: get a key at console.groq.com (no card needed), paste it here.</div><div class="row" style="gap:8px;margin:6px 0"><input id="groqkey" type="password" placeholder="Groq API key (free)" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Groq key"><button type="button" id="groqsave" class="primary">Save</button></div><button type="button" id="stttest" class="ghost" style="margin:4px 0">Test smart listening</button><label class="row" style="gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sttcloud"><span><b>Smart listening</b><br><span class="small muted">Sends what you say after &ldquo;Hi Motu&rdquo; to a cloud speech service. Much better for accents, song and artist names. Uses the free Groq key if saved, else your OpenAI key, else the Google key from Photo frame settings.</span></span></label>
 <div class="row" style="gap:8px"><button type="button" id="voicesave" class="primary">Save</button><button type="button" id="voicetest">Test voice</button><button type="button" id="voiceoff" class="ghost">Turn off</button></div>
  <div class="msg" id="voicemsg"></div></section></div>
  <div class="panel" id="p-alarms"><section class="card" aria-label="Alarms"><h2>Alarms</h2>
@@ -2188,6 +2211,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('heard').className = '';
     if (screenMode === 'home') { goHub(); }
     text = stripWake(text);
+    if (sttTest) { sttTest = false; reply('I heard: ' + text + '. Smart listening works (' + sttName() + ').', false); say('voicemsg', 'Heard: ' + text, 'ok'); return; }
     text = fixTimes(text);
     if (/^(?:show|open)(?: me)?(?: the)? (?:commute|traffic)(?: map)?$|^(?:commute|traffic) map$/.test(normT(text))) { cmOpen(cmDir()); return; }
     if (phase23Command(text)) { lastTouch = new Date().getTime(); return; }
@@ -5103,6 +5127,33 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('voiceoff').addEventListener('click', function () { window.setTimeout(syncStt, 200); });
     syncStt(); window.setTimeout(syncStt, 3000);
   }
+
+  /* ======================= phase 27: stt test + ripples ======================= */
+  var sttTest = false, sttInfo = null;
+  window.__motuStt = function (prov, ok, msg) { sttInfo = { prov: prov, ok: ok, msg: msg, at: new Date().getTime() }; if (!ok && sttTest) { sttTest = false; reply('Smart listening problem: ' + msg + '. I used offline voice instead.', true); say('voicemsg', 'Problem: ' + msg, true); } };
+  function sttName() { return scfg.on ? (scfg.groq ? 'Groq' : (vcfg.key ? 'OpenAI' : (cph.key ? 'Google' : 'offline'))) : 'offline'; }
+  function sttTestRun() {
+    syncStt(); sttInfo = null;
+    if (!scfg.on) { say('voicemsg', 'Smart listening is off. Tick it first.', true); return; }
+    sttTest = true; say('voicemsg', 'Close this and say something after the beep, for example: play ghazal on Spotify.', ''); closeSheet();
+    window.setTimeout(function () { startListening(); }, 500);
+  }
+  function initSttTest() {
+    var b = $('stttest'); if (!b) { return; }
+    b.onclick = sttTestRun;
+    var ripSkip = /dock/;
+    document.addEventListener('click', function (e) {
+      var el = e.target, host = null, n = 0;
+      while (el && el !== document.body && n < 6) { if (el.tagName === 'BUTTON' || (el.className && /\b(tile|chip|srow)\b/.test(String(el.className)))) { host = el; break; } el = el.parentNode; n++; }
+      if (!host) { return; }
+      var dockBtn = host.parentNode && host.parentNode.className && /dock/.test(String(host.parentNode.className));
+      if (dockBtn) { var sv = host.getElementsByTagName('svg')[0]; if (sv) { sv.className.baseVal = 'bump'; window.setTimeout(function () { sv.className.baseVal = ''; }, 450); } return; }
+      var r = host.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, sp = document.createElement('span');
+      sp.className = 'ripple'; sp.style.width = d + 'px'; sp.style.height = d + 'px'; sp.style.left = (e.clientX - r.left - d / 2) + 'px'; sp.style.top = (e.clientY - r.top - d / 2) + 'px';
+      host.classList.add('ripple-host'); host.appendChild(sp);
+      window.setTimeout(function () { if (sp.parentNode) { sp.parentNode.removeChild(sp); } }, 650);
+    }, true);
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -5203,6 +5254,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initRadio();
   initVoice();
   initStt();
+  initSttTest();
   initNewsFresh();
   initFaces();
   initAsk();
