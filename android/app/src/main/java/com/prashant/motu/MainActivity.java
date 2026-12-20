@@ -343,6 +343,7 @@ public class MainActivity extends Activity {
         try { android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE); android.net.NetworkInfo ni = cm.getActiveNetworkInfo(); return ni == null || !ni.isConnected(); } catch (Exception e) { return false; }
     }
     private volatile String cloudKey = "";
+    private volatile String cloudProv = "openai";
     private volatile boolean cloudRun = false;
 
     private byte[] wavOf(byte[] pcm) {
@@ -353,7 +354,45 @@ public class MainActivity extends Activity {
         return b.array();
     }
 
+    private String googleTranscribe(byte[] wav) {
+        java.net.HttpURLConnection c = null;
+        try {
+            c = (java.net.HttpURLConnection) new java.net.URL("https://speech.googleapis.com/v1/speech:recognize?key=" + java.net.URLEncoder.encode(cloudKey, "UTF-8")).openConnection();
+            c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(8000); c.setReadTimeout(20000);
+            c.setRequestProperty("Content-Type", "application/json");
+            JSONObject cfg = new JSONObject();
+            cfg.put("encoding", "LINEAR16"); cfg.put("sampleRateHertz", 16000); cfg.put("languageCode", "en-IN"); cfg.put("maxAlternatives", 1);
+            org.json.JSONArray ph = new org.json.JSONArray();
+            String[] words = {"Motu", "Spotify", "ghazal", "ghazals", "bhajan", "bhajans", "Arijit Singh", "Jagjit Singh", "Lata Mangeshkar", "Kishore Kumar", "Mohammed Rafi", "Atif Aslam", "play ghazal on Spotify", "play bhajan radio", "remind me to", "set an alarm for", "wake me at", "set a timer for", "add to the shopping list", "how is traffic to work", "good night", "good morning", "stop", "next song", "pause"};
+            for (String w : words) { ph.put(w); }
+            org.json.JSONObject sc = new org.json.JSONObject(); sc.put("phrases", ph); sc.put("boost", 15);
+            org.json.JSONArray scs = new org.json.JSONArray(); scs.put(sc); cfg.put("speechContexts", scs);
+            JSONObject body = new JSONObject(); body.put("config", cfg);
+            JSONObject au = new JSONObject(); au.put("content", android.util.Base64.encodeToString(wav, android.util.Base64.NO_WRAP)); body.put("audio", au);
+            java.io.OutputStream o = c.getOutputStream(); o.write(body.toString().getBytes("UTF-8")); o.flush(); o.close();
+            int code = c.getResponseCode();
+            java.io.InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r;
+            while (in != null && (r = in.read(buf)) > 0) { bo.write(buf, 0, r); }
+            String resp = bo.toString("UTF-8");
+            if (code >= 200 && code < 300) {
+                JSONObject jo = new JSONObject(resp);
+                org.json.JSONArray rs = jo.optJSONArray("results");
+                if (rs == null || rs.length() == 0) { return ""; }
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < rs.length(); i++) { org.json.JSONArray al = rs.getJSONObject(i).optJSONArray("alternatives"); if (al != null && al.length() > 0) { sb.append(al.getJSONObject(0).optString("transcript", "")).append(' '); } }
+                return sb.toString().trim();
+            }
+            String em = "Google speech error " + code;
+            try { em = new JSONObject(resp).getJSONObject("error").optString("message", em); } catch (Exception e2) { }
+            final String fm = em.replace("'", " ").replace("\n", " ");
+            js("var hh=document.getElementById('heard');if(hh){hh.textContent='" + fm + "';}");
+            return null;
+        } catch (Exception e) { return null; } finally { if (c != null) { c.disconnect(); } }
+    }
+
     private String cloudTranscribe(byte[] wav) {
+        if ("google".equals(cloudProv)) { return googleTranscribe(wav); }
         java.net.HttpURLConnection c = null;
         try {
             String bd = "----motu" + System.currentTimeMillis();
@@ -824,7 +863,9 @@ public class MainActivity extends Activity {
             } });
         }
         @JavascriptInterface
-        public void setCloudStt(String k) { cloudKey = k == null ? "" : k.trim(); }
+        public void setCloudStt(String k) { cloudKey = k == null ? "" : k.trim(); cloudProv = "openai"; }
+        @JavascriptInterface
+        public void setCloudStt2(String prov, String k) { cloudKey = k == null ? "" : k.trim(); cloudProv = prov == null ? "openai" : prov; }
         @JavascriptInterface
         public boolean hasHindi() {
             try { return tts != null && tts.isLanguageAvailable(new Locale("hi", "IN")) >= TextToSpeech.LANG_AVAILABLE; } catch (Exception e) { return false; }

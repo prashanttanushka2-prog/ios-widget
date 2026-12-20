@@ -914,7 +914,7 @@ button.big{font-size:22px;padding:16px 30px;min-height:64px}
  <p class="small muted">The Portal's built-in voice sounds robotic. For a much more human voice, paste an OpenAI API key (platform.openai.com &rarr; API keys, with a few dollars of credit). Motu sends only the text it is about to say. If it fails, the built-in voice is used.</p>
  <input id="voicekey" type="text" placeholder="OpenAI API key (sk-...)" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="OpenAI key">
  <select id="voicepick" aria-label="Voice" style="margin-bottom:6px"><option value="nova">Nova (warm, female)</option><option value="shimmer">Shimmer (soft, female)</option><option value="coral">Coral (friendly, female)</option><option value="alloy">Alloy (neutral)</option><option value="onyx">Onyx (deep, male)</option><option value="echo">Echo (male)</option></select>
- <label class="row" style="gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sttcloud"><span><b>Smart listening</b><br><span class="small muted">Uses your OpenAI key to understand what you say after &ldquo;Hi Motu&rdquo;. Much better for accents, song and artist names. Costs a fraction of a cent per command.</span></span></label>
+ <label class="row" style="gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sttcloud"><span><b>Smart listening</b><br><span class="small muted">Sends what you say after &ldquo;Hi Motu&rdquo; to a cloud speech service. Much better for accents, song and artist names. Uses your OpenAI key if saved, otherwise the Google key from Photo frame settings.</span></span></label>
 <div class="row" style="gap:8px"><button type="button" id="voicesave" class="primary">Save</button><button type="button" id="voicetest">Test voice</button><button type="button" id="voiceoff" class="ghost">Turn off</button></div>
  <div class="msg" id="voicemsg"></div></section></div>
  <div class="panel" id="p-alarms"><section class="card" aria-label="Alarms"><h2>Alarms</h2>
@@ -3490,9 +3490,11 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   /* ---------- Ask Nova ---------- */
   var ask = load('hub.ask', { key: '' }), askHist = [], askAt = 0;
-  var ASK_SYS = 'You are Nova, a friendly cheerful assistant on a family home display. Your answer is spoken aloud, so reply in plain speech: one to three short sentences, no markdown, no lists, no emojis. Keep everything kid-friendly. If you are unsure or it needs live data you do not have, say so briefly. Begin your reply with exactly one mood tag in square brackets from [happy] [heart] [wow] [sleepy] [wink] [think] [sad] [star] [laugh] [none] that fits your answer.';
+  var ASK_SYS = 'You are Nova, a friendly cheerful assistant on a family home display. Your answer is spoken aloud, so reply in plain speech: one to three short sentences, no markdown, no lists, no emojis. Keep everything kid-friendly. If you are unsure or it needs live data you do not have, say so briefly. Begin your reply with exactly one mood tag in square brackets from [happy] [heart] [wow] [sleepy] [wink] [think] [sad] [star] [laugh] [none] that fits your answer. You can also control this device. If the person asks you to DO something, put a command tag right after the mood tag, like [happy] [do: play ghazal on spotify] Playing ghazals for you. Allowed commands, written exactly in this form: play X on spotify; play X radio; pause the music; next song; stop; set a timer for N minutes; wake me at H:MM am; remind me to TASK tomorrow at H:MM pm; add ITEM to the shopping list; what is on my shopping list; how is traffic to work; how is traffic to home; show the news; what is the weather; good night; play rain sounds; play white noise; photo frame; open settings. Fix obvious speech recognition mistakes (for example gazal means ghazal). Use a command tag only when the person clearly wants an action, never for questions.';
   function askReady() { return !!ask.key; }
+  var nlBusy = false;
   function askNova(q) {
+    if (nlBusy) { nlBusy = false; reply('Sorry, I did not understand that.', true); return; }
     if (!ask.key) { reply('I can answer that once you add an Anthropic API key. Open Settings, then Ask Nova setup.', true); return; }
     var now = new Date().getTime();
     if (now - askAt > 10 * 60000) { askHist = []; }
@@ -3511,8 +3513,17 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       }
       var m = /^\s*\[(\w+)\]\s*/.exec(out);
       if (m) { tag = m[1].toLowerCase(); out = out.slice(m[0].length); }
+      var dm = /^\s*\[do:\s*([^\]]+)\]\s*/i.exec(out), docmd = '';
+      if (dm) { docmd = dm[1].replace(/^\s+|\s+$/g, ''); out = out.slice(dm[0].length); }
       out = out.replace(/[*_#`]/g, '');
       askHist.push({ role: 'assistant', content: out });
+      if (docmd && !nlBusy) {
+        nlBusy = true; window.setTimeout(function () { nlBusy = false; }, 4000);
+        if (out) { reply(out, false); }
+        window.setTimeout(function () { runCommand(docmd); }, out ? 1800 : 50);
+        if (isNova() && tag && tag !== 'none') { setExpr(tag, 6000); }
+        return;
+      }
       reply(out, false);
       if (isNova() && tag && tag !== 'none') { setExpr(tag, 6000); }
     });
@@ -5068,12 +5079,17 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* ---- cloud speech (OpenAI) for commands ---- */
   var scfg = load('hub.stt', { on: false });
   function syncStt() {
-    try { if (window.MotuNative && window.MotuNative.setCloudStt) { window.MotuNative.setCloudStt(scfg.on && vcfg.key ? vcfg.key : ''); } } catch (e) { }
+    try {
+      if (!window.MotuNative) { return; }
+      if (scfg.on && vcfg.key && window.MotuNative.setCloudStt2) { window.MotuNative.setCloudStt2('openai', vcfg.key); }
+      else if (scfg.on && cph.key && window.MotuNative.setCloudStt2) { window.MotuNative.setCloudStt2('google', cph.key); }
+      else if (window.MotuNative.setCloudStt) { window.MotuNative.setCloudStt(''); }
+    } catch (e) { }
   }
   function initStt() {
     var cb = $('sttcloud'); if (!cb) { return; }
     cb.checked = !!scfg.on;
-    cb.onchange = function () { scfg.on = this.checked; save('hub.stt', scfg); syncStt(); say('voicemsg', this.checked ? (vcfg.key ? 'Smart listening on. Commands are understood much better.' : 'Add and save your OpenAI key above first.') : 'Smart listening off. Using offline recognition.', vcfg.key || !this.checked ? 'ok' : true); };
+    cb.onchange = function () { scfg.on = this.checked; save('hub.stt', scfg); syncStt(); syncStt(); say('voicemsg', this.checked ? (vcfg.key ? 'Smart listening on (OpenAI).' : (cph.key ? 'Smart listening on (Google). Enable Cloud Speech-to-Text API in your Google project.' : 'Add an OpenAI key above, or a Google key in Photo frame settings, first.')) : 'Smart listening off. Using offline recognition.', (vcfg.key || cph.key) || !this.checked ? 'ok' : true); };
     $('voicesave').addEventListener('click', function () { window.setTimeout(syncStt, 200); });
     $('voiceoff').addEventListener('click', function () { window.setTimeout(syncStt, 200); });
     syncStt(); window.setTimeout(syncStt, 3000);
