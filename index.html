@@ -746,6 +746,13 @@ input[type=checkbox]:active{transform:scale(.8)}
 input:focus,select:focus{box-shadow:0 0 0 2px rgba(124,92,255,.65);transition:box-shadow .25s}
 .msg:not(:empty){animation:fadeUp .35s both}
 button.primary:active{transform:scale(.95);filter:brightness(1.15)}
+
+.dock{transition:transform .45s cubic-bezier(.2,.9,.25,1),opacity .35s ease!important}
+html.dockhide .dock{transform:translateX(-50%) translateY(140%)!important;opacity:0;pointer-events:none}
+#dockhandle{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:160px;height:26px;z-index:19;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px}
+#dockhandle i{display:block;width:84px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);box-shadow:0 0 10px rgba(124,92,255,.5)}
+html:not(.dockhide) #dockhandle{opacity:0;pointer-events:none}
+#dockhandle{transition:opacity .3s}
 </style>
 </head>
 <body>
@@ -937,7 +944,7 @@ button.primary:active{transform:scale(.95);filter:brightness(1.15)}
  <p class="small muted">The Portal's built-in voice sounds robotic. For a much more human voice, paste an OpenAI API key (platform.openai.com &rarr; API keys, with a few dollars of credit). Motu sends only the text it is about to say. If it fails, the built-in voice is used.</p>
  <input id="voicekey" type="text" placeholder="OpenAI API key (sk-...)" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="OpenAI key">
  <select id="voicepick" aria-label="Voice" style="margin-bottom:6px"><option value="nova">Nova (warm, female)</option><option value="shimmer">Shimmer (soft, female)</option><option value="coral">Coral (friendly, female)</option><option value="alloy">Alloy (neutral)</option><option value="onyx">Onyx (deep, male)</option><option value="echo">Echo (male)</option></select>
- <div class="small muted" style="margin-top:10px">Free listening: get a key at console.groq.com (no card needed), paste it here.</div><div class="row" style="gap:8px;margin:6px 0"><input id="groqkey" type="password" placeholder="Groq API key (free)" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Groq key"><button type="button" id="groqsave" class="primary">Save</button></div><button type="button" id="stttest" class="ghost" style="margin:4px 0">Test smart listening</button><label class="row" style="gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sttcloud"><span><b>Smart listening</b><br><span class="small muted">Sends what you say after &ldquo;Hi Motu&rdquo; to a cloud speech service. Much better for accents, song and artist names. Uses the free Groq key if saved, else your OpenAI key, else the Google key from Photo frame settings.</span></span></label>
+ <div class="small muted" style="margin-top:10px">Free listening: get a key at console.groq.com (no card needed), paste it here.</div><div class="row" style="gap:8px;margin:6px 0"><input id="groqkey" type="password" placeholder="Groq API key (free)" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Groq key"><button type="button" id="groqsave" class="primary">Save</button></div><button type="button" id="stttest" class="ghost" style="margin:4px 0">Test smart listening</button><label class="row" style="gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="sttcloud"><span><b>Smart listening (Groq)</b><br><span class="small muted">Sends what you say after &ldquo;Hi Motu&rdquo; to a cloud speech service. Much better for accents, song and artist names. Uses the free Groq key if saved, else your OpenAI key, else the Google key from Photo frame settings.</span></span></label>
 <div class="row" style="gap:8px"><button type="button" id="voicesave" class="primary">Save</button><button type="button" id="voicetest">Test voice</button><button type="button" id="voiceoff" class="ghost">Turn off</button></div>
  <div class="msg" id="voicemsg"></div></section></div>
  <div class="panel" id="p-alarms"><section class="card" aria-label="Alarms"><h2>Alarms</h2>
@@ -2211,6 +2218,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('heard').className = '';
     if (screenMode === 'home') { goHub(); }
     text = stripWake(text);
+    if (mp.by && /\b(play|stop|pause|next|skip|radio|spotify|youtube|mute|silence|good night|sleep)\b/i.test(text)) { mp.by = ''; }
     if (sttTest) { sttTest = false; reply('I heard: ' + text + '. Smart listening works (' + sttName() + ').', false); say('voicemsg', 'Heard: ' + text, 'ok'); return; }
     text = fixTimes(text);
     if (/^(?:show|open)(?: me)?(?: the)? (?:commute|traffic)(?: map)?$|^(?:commute|traffic) map$/.test(normT(text))) { cmOpen(cmDir()); return; }
@@ -2303,7 +2311,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       wakeBuf = '';
       if (wakeHitAt && new Date().getTime() - wakeHitAt < 5000) { return; }
       t = t.replace(/\[unk\]/gi, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
-      wakeHitAt = new Date().getTime(); unlockAudio(); lastTouch = new Date().getTime(); convNextVoice = true; runCommand(t);
+      musicPause(); wakeHitAt = new Date().getTime(); unlockAudio(); lastTouch = new Date().getTime(); convNextVoice = true; runCommand(t);
     }
     r.onresult = function (e) {
       for (var i = e.resultIndex; i < e.results.length; i++) {
@@ -2331,6 +2339,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     try { r.start(); say('wakemsg', 'Listening for \u201CHey Motu\u201D or \u201CGood morning Motu\u201D.', 'ok'); } catch (e2) { wakeRec = null; }
   }
   function startListening() {
+    musicPause();
     unlockAudio();
     stopWake();
     if (listening && rec) { try { rec.stop(); } catch (e) { } return; }
@@ -4445,8 +4454,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   var radioStop20 = radioStop; radioStop = function () { radioStop20(); nowRefresh(); };
 
   /* ======================= phase 21: strict wake word ======================= */
-  var WAKE_VAR = '(?:motu+|moto+|motto|mottu|mothu|modu|moodu|mootu|mo ?too|mo ?tu|mo ?thu|mutu)';
-  var WAKE_GREET_RE = new RegExp('(?:^|\\s)(?:hi|hey|hello|ok|okay|namaste|high|hay|(?:good|gud)\\s+(?:morning|mornin|afternoon|evening))[ ,]+' + WAKE_VAR + '(?:\\s|$|[.,!?])', 'i');
+  var WAKE_VAR = '(?:mo+h?[ \\-]?[td]{1,2}h?[ou]{1,2}|mutu|mhotu)';
+  var WAKE_GREET_RE = new RegExp('(?:^|\\s)(?:hi+|hey+|hello|helo|hai|ok|okay|namaste|high|hay|ay|(?:good|gud)\\s+(?:morning|mornin|afternoon|evening))[ ,]+' + WAKE_VAR + '(?:\\s|$|[.,!?])', 'i');
   var WAKE_ONLY_RE = new RegExp('^\\s*' + WAKE_VAR + '\\s*[.!?]?\\s*$', 'i');
   var WAKE_STRIP_RE = new RegExp('^\\s*(?:(?:hi|hey|hello|ok|okay|namaste|high|hay)\\s+)?(?:(?:good|gud)\\s+(?:morning|mornin|afternoon|evening)\\s+)?' + WAKE_VAR + '\\b[\\s,.!?]*', 'i');
   function WAKE_STRICT(t) { return WAKE_GREET_RE.test(t); }
@@ -5154,6 +5163,59 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       window.setTimeout(function () { if (sp.parentNode) { sp.parentNode.removeChild(sp); } }, 650);
     }, true);
   }
+
+  /* ======================= phase 28: dock autohide, music pause, groq-only ======================= */
+  var dockT = 0, dockUp = true;
+  function dockShow(keep) {
+    var d = document.querySelector('.dock'); if (!d) { return; }
+    document.documentElement.classList.remove('dockhide'); dockUp = true;
+    if (dockT) { window.clearTimeout(dockT); dockT = 0; }
+    if (!keep) { dockT = window.setTimeout(dockHide, 5000); }
+  }
+  function dockHide() {
+    if (sheetOpen) { dockT = window.setTimeout(dockHide, 3000); return; }
+    document.documentElement.classList.add('dockhide'); dockUp = false;
+  }
+  function initDockHide() {
+    var d = document.querySelector('.dock'); if (!d) { return; }
+    var h = document.createElement('div'); h.id = 'dockhandle'; h.innerHTML = '<i></i>'; document.body.appendChild(h);
+    h.addEventListener('click', function () { dockShow(); });
+    var sy = 0, sx = 0, on = false;
+    function st(e) { var t = e.touches ? e.touches[0] : e; sy = t.clientY; sx = t.clientX; on = sy > window.innerHeight * 0.72; }
+    function mv(e) { if (!on) { return; } var t = e.touches ? e.touches[0] : e; if (sy - t.clientY > 28) { on = false; dockShow(); } }
+    document.addEventListener('touchstart', st, true); document.addEventListener('touchmove', mv, true);
+    document.addEventListener('mousedown', st, true); document.addEventListener('mousemove', function (e) { if (e.buttons) { mv(e); } }, true);
+    d.addEventListener('click', function () { if (dockT) { window.clearTimeout(dockT); } dockT = window.setTimeout(dockHide, 5000); });
+    d.addEventListener('touchstart', function () { if (dockT) { window.clearTimeout(dockT); dockT = 0; } }, true);
+    window.setTimeout(dockHide, 6000);
+  }
+  /* ---- pause music during a Nova session ---- */
+  var mp = { by: '', at: 0 };
+  function musicPause() {
+    var now = new Date().getTime();
+    if (mp.by) { mp.at = now; return; }
+    if (radioOn && radioAu && !radioAu.paused) { try { radioAu.pause(); } catch (e) { } mp.by = 'radio'; mp.at = now; return; }
+    var pp = $('sppp');
+    if (spot.tok && pp && pp.getAttribute('data-playing') === '1') { spTransport('pause'); mp.by = 'spotify'; mp.at = now; }
+  }
+  function musicResume() {
+    var by = mp.by; mp.by = '';
+    if (by === 'radio' && radioOn && radioAu) { try { radioAu.play(); } catch (e) { } }
+    else if (by === 'spotify') { spTransport('play'); }
+  }
+  function initMusicDuck() {
+    window.setInterval(function () {
+      if (!mp.by) { return; }
+      var now = new Date().getTime();
+      if (listening || botState === 'listening' || botState === 'speaking' || botState === 'thinking' || convActive() || touring || now - mp.at < 4000) { return; }
+      musicResume();
+    }, 1000);
+  }
+  function groqOnly() {
+    if (scfg.groq && !scfg.on) { scfg.on = true; save('hub.stt', scfg); }
+    syncStt();
+    window.setTimeout(function () { if (scfg.on && scfg.groq && settings.wake) { try { stopWake(); window.setTimeout(startWake, 500); } catch (e) { } } }, 4000);
+  }
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -5255,6 +5317,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initVoice();
   initStt();
   initSttTest();
+  initDockHide();
+  initMusicDuck();
+  groqOnly();
   initNewsFresh();
   initFaces();
   initAsk();

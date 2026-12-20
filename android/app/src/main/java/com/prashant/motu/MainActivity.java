@@ -391,7 +391,9 @@ public class MainActivity extends Activity {
         } catch (Exception e) { return null; } finally { if (c != null) { c.disconnect(); } }
     }
 
-    private String cloudTranscribe(byte[] wav) {
+    private String cloudTranscribe(byte[] wav) { return cloudTranscribe(wav, null); }
+
+    private String cloudTranscribe(byte[] wav, String pr) {
         if ("google".equals(cloudProv)) { return googleTranscribe(wav); }
         java.net.HttpURLConnection c = null;
         try {
@@ -402,7 +404,7 @@ public class MainActivity extends Activity {
             c.setRequestProperty("Authorization", "Bearer " + cloudKey);
             c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + bd);
             java.io.OutputStream o = c.getOutputStream();
-            String prompt = "Voice commands for a home assistant called Motu. Examples: Hi Motu. Play ghazal on Spotify. Play bhajan radio. Play Arijit Singh. Play Jagjit Singh ghazals. Remind me to call mom tomorrow at five thirty pm. Set an alarm for six thirty. Set a timer for ten minutes. Add milk to the shopping list. How is traffic to work? Good night.";
+            String prompt = pr != null ? pr : "Voice commands for a home assistant called Motu. Examples: Hi Motu. Play ghazal on Spotify. Play bhajan radio. Play Arijit Singh. Play Jagjit Singh ghazals. Remind me to call mom tomorrow at five thirty pm. Set an alarm for six thirty. Set a timer for ten minutes. Add milk to the shopping list. How is traffic to work? Good night.";
             String[][] f = {{"model", gq ? "whisper-large-v3-turbo" : "whisper-1"}, {"language", "en"}, {"response_format", "text"}, {"temperature", "0"}, {"prompt", prompt}};
             for (String[] kv : f) { o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"" + kv[0] + "\"\r\n\r\n" + kv[1] + "\r\n").getBytes("UTF-8")); }
             o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes());
@@ -419,13 +421,100 @@ public class MainActivity extends Activity {
         } catch (Exception e) { cloudErr = String.valueOf(e); return null; } finally { if (c != null) { c.disconnect(); } }
     }
 
+
+    private volatile boolean micBusy = false;
+    private volatile int cloudGen = 0;
+    private volatile long wakeBlockedUntil = 0;
+    private volatile boolean wakeTx = false;
+    private int wakeReqs = 0; private double wakeSecs = 0; private int wakeDay = -1;
+
+    private void waitMic() {
+        long t0 = System.currentTimeMillis();
+        while (micBusy && System.currentTimeMillis() - t0 < 1800) { try { Thread.sleep(40); } catch (Exception e) { } }
+        micBusy = true;
+    }
+
+    private boolean wakeAllowed(double secs) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        int d = cal.get(java.util.Calendar.DAY_OF_YEAR);
+        if (d != wakeDay) { wakeDay = d; wakeReqs = 0; wakeSecs = 0; }
+        if (wakeReqs >= 1500 || wakeSecs >= 22000) {
+            cal.add(java.util.Calendar.DAY_OF_YEAR, 1); cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 5);
+            wakeBlockedUntil = cal.getTimeInMillis(); return false;
+        }
+        wakeReqs++; wakeSecs += secs; return true;
+    }
+
+    private void cloudWake() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { listen(); return; }
+        cloudRun = true;
+        final int gen = ++cloudGen;
+        new Thread(new Runnable() { public void run() {
+            android.media.AudioRecord ar = null;
+            boolean fail = false;
+            try {
+                waitMic();
+                int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
+                ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 8192));
+                if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) { throw new RuntimeException("audio"); }
+                ar.startRecording();
+                js("window.__motuSR.onstart();");
+                short[] chunk = new short[1600];
+                java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
+                java.util.LinkedList<byte[]> pre = new java.util.LinkedList<byte[]>();
+                double floor = -1; boolean speech = false; int loud = 0; long startV = 0, lastV = 0;
+                while (cloudRun && running && gen == cloudGen) {
+                    int n = ar.read(chunk, 0, chunk.length); if (n <= 0) { continue; }
+                    double sum = 0; for (int i = 0; i < n; i++) { sum += (double) chunk[i] * chunk[i]; }
+                    double rms = Math.sqrt(sum / n);
+                    byte[] bytes = new byte[n * 2]; for (int i = 0; i < n; i++) { bytes[i * 2] = (byte) (chunk[i] & 0xff); bytes[i * 2 + 1] = (byte) ((chunk[i] >> 8) & 0xff); }
+                    long now = System.currentTimeMillis();
+                    if (floor < 0) { floor = rms; }
+                    double thr = Math.max(1000, floor * 3.0);
+                    if (!speech) {
+                        floor = floor * 0.96 + rms * 0.04;
+                        pre.add(bytes); if (pre.size() > 3) { pre.removeFirst(); }
+                        if (rms > thr) { loud++; } else { loud = 0; }
+                        if (loud >= 2) { speech = true; startV = now; lastV = now; for (byte[] b : pre) { pcm.write(b, 0, b.length); } pre.clear(); }
+                    } else {
+                        pcm.write(bytes, 0, bytes.length);
+                        if (rms > thr * 0.7) { lastV = now; }
+                        if (now - lastV > 700 || now - startV > 4500) {
+                            final byte[] seg = pcm.toByteArray(); pcm.reset(); speech = false; loud = 0;
+                            double secs = seg.length / 32000.0;
+                            if (secs >= 0.7 && !wakeTx) {
+                                if (!wakeAllowed(secs)) { fail = true; break; }
+                                wakeTx = true;
+                                new Thread(new Runnable() { public void run() {
+                                    String t = null;
+                                    try { t = cloudTranscribe(wavOf(seg), "Hi Motu. Hey Motu. Hello Motu. Good morning Motu."); } catch (Exception e) { }
+                                    wakeTx = false;
+                                    if (gen != cloudGen || !running) { return; }
+                                    if (t == null) {
+                                        if (cloudErr.contains("429") || cloudErr.contains("401") || cloudErr.contains("403")) { wakeBlockedUntil = System.currentTimeMillis() + 20 * 60000; cloudRun = false; h.postDelayed(new Runnable() { public void run() { if (running) { listen(); } } }, 600); }
+                                        js("window.__motuStt&&window.__motuStt('wake',false," + JSONObject.quote(cloudErr) + ");");
+                                    } else if (t.length() > 0) { emitText(t, true); }
+                                } }).start();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) { fail = true; }
+            try { if (ar != null) { try { ar.stop(); } catch (Exception e3) { } ar.release(); } } catch (Exception e2) { }
+            micBusy = false;
+            if (fail && gen == cloudGen) { cloudRun = false; h.postDelayed(new Runnable() { public void run() { if (running) { listen(); } } }, 600); }
+        } }).start();
+    }
+
     private void cloudListen() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { running = false; js("window.__motuSR.onerror('not-allowed');window.__motuSR.onend();"); return; }
         cloudRun = true;
+        final int mygen = ++cloudGen;
         new Thread(new Runnable() { public void run() {
             android.media.AudioRecord ar = null;
             boolean fell = false;
             try {
+                waitMic();
                 int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
                 ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 8192));
                 if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) { throw new RuntimeException("audio"); }
@@ -454,7 +543,7 @@ public class MainActivity extends Activity {
                     }
                 }
                 try { ar.stop(); } catch (Exception e) { }
-                ar.release(); ar = null;
+                ar.release(); ar = null; micBusy = false;
                 if (!cloudRun || !running) { return; }
                 if (!speech || pcm.size() < 6400) { cloudRun = false; running = false; js("window.__motuSR.onerror('no-speech');window.__motuSR.onend();"); return; }
                 js("var hh=document.getElementById('heard');if(hh){hh.textContent='Thinking...';}");
@@ -470,7 +559,7 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception e) {
                 cloudRun = false; try { if (ar != null) { ar.release(); } } catch (Exception e2) { }
-                fell = true;
+                micBusy = false; fell = true;
             }
             if (fell) {
                 js("var hh=document.getElementById('heard');if(hh){hh.textContent='Smart listening failed, using offline voice.';}");
@@ -903,6 +992,7 @@ public class MainActivity extends Activity {
                 lang = (l == null || l.length() == 0) ? "en-US" : l;
                 cont = c; running = true;
                 if (!c && cloudKey.length() > 0 && !cloudNoNet()) { cloudListen(); return; }
+                if (c && cloudKey.length() > 0 && !cloudNoNet() && System.currentTimeMillis() > wakeBlockedUntil) { cloudWake(); return; }
                 listen();
             } });
         }
