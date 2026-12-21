@@ -982,6 +982,12 @@ html[data-char=custom] .bot svg{filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))!
 @keyframes cbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .stage[data-state=listening] .cust{filter:drop-shadow(0 0 22px rgba(200,169,106,.7))!important}
 #cbase,#ctalk,#cblink{transition:opacity .08s}
+
+.stpill.stup{color:#34e08f}.stpill.stdn{color:#ff6b6b}
+.stpill{position:relative}.dock button{position:relative}
+.stal{margin:4px 0 10px}.stalrow{font-size:14px;padding:6px 10px;border-radius:12px;margin:4px 0;background:rgba(255,255,255,.06)}
+.stalrow.up{color:#34e08f}.stalrow.dn{color:#ff6b6b}.stalrow.new{box-shadow:inset 3px 0 0 currentColor}
+html[data-ui=soft][data-uim=light] .stalrow{background:rgba(0,0,0,.05)}
 </style>
 </head>
 <body>
@@ -5956,6 +5962,74 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     }
     _setChar2(c);
   };
+
+  /* ======================= phase 36: stock move alerts ======================= */
+  var sal = load('hub.stalert', { on: true, th: 3, last: {}, items: [] });
+  function salSave() { save('hub.stalert', sal); }
+  function salToday() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function salEval() {
+    if (!sal.on) { return; }
+    var i, changed = false, now = new Date().getTime(), day = salToday();
+    for (i = 0; i < stocks.list.length; i++) {
+      var it = stocks.list[i], q = stocks.q[it.s];
+      if (!q || !q.prev || !q.at || now - q.at > 20 * 60000) { continue; }
+      var pct = stkChg(q), a = Math.abs(pct);
+      if (a < sal.th) { continue; }
+      var b = Math.floor(a - sal.th) + 1, dir = pct >= 0 ? 'up' : 'down', l = sal.last[it.s];
+      if (l && l.d === day && l.dir === dir && l.b >= b) { continue; }
+      sal.last[it.s] = { d: day, dir: dir, b: b };
+      sal.items.unshift({ s: it.s, n: it.n || it.s, pct: pct, p: q.p, t: now, seen: false });
+      changed = true;
+    }
+    if (sal.items.length > 30) { sal.items.length = 30; }
+    if (changed) { salSave(); }
+    salRender();
+  }
+  function salUnseen() { var n = 0, i; for (i = 0; i < sal.items.length; i++) { if (!sal.items[i].seen) { n++; } } return n; }
+  function salMsg(x) { return x.n + ' is ' + (x.pct >= 0 ? 'up ' : 'down ') + Math.abs(x.pct).toFixed(1) + ' percent at ' + x.p.toFixed(2); }
+  function salRender() {
+    var un = salUnseen(), pill = $('stpill'), dk = document.querySelector('.dock button[data-sheet=stocks]');
+    if (pill) {
+      var top = null, i; for (i = 0; i < sal.items.length; i++) { if (!sal.items[i].seen) { top = sal.items[i]; break; } }
+      pill.style.display = un ? '' : 'none';
+      if (top) { $('sttxt').textContent = top.s + ' ' + (top.pct >= 0 ? '\u25B2 +' : '\u25BC ') + top.pct.toFixed(1) + '%' + (un > 1 ? ' \u00B7 +' + (un - 1) : ''); pill.className = 'netpill nextpill stpill ' + (top.pct >= 0 ? 'stup' : 'stdn'); }
+    }
+    if (dk) { var d = dk.querySelector('.ndot'); if (un && !d) { d = document.createElement('i'); d.className = 'ndot'; dk.appendChild(d); } if (d) { d.style.display = un ? 'block' : 'none'; } }
+    var box = $('stalerts');
+    if (box) {
+      box.innerHTML = '';
+      var n = Math.min(sal.items.length, 6), j;
+      if (!n) { box.innerHTML = '<p class="small muted">No big moves yet. You will get a dot when a stock moves ' + sal.th + '% or more in a day.</p>'; }
+      for (j = 0; j < n; j++) { var x = sal.items[j], r = document.createElement('div'); r.className = 'stalrow ' + (x.pct >= 0 ? 'up' : 'dn') + (x.seen ? '' : ' new'); r.textContent = (x.pct >= 0 ? '\u25B2 ' : '\u25BC ') + salMsg(x) + ' \u00B7 ' + time12(pad(new Date(x.t).getHours()) + ':' + pad(new Date(x.t).getMinutes())); box.appendChild(r); }
+    }
+  }
+  function salSeen() { var i; for (i = 0; i < sal.items.length; i++) { sal.items[i].seen = true; } salSave(); }
+  function initStockAlerts() {
+    var row = $('pillrow'), p = $('p-stocks');
+    if (row && !$('stpill')) {
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'stpill'; b.className = 'netpill nextpill stpill'; b.style.display = 'none'; b.setAttribute('aria-label', 'Stock alert');
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span id="sttxt"></span><i class="ndot"></i>';
+      row.appendChild(b); b.onclick = function () { openSheet('stocks'); };
+    }
+    if (p && !$('stalerts')) {
+      var h = p.querySelector('h2'), d = document.createElement('div'); d.id = 'stalerts'; d.className = 'stal'; if (h) { h.parentNode.insertBefore(d, h.nextSibling); }
+    }
+    var ps = $('p-settings');
+    if (ps && !$('salon')) {
+      var c = document.createElement('section'); c.className = 'card'; c.setAttribute('data-cat', 'general');
+      c.innerHTML = '<h2>Stock alerts</h2><p class="small muted">Shows a dot when a stock moves a lot in a day, up or down. For information only, not financial advice.</p><label class="row" style="gap:10px;align-items:center"><input type="checkbox" id="salon"><span>Alert me on big moves</span></label><label class="row" style="gap:10px;align-items:center;margin-top:8px"><span>Alert at</span><select id="salth"><option value="2">2%</option><option value="3">3%</option><option value="5">5%</option><option value="7">7%</option></select><span>or more</span></label>';
+      ps.appendChild(c);
+      $('salon').checked = !!sal.on; $('salth').value = String(sal.th);
+      $('salon').onchange = function () { sal.on = this.checked; salSave(); salEval(); };
+      $('salth').onchange = function () { sal.th = parseFloat(this.value) || 3; sal.last = {}; salSave(); salEval(); };
+    }
+    salRender(); salEval();
+    window.setInterval(salEval, 60000);
+  }
+  var _open36 = openSheet;
+  openSheet = function (n) { _open36(n); if (n === 'stocks') { salRender(); window.setTimeout(function () { salSeen(); salRender(); }, 1200); } };
+  var _rs36 = refreshStocks;
+  refreshStocks = function (cb) { _rs36(function (n) { salEval(); if (cb) { cb(n); } }); };
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -6064,6 +6138,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initSettingsPages();
   initPhase34();
   initPicovoice();
+  initStockAlerts();
   initMusicDuck();
   groqOnly();
   initNewsFresh();
