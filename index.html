@@ -1275,6 +1275,23 @@ html[data-ui=soft][data-uim=light] input{background:rgba(255,255,255,.85)!import
 html body #bubble #reply{color:#2b2140!important}
 html[data-uim=dark] body #bubble #reply{color:#fbf7ff!important}
 html[data-ui=soft][data-uim=light] body #bubble{background:linear-gradient(rgba(255,255,255,.95),rgba(255,244,250,.92)) padding-box,linear-gradient(135deg,#ffb38a,#f472b6 45%,#7a5cff 75%,#2dd4bf) border-box!important}
+
+/* phase 48: widgets in rows, bubble text forced readable */
+@media (min-width:900px){
+ .glance{display:flex!important;flex-direction:column;gap:10px;max-width:440px;align-self:flex-start;margin-top:-118px}
+ .glance .tile,.glance .tile.spw,.glance .tile.stw,.glance .tile.wxtile,.glance .tile.shp{height:118px!important;min-height:118px!important;max-height:118px!important;width:100%}
+ .wxtile #gwx{font-size:34px}
+ .wxtile .gdays{display:none}
+ #stwlist{overflow-y:auto!important;flex:1;min-height:0}
+ .stwrow{min-height:28px;padding:3px 0}
+ .glance .tile{flex:none!important;overflow:hidden!important}
+ .glance .tile>*{min-height:0;flex-shrink:1}
+ .glance .tile{padding:10px 16px!important}
+ .glance .tile .tl{margin-bottom:4px}
+}
+html:not([data-uim=dark]) body #bubble{background:linear-gradient(rgba(255,255,255,.96),rgba(255,244,250,.94)) padding-box,linear-gradient(135deg,#ffb38a,#f472b6 45%,#7a5cff 75%,#2dd4bf) border-box!important;border:2px solid transparent!important}
+html:not([data-uim=dark]) body #bubble #reply{color:#241a3d!important;-webkit-text-fill-color:#241a3d!important}
+html[data-uim=dark] body #bubble #reply{color:#fbf7ff!important;-webkit-text-fill-color:#fbf7ff!important}
 </style>
 </head>
 <body>
