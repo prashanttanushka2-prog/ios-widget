@@ -1143,6 +1143,30 @@ input::placeholder{color:#a99cc4!important}
 .sugs button,.chip{background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.06))!important;color:#fbf7ff!important}
 #time{background:linear-gradient(92deg,#ffffff 15%,#ffb38a 45%,#f472b6 72%,#9a7cff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .sheet,#sheet{background:linear-gradient(170deg,rgba(36,22,64,.96),rgba(18,12,38,.97))!important;color:#fbf7ff!important}
+
+/* phase 42: match sample colours/layout + smooth animation */
+body::before{opacity:1;filter:saturate(1.35)}
+.halo{opacity:.72!important;filter:blur(42px)}
+.stage[data-state=speaking] .halo,.stage[data-state=listening] .halo{opacity:.92!important}
+#cbase,#ctalk,#cblink,[id^="cp-"]{transition:opacity .24s ease-in-out!important}
+.botwrap.avatar25{transition:none!important}
+.bot svg{animation:bobSmooth 5.5s ease-in-out infinite!important}
+@keyframes bobSmooth{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.botwrap.tapreact svg{animation:tapSmooth .6s cubic-bezier(.25,1.35,.45,1)!important}
+@keyframes tapSmooth{0%{transform:scale(1)}38%{transform:scale(1.045)}72%{transform:scale(.99)}100%{transform:scale(1)}}
+@media (min-width:900px){
+ .app{padding:18px 30px 118px}
+ .main{max-width:1240px;gap:30px;align-items:center}
+ .stage{flex:1.25;padding-right:0}
+ .glance{flex:1;max-width:460px}
+ #time{font-size:96px;font-weight:750}
+ #date{font-size:20px}
+ .botwrap{width:min(360px,32vw,42vh)!important}
+ #bubble{max-width:620px;border-radius:30px}
+ .tile{border-radius:30px!important;padding:18px 20px}
+}
+html:not([data-screen=hub]) .botwrap{width:min(52vh,78vw)!important}
+html:not([data-screen=hub]) #time{font-size:104px;font-weight:750}
 </style>
 </head>
 <body>
@@ -6412,10 +6436,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches[0]) { aim(e.touches[0].clientX, e.touches[0].clientY); } }, false);
     document.addEventListener('mousemove', function (e) { aim(e.clientX, e.clientY); }, false);
     window.setInterval(function () {
-      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+      cx += (tx - cx) * 0.045; cy += (ty - cy) * 0.045;
       var st = botState, lean = st === 'listening' ? 1.04 : st === 'thinking' ? 0.98 : 1;
-      wrap.style.transform = 'perspective(700px) rotateY(' + (cx * 9).toFixed(2) + 'deg) rotateX(' + (-cy * 6).toFixed(2) + 'deg) translate(' + (cx * 8).toFixed(1) + 'px,' + (cy * 5).toFixed(1) + 'px) scale(' + lean + ')';
-    }, 50);
+      wrap.style.transform = 'perspective(900px) rotateY(' + (cx * 6).toFixed(2) + 'deg) rotateX(' + (-cy * 4).toFixed(2) + 'deg) translate3d(' + (cx * 6).toFixed(1) + 'px,' + (cy * 4).toFixed(1) + 'px,0) scale(' + lean + ')';
+    }, 16);
     $('bot').addEventListener('click', function () {
       wrap.classList.remove('tapreact'); void wrap.offsetWidth; wrap.classList.add('tapreact');
       if (document.documentElement.getAttribute('data-char') === 'custom' && typeof cPose === 'function') { cPose('wave', 1600); }
