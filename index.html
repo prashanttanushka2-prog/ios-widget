@@ -975,6 +975,13 @@ html[data-char=human] .eye{fill:initial;filter:none;transform-origin:center}
 html[data-char=human] .bot svg{filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))!important}
 html[data-hl=bot] #bot{zoom:1.22}html[data-hl=bot] .glance{opacity:.92}
 html[data-hl=widgets] #bot{zoom:.78}html[data-hl=widgets] .glance .tile{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.3)!important}
+
+html[data-char=custom] .bot svg{filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))!important;transform-origin:50% 100%;animation:cbreath 4.5s ease-in-out infinite}
+@keyframes cbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.018) translateY(-2px)}}
+.stage[data-state=speaking] .cust{animation:cbob .5s ease-in-out infinite!important}
+@keyframes cbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.stage[data-state=listening] .cust{filter:drop-shadow(0 0 22px rgba(200,169,106,.7))!important}
+#cbase,#ctalk,#cblink{transition:opacity .08s}
 </style>
 </head>
 <body>
@@ -1339,7 +1346,7 @@ html[data-hl=widgets] #bot{zoom:.78}html[data-hl=widgets] .glance .tile{box-shad
  <button type="button" id="langtest" class="ghost" style="margin-top:8px">Test Hindi voice</button><div class="msg" id="langmsg"></div>
  <p class="small muted">Hindi replies need an Anthropic key (Ask Nova). Hindi is read aloud only if this device has a Hindi voice installed; otherwise it shows on screen.</p></section><section class="card" aria-label="Look"><h2>Look</h2>
  <div class="row" style="margin-bottom:6px"><span class="grow">Colors</span><select id="setlook" style="width:240px"><option value="auto">Change through the day</option><option value="sunrise">Sunrise</option><option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option><option value="neon">Neon glow</option></select></div>
- <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="human">Aarav, young adult</option><option value="girl">Nova, glossy bot</option><option value="photo">My photo</option></select></div>
+ <div class="row" style="margin-bottom:6px"><span class="grow">Character</span><select id="setchar" style="width:240px"><option value="cub">Motu the lion cub</option><option value="human">Aarav, young adult</option><option value="custom">My character image</option><option value="girl">Nova, glossy bot</option><option value="photo">My photo</option></select></div>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px"><button type="button" id="setface">Choose photo for Motu</button></div><div class="msg" id="charmsg"></div>
  <div style="margin:4px 0 4px" class="small muted">Nova faces (tap to preview, or say &ldquo;look happy&rdquo;)</div><div id="exprow" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div><button type="button" data-sheet="ask" style="margin-bottom:8px">Ask Nova setup (answers any question)</button>
  <button type="button" data-sheet="voice" style="margin-bottom:8px">Natural voice setup (more human)</button>
@@ -5898,6 +5905,57 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var de = document.documentElement; if (uiCfg.hl) { de.setAttribute('data-hl', uiCfg.hl); } else { de.removeAttribute('data-hl'); }
     var ch = document.querySelectorAll('#lookhl [data-hl]'), i; for (i = 0; i < ch.length; i++) { ch[i].className = ch[i].getAttribute('data-hl') === (uiCfg.hl || '') ? 'chip on' : 'chip'; }
   }
+
+  /* ======================= phase 35: Picovoice wake word + custom character images ======================= */
+  var pvcfg = load('hub.pv', { key: '' });
+  function pvStatus(ok, msg) { var e = $('pvstat'); if (e) { e.textContent = msg; e.className = 'msg' + (ok ? '' : ' err'); } }
+  window.__motuPv = function (ok, msg) { pvStatus(ok, ok ? msg : 'Picovoice error: ' + msg + ' (using the cloud/offline fallback instead)'); };
+  function pvSync() { try { if (NATIVE && NATIVE.setWakeKey) { NATIVE.setWakeKey(pvcfg.key || ''); } } catch (e) { } }
+  function initPicovoice() {
+    var ps = $('p-settings'); if (!ps) { return; }
+    var c = document.createElement('section'); c.className = 'card'; c.setAttribute('data-cat', 'voice');
+    c.innerHTML = '<h2>Reliable wake word (Picovoice)</h2><p class="small muted">An on-device engine made for wake words. Much steadier than speech recognition. It needs your free Picovoice AccessKey and a trained "Hi Motu" file added to the app.</p><input type="password" id="pvkey" placeholder="Picovoice AccessKey" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="row" style="margin-top:8px;gap:8px"><button type="button" id="pvsave" class="primary">Save and test</button><button type="button" id="pvclear" class="ghost">Remove key</button></div><div class="msg" id="pvstat"></div>';
+    ps.appendChild(c);
+    $('pvkey').value = pvcfg.key || '';
+    var hasF = false; try { hasF = !!(NATIVE && NATIVE.hasWakeFile && NATIVE.hasWakeFile()); } catch (e) { }
+    pvStatus(true, !pvcfg.key ? 'Not set up. Using cloud and offline recognition.' : (hasF ? 'Key saved. Wake file found.' : 'Key saved, but the Hi Motu file (motu.ppn) is not in this build yet.'));
+    $('pvsave').onclick = function () { pvcfg.key = $('pvkey').value.replace(/\s+/g, ''); save('hub.pv', pvcfg); pvSync(); pvStatus(true, 'Saved. Restarting the wake listener...'); try { stopWake(); window.setTimeout(startWake, 400); } catch (e) { } };
+    $('pvclear').onclick = function () { pvcfg.key = ''; $('pvkey').value = ''; save('hub.pv', pvcfg); pvSync(); pvStatus(true, 'Removed.'); try { stopWake(); window.setTimeout(startWake, 400); } catch (e) { } };
+    pvSync();
+  }
+  var CIMG = 'https://appassets.androidplatform.net/assets/char/', cImgOk = { base: false, talk: false, blink: false }, cTimer = 0;
+  function cProbe(done) {
+    var names = ['base', 'talk', 'blink'], n = 0, i;
+    function one(k) { var im = new Image(); im.onload = function () { cImgOk[k] = true; if (++n === 3) { done(); } }; im.onerror = function () { cImgOk[k] = false; if (++n === 3) { done(); } }; im.src = CIMG + k + '.png?v=1'; }
+    for (i = 0; i < 3; i++) { one(names[i]); }
+  }
+  function customHtml() {
+    return '<svg viewBox="0 0 240 250" aria-hidden="true" class="robo cust"><image id="cbase" href="' + CIMG + 'base.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet"/><image id="ctalk" href="' + CIMG + 'talk.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet" style="opacity:0"/><image id="cblink" href="' + CIMG + 'blink.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet" style="opacity:0"/><g id="eyes"></g><path id="mouth" d="M100 158 Q120 172 140 158" style="display:none"/></svg>';
+  }
+  function cLoop() {
+    if (cTimer) { window.clearInterval(cTimer); cTimer = 0; }
+    var blinkAt = new Date().getTime() + 3000;
+    cTimer = window.setInterval(function () {
+      var m = $('mouth'), t = $('ctalk'), bl = $('cblink'); if (!m || !t) { window.clearInterval(cTimer); cTimer = 0; return; }
+      var talk = cImgOk.talk && (m.getAttribute('class') || '').indexOf('open') >= 0;
+      t.style.opacity = talk ? 1 : 0;
+      var now = new Date().getTime();
+      if (cImgOk.blink && now > blinkAt && !talk) { bl.style.opacity = 1; window.setTimeout(function () { var b2 = $('cblink'); if (b2) { b2.style.opacity = 0; } }, 140); blinkAt = now + 2500 + Math.random() * 3500; }
+    }, 110);
+  }
+  var _setChar2 = setChar;
+  setChar = function (c) {
+    if (c === 'custom') {
+      var b = $('bot'); if (!b) { return; }
+      cProbe(function () {
+        if (!cImgOk.base) { say('charmsg', 'Your character image is not in this build yet. Add char/base.png, or choose another character.', true); _setChar2('girl'); return; }
+        b.innerHTML = customHtml(); document.documentElement.setAttribute('data-char', 'custom');
+        try { setMouth('smile', false); applyLook(); } catch (e) { } cLoop();
+      });
+      return;
+    }
+    _setChar2(c);
+  };
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -6005,6 +6063,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   initPlanner();
   initSettingsPages();
   initPhase34();
+  initPicovoice();
   initMusicDuck();
   groqOnly();
   initNewsFresh();

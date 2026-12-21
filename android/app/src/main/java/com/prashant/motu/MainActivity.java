@@ -210,7 +210,7 @@ public class MainActivity extends Activity {
     }
 
     private void killRecognizer() {
-        running = false; cloudRun = false;
+        running = false; cloudRun = false; stopPv();
         Thread ct = cloudTh;
         if (ct != null && ct.isAlive() && Thread.currentThread() != ct) { try { ct.join(600); } catch (Exception e) { } }
         if (voskSvc != null) { try { voskSvc.cancel(); voskSvc.shutdown(); } catch (Exception e) { } voskSvc = null; }
@@ -423,6 +423,52 @@ public class MainActivity extends Activity {
         } catch (Exception e) { cloudErr = String.valueOf(e); return null; } finally { if (c != null) { c.disconnect(); } }
     }
 
+
+
+    private String pvKey = "";
+    private ai.picovoice.porcupine.PorcupineManager pvMgr = null;
+    private volatile boolean pvBad = false;
+
+    private boolean hasPvFile() {
+        try { String[] l = getAssets().list(""); if (l != null) { for (String s : l) { if ("motu.ppn".equals(s)) { return true; } } } } catch (Exception e) { }
+        return false;
+    }
+
+    private void stopPv() {
+        if (pvMgr != null) {
+            try { pvMgr.stop(); } catch (Exception e) { }
+            try { pvMgr.delete(); } catch (Exception e) { }
+            pvMgr = null;
+        }
+    }
+
+    private boolean startPv() {
+        if (pvKey.length() == 0 || pvBad || !hasPvFile()) { return false; }
+        try {
+            stopPv();
+            pvMgr = new ai.picovoice.porcupine.PorcupineManager.Builder()
+                    .setAccessKey(pvKey)
+                    .setKeywordPath("motu.ppn")
+                    .setSensitivity(0.7f)
+                    .build(getApplicationContext(), new ai.picovoice.porcupine.PorcupineManagerCallback() {
+                        public void invoke(int keywordIndex) {
+                            runOnUiThread(new Runnable() { public void run() {
+                                if (!running) { return; }
+                                stopPv();
+                                js("window.__motuSR.onstart();");
+                                emitText("hi motu", true);
+                            } });
+                        }
+                    });
+            pvMgr.start();
+            js("window.__motuSR.onstart();window.__motuPv&&window.__motuPv(true,'Listening for Hi Motu on this device');");
+            return true;
+        } catch (Exception e) {
+            pvBad = true; stopPv();
+            js("window.__motuPv&&window.__motuPv(false," + JSONObject.quote(String.valueOf(e.getMessage())) + ");");
+            return false;
+        }
+    }
 
     private volatile boolean micBusy = false;
     private volatile Thread cloudTh = null;
@@ -999,6 +1045,7 @@ public class MainActivity extends Activity {
                 lang = (l == null || l.length() == 0) ? "en-US" : l;
                 cont = c; running = true;
                 if (!c && cloudKey.length() > 0 && !cloudNoNet()) { cloudListen(); return; }
+                if (c && startPv()) { return; }
                 if (c && cloudKey.length() > 0 && !cloudNoNet() && System.currentTimeMillis() > wakeBlockedUntil) { cloudWake(); return; }
                 listen();
             } });
@@ -1226,6 +1273,10 @@ public class MainActivity extends Activity {
                 } catch (Exception e) { js("window.__motuFace&&window.__motuFace.fail('" + faceFile().getAbsolutePath() + "');"); }
             } });
         }
+        @JavascriptInterface
+        public void setWakeKey(String k) { pvKey = k == null ? "" : k.trim(); pvBad = false; }
+        @JavascriptInterface
+        public boolean hasWakeFile() { return hasPvFile(); }
         @JavascriptInterface
         public boolean hasFace() { return faceFile().isFile(); }
         @JavascriptInterface
