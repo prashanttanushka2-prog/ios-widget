@@ -5727,7 +5727,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function initSettingsPages() {
     var ps = $('p-settings'); if (!ps) { return; }
     var kids = ps.children, i, lbl;
-    for (i = 0; i < kids.length; i++) { lbl = kids[i].getAttribute('aria-label'); kids[i].setAttribute('data-cat', kids[i].id === 'lookrow' ? 'theme' : (SETMAP[lbl] || 'general')); }
+    for (i = 0; i < kids.length; i++) { if (kids[i].getAttribute('data-cat')) { continue; } lbl = kids[i].getAttribute('aria-label'); kids[i].setAttribute('data-cat', kids[i].id === 'lookrow' ? 'theme' : (SETMAP[lbl] || 'general')); }
     function card(cat, html) { var c = document.createElement('section'); c.className = 'card'; c.setAttribute('data-cat', cat); c.innerHTML = html; ps.appendChild(c); return c; }
     var vc = card('voice', '<h2>Assistant</h2><div id="vcbtns"></div>');
     var ab = document.querySelector('#p-settings button[data-sheet=ask]'), nb = document.querySelector('#p-settings button[data-sheet=voice]');
