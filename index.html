@@ -1384,6 +1384,120 @@ html[data-uim=dark] body{background:linear-gradient(150deg,#241239,#17102a 55%,#
  html[data-sp] .glance .tile.spw:not(.spq) #spwnow > .row:last-child button{min-height:5vh!important;height:5vh!important}
 }
 
+/* ===== plain look: calm, flat, two tones that follow the clock ===== */
+html[data-ui=plain]{--pl-bg:#f3f1ec;--pl-raise:#fbfaf7;--pl-s1:#fbfaf7;--pl-ink:#1c1b18;--pl-mut:#66625a;--pl-ln:rgba(28,27,24,.11);--pl-acc:#a4472a;--pl-acc-ink:#fff;--pl-acc-s:rgba(164,71,42,.1);--pl-acc-l:rgba(164,71,42,.38);--bg:var(--pl-bg)!important;--text:var(--pl-ink)!important;--muted:var(--pl-mut)!important;--card:var(--pl-s1)!important;--line:var(--pl-ln)!important;--amber:var(--pl-acc)!important;color-scheme:light}
+html[data-ui=plain][data-uim=dark]{--pl-bg:#0f1113;--pl-raise:#181b1e;--pl-s1:#15181b;--pl-ink:#ecebe7;--pl-mut:#9b9c97;--pl-ln:rgba(236,235,231,.1);--pl-acc:#d9a35f;--pl-acc-ink:#1a1308;--pl-acc-s:rgba(217,163,95,.14);--pl-acc-l:rgba(217,163,95,.4);color-scheme:dark}
+html[data-ui=plain],html[data-ui=plain] body{background:var(--pl-bg)!important}
+html[data-ui=plain] .app{background:var(--pl-bg)!important}
+html[data-ui=plain] .aurora,html[data-ui=plain] canvas.wall,html[data-ui=plain] .wave{display:none!important}
+html[data-ui=plain] body *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(ellipse):not(g):not(button.primary):not(.dock button){color:var(--pl-ink)!important}
+html[data-ui=plain] .muted,html[data-ui=plain] .small,html[data-ui=plain] .tl,html[data-ui=plain] .gl,html[data-ui=plain] #date,html[data-ui=plain] #heard,html[data-ui=plain] label{color:var(--pl-mut)!important}
+html[data-ui=plain] .tile,html[data-ui=plain] .card,html[data-ui=plain] .panel,html[data-ui=plain] .wxtile,html[data-ui=plain] .glance .tile,html[data-ui=plain] .glance .pair .tile,html[data-ui=plain] .glance .tile.ytw{background:var(--pl-s1)!important;background-image:none!important;border:1px solid var(--pl-ln)!important;border-radius:16px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=plain] .tl,html[data-ui=plain] h2{font-size:11px!important;text-transform:uppercase;letter-spacing:.16em;font-weight:600!important;color:var(--pl-mut)!important}
+html[data-ui=plain] #time{font-weight:200!important;letter-spacing:-.02em}
+html[data-ui=plain] .sheet{background:var(--pl-raise)!important;border:1px solid var(--pl-ln)!important;border-radius:22px 22px 0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=plain] .sheet .card{background:var(--pl-s1)!important}
+html[data-ui=plain] button,html[data-ui=plain] .chip{background:var(--pl-s1)!important;border:1px solid var(--pl-ln)!important;border-radius:12px!important;box-shadow:none!important;color:var(--pl-ink)!important;font-weight:500}
+html[data-ui=plain] .chip{border-radius:999px!important}
+html[data-ui=plain] button.primary{background:var(--pl-acc)!important;border:0!important;color:var(--pl-acc-ink)!important}
+html[data-ui=plain] button.primary *{color:var(--pl-acc-ink)!important}
+html[data-ui=plain] .chip.on{background:var(--pl-acc-s)!important;border-color:var(--pl-acc-l)!important}
+html[data-ui=plain] input[type=text],html[data-ui=plain] input[type=date],html[data-ui=plain] input[type=time],html[data-ui=plain] input[type=password],html[data-ui=plain] select,html[data-ui=plain] textarea{background:var(--pl-s1)!important;color:var(--pl-ink)!important;border:1px solid var(--pl-ln)!important;border-radius:12px!important}
+html[data-ui=plain] .dock{background:var(--pl-raise)!important;border:1px solid var(--pl-ln)!important;border-radius:20px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 18px 50px rgba(0,0,0,.5)!important}
+html[data-ui=plain] .dock button{background:transparent!important;border:0!important}
+html[data-ui=plain] .dock button span{color:var(--pl-mut)!important;font-size:10px;letter-spacing:.04em}
+html[data-ui=plain] .dock button svg{background:transparent!important;border-radius:0!important;padding:0!important;width:24px!important;height:24px!important;color:var(--pl-acc)!important;stroke:var(--pl-acc)!important;box-shadow:none!important;stroke-width:1.6}
+html[data-ui=plain] .dock button[data-sheet] svg *{stroke:var(--pl-acc)!important}
+html[data-ui=plain] #bubble{background:var(--pl-s1)!important;border:1px solid var(--pl-ln)!important;border-radius:16px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=plain] #bubble::before{background:var(--pl-raise)!important;border-color:var(--pl-ln)!important}
+html[data-ui=plain] .pill,html[data-ui=plain] #pillrow>*{background:var(--pl-s1)!important;border:1px solid var(--pl-ln)!important;border-radius:999px!important}
+html[data-ui=plain] .si{background:var(--pl-acc-s)!important;border:1px solid var(--pl-acc-l)}
+html[data-ui=plain] .bi{background:transparent;border:1px solid var(--pl-ln)}
+html[data-ui=plain] .ck.on,html[data-ui=plain] .rb.acc,html[data-ui=plain] .dots b.on{background:var(--pl-acc)!important;color:var(--pl-acc-ink)!important;border-color:var(--pl-acc)}
+html[data-ui=plain] #dockhandle i{background:var(--pl-mut)}
+html[data-ui=plain] .toggle input{accent-color:var(--pl-acc)}
+html[data-ui=plain] li.swli .swc{background:var(--pl-raise)}
+/* overrides specific to plain */
+html[data-ui=plain] .tl,html[data-ui=plain] h2,html[data-ui=plain] .sheet h2,html[data-ui=plain] .gl{font-size:14px!important;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-style:normal!important;color:var(--pl-mut)!important}
+html[data-ui=plain] .sheet h2{font-size:20px!important;color:var(--pl-ink)!important;font-weight:600!important}
+html[data-ui=plain] #time{font-weight:300!important;letter-spacing:-.02em;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--pl-ink)!important}
+html[data-ui=plain] #time *,html[data-ui=plain] #date{background:none!important}
+html[data-ui=plain] .halo,html[data-ui=plain] #aurora,html[data-ui=plain] #gscene,html[data-ui=plain] .ssimg:not(.on){display:none!important}
+html[data-ui=plain] .botwrap svg,html[data-ui=plain] .botwrap img{filter:none!important}
+html[data-ui=plain] .stage[data-state=listening] .botwrap{box-shadow:0 0 0 2px var(--pl-acc);border-radius:50%}
+html[data-ui=plain] .stage[data-state=listening] .cust,html[data-ui=plain] .stage[data-state=speaking] .cust{filter:none!important;animation:none!important}
+html[data-ui=plain] .tile::after,html[data-ui=plain] .tl::after{animation:none!important;display:none!important}
+html[data-ui=plain] .tile:active,html[data-ui=plain] button:active{transform:none!important;opacity:.78}
+html[data-ui=plain] .dock button:hover svg,html[data-ui=plain] .dock button:active svg{transform:none!important}
+html[data-ui=plain] .dock{box-shadow:none!important;border-radius:18px!important}
+html[data-ui=plain] .sheet{box-shadow:0 -1px 0 var(--pl-ln)!important}
+html[data-ui=plain] .dock button span{font-size:11px;letter-spacing:0;color:var(--pl-mut)!important}
+html[data-ui=plain] .dock button svg,html[data-ui=plain] .dock button[data-sheet] svg *{stroke:var(--pl-ink)!important;color:var(--pl-ink)!important}
+html[data-ui=plain] .dock button.on svg,html[data-ui=plain] .dock button.on svg *{stroke:var(--pl-acc)!important}
+html[data-ui=plain] .pill svg,html[data-ui=plain] #pillrow>* svg{stroke:currentColor}
+html[data-ui=plain] button.primary,html[data-ui=plain] button.primary *{background:var(--pl-acc)!important;color:var(--pl-acc-ink)!important}
+html[data-ui=plain] button.primary *{background:transparent!important}
+html[data-ui=plain] #bubble{border-radius:14px!important}
+html[data-ui=plain] #bubble *{background:none!important}
+html[data-ui=plain] #bubble::before{border-color:var(--pl-ln)!important}
+html[data-ui=plain] .tile,html[data-ui=plain] .card,html[data-ui=plain] .wxtile{border-radius:16px!important}
+html[data-ui=plain] button,html[data-ui=plain] input[type=text],html[data-ui=plain] input[type=password],html[data-ui=plain] select,html[data-ui=plain] textarea{border-radius:10px!important}
+html[data-ui=plain] input:focus,html[data-ui=plain] select:focus,html[data-ui=plain] textarea:focus,html[data-ui=plain] button:focus-visible{outline:2px solid var(--pl-acc)!important;outline-offset:1px}
+html[data-ui=plain] ::placeholder{color:var(--pl-mut)!important;opacity:1}
+html[data-ui=plain] .sheet{background:var(--pl-raise)!important}
+html[data-ui=plain] .ex svg,html[data-ui=plain] svg.robo{filter:none}
+/* the light/dark control: one small round button */
+html[data-ui=plain] #uisw{display:block;width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--pl-s1)!important;border:1px solid var(--pl-ln)!important;box-shadow:none!important;transform:none}
+html[data-ui=plain] #uisw i{position:static;transform:none!important;width:100%;height:100%;background:none!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
+html[data-ui=plain] #uisw svg{stroke:var(--pl-ink)!important}
+html[data-ui=plain] #uisw[data-m=light] .moon,html[data-ui=plain] #uisw[data-m=dark] .sun{display:none!important}
+html[data-ui=plain] #uisw[data-m=light] .sun,html[data-ui=plain] #uisw[data-m=dark] .moon{display:block!important}
+html[data-ui=plain] #uisw[data-m=auto] .moon{display:none!important}
+html[data-ui=plain] #uisw::after{content:"A";position:absolute;right:-2px;bottom:-2px;font-size:10px;line-height:14px;width:14px;text-align:center;border-radius:7px;background:var(--pl-acc);color:var(--pl-acc-ink);display:none}
+html[data-ui=plain] #uisw[data-m=auto]::after{display:block}
+html[data-ui=plain] .stpill.stup,html[data-ui=plain] .stalrow.up{color:#1f7a4d!important}
+html[data-ui=plain] .stpill.stdn,html[data-ui=plain] .stalrow.dn{color:#b3382c!important}
+html[data-ui=plain][data-uim=dark] .stpill.stup,html[data-ui=plain][data-uim=dark] .stalrow.up{color:#5fcf9a!important}
+html[data-ui=plain][data-uim=dark] .stpill.stdn,html[data-ui=plain][data-uim=dark] .stalrow.dn{color:#ff8a7d!important}
+html[data-ui=plain][data-motion] .tile{overflow:visible}
+html[data-ui=plain] .ndot{background:var(--pl-acc)!important}
+@media (prefers-reduced-motion:reduce){html[data-ui=plain] *{animation:none!important;transition:none!important}}
+
+html[data-ui=plain] #bubble,html[data-ui=plain] .pill,html[data-ui=plain] #pillrow>*,html[data-ui=plain] button:not(.primary),html[data-ui=plain] .dock,html[data-ui=plain] .sheet,html[data-ui=plain] input,html[data-ui=plain] select{background-image:none!important}
+html[data-ui=plain] #bubble{color:var(--pl-ink)!important;box-shadow:none!important;border-image:none!important}
+html[data-ui=plain] #gohome{color:var(--pl-ink)!important;background:var(--pl-s1)!important;border:1px solid var(--pl-ln)!important}
+html[data-ui=plain] hr,html[data-ui=plain] .wxtile *{border-color:var(--pl-ln)!important}
+
+html[data-ui=plain] #sheet,html[data-ui=plain] body #sheet{background:var(--pl-raise)!important;background-image:none!important;color:var(--pl-ink)!important}
+html[data-ui=plain] body #bubble{background:var(--pl-s1)!important;background-image:none!important;border:1px solid var(--pl-ln)!important;box-shadow:none!important}
+html[data-ui=plain] #sheetbody,html[data-ui=plain] #sheet .panel{background:transparent!important}
+
+html[data-ui=plain][data-uim=dark]{color-scheme:dark!important}
+html[data-ui=plain] *{text-transform:none!important;font-style:normal!important}
+html[data-ui=plain] body *:not(#time):not(#time *){letter-spacing:0!important}
+html[data-ui=plain] .vfill,html[data-ui=plain] .tlnow,html[data-ui=plain] .tlnow::before{background:var(--pl-acc)!important;background-image:none!important}
+html[data-ui=plain] .wd.on,html[data-ui=plain] .wd.today.on{background:var(--pl-acc)!important;background-image:none!important;border-color:var(--pl-acc)!important}
+html[data-ui=plain] .wd.on *{color:var(--pl-acc-ink)!important}
+html[data-ui=plain] .toggle input[type=checkbox]:checked{background:var(--pl-acc)!important}
+
+html[data-ui=plain] .si{background:var(--pl-s1)!important;border:1px solid var(--pl-ln)!important;color:var(--pl-ink)!important;border-radius:10px!important}
+html[data-ui=plain] .si::before{content:''!important;display:block;width:20px;height:20px;background:var(--pl-ink);-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain}
+html[data-ui=plain] .si-theme::before{-webkit-mask-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3v18'/%3E%3Cpath d='M12 3a9 9 0 0 1 0 18z' fill='black'/%3E%3C/svg%3E")}
+html[data-ui=plain] .si-dock::before{-webkit-mask-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='4' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='4' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3Crect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.5'/%3E%3C/svg%3E")}
+html[data-ui=plain] .si-voice::before{-webkit-mask-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E")}
+html[data-ui=plain] .si-music::before{-webkit-mask-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E")}
+html[data-ui=plain] .si-places::before{-webkit-mask-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l18-8-8 18-2-8z'/%3E%3C/svg%3E")}
+html[data-ui=plain] .si-device::before{-webkit-mask-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-3-6.7L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E")}
+html[data-ui=plain] .si-general::before{-webkit-mask-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='10' cy='12' r='2'/%3E%3Ccircle cx='18' cy='18' r='2'/%3E%3C/svg%3E")}
+html[data-ui=plain] .sheet .panel{border:0!important;background:transparent!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+html[data-ui=plain] .bh b{font-size:15px;font-weight:600}
+
+html[data-ui=plain] .scrim{background:rgba(28,27,24,.38)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=plain][data-uim=dark] .scrim{background:rgba(0,0,0,.55)!important}
+
+html[data-ui=plain] #bubble,html[data-ui=plain] #bubble *,html[data-ui=plain] body #reply{color:var(--pl-ink)!important}
+@media (min-width:700px) and (max-height:720px){html[data-ui=plain] .glance .tile.spw:not(.spq) > .tl,html[data-ui=plain] .glance .tile.spw > .tl{display:none}}
+
 </style>
 </head>
 <body>
@@ -1595,13 +1709,13 @@ html[data-uim=dark] body{background:linear-gradient(150deg,#241239,#17102a 55%,#
  <div id="cminfo" class="small" style="margin-bottom:8px">Loading...</div>
  <div id="cmmap"></div>
  <p class="small muted">Purple line is your route. Green, orange and red on the roads show live traffic. Map by TomTom.</p></section></div><div class="panel" id="p-planner"><div class="bgrid" id="plgrid">
-<section class="card bn" id="pl-top"><div class="bh"><i class="bi">&#9733;</i><b>TOP 3</b><span class="grow"></span><span class="small muted" id="pl-topn"></span></div><div id="pl-topl"></div></section>
-<section class="card bn" id="pl-water"><div class="bh"><i class="bi">&#128167;</i><b>WATER</b><span class="grow"></span><span class="small muted" id="pl-wg"></span></div><div class="wrow"><div class="glass"><div class="fill" id="pl-wfill"></div></div><div class="big3"><span id="pl-wn">0</span><small id="pl-wgoal">/8</small></div></div><div class="dots" id="pl-wdots"></div><div class="row" style="gap:10px"><button type="button" class="rb" data-pl="w-1">&minus;</button><button type="button" class="rb acc" data-pl="w+1">+</button></div></section>
-<section class="card bn" id="pl-sleep"><div class="bh"><i class="bi">&#9790;</i><b>SLEEP</b><span class="grow"></span><span class="small muted" id="pl-savg"></span></div><div class="row" style="align-items:center"><div class="big3"><span id="pl-sn">0</span><small>h</small></div><span class="grow"></span><button type="button" class="rb" data-pl="s-1">&minus;</button><button type="button" class="rb acc" data-pl="s+1">+</button></div><div class="bars" id="pl-sbars"></div></section>
-<section class="card bn" id="pl-hab"><div class="bh"><i class="bi">&#8635;</i><b>HABITS</b><span class="grow"></span><span class="small muted" id="pl-hn"></span></div><div id="pl-hl"></div><div class="row" style="margin-top:8px;gap:8px"><input type="text" id="pl-hnew" placeholder="Add a habit"><button type="button" id="pl-hadd">Add</button></div></section>
-<section class="card bn" id="pl-read"><div class="bh"><i class="bi">&#128214;</i><b>READING</b><span class="grow"></span><span class="small muted">today</span></div><input type="text" id="pl-book" placeholder="Book"><div class="big3"><span id="pl-rn">0</span><small id="pl-rg">/ 20 pages</small></div><div class="row" style="gap:8px"><button type="button" class="rb" data-pl="r-1">&minus;5</button><button type="button" class="rb" data-pl="r+1">+1</button><button type="button" class="rb acc" data-pl="r+5">+5</button></div></section>
-<section class="card bn" id="pl-str"><div class="bh"><i class="bi">&#9889;</i><b>STREAKS</b><span class="grow"></span><span class="small muted">days since</span></div><div id="pl-strl"></div><div class="row" style="margin-top:8px;gap:8px"><input type="text" id="pl-snew" placeholder="Add a streak"><button type="button" id="pl-sadd">Add</button></div></section>
-<section class="card bn" id="pl-line"><div class="bh"><i class="bi">&#9998;</i><b>ONE LINE A DAY</b></div><textarea id="pl-lt" rows="2" placeholder="What is worth remembering about today?"></textarea><div class="row" style="margin-top:8px"><button type="button" id="pl-lsave" class="primary">Save</button></div><div id="pl-ll" class="small muted"></div></section>
+<section class="card bn" id="pl-top"><div class="bh"><b>Top 3</b><span class="grow"></span><span class="small muted" id="pl-topn"></span></div><div id="pl-topl"></div></section>
+<section class="card bn" id="pl-water"><div class="bh"><b>Water</b><span class="grow"></span><span class="small muted" id="pl-wg"></span></div><div class="wrow"><div class="glass"><div class="fill" id="pl-wfill"></div></div><div class="big3"><span id="pl-wn">0</span><small id="pl-wgoal">/8</small></div></div><div class="dots" id="pl-wdots"></div><div class="row" style="gap:10px"><button type="button" class="rb" data-pl="w-1">&minus;</button><button type="button" class="rb acc" data-pl="w+1">+</button></div></section>
+<section class="card bn" id="pl-sleep"><div class="bh"><b>Sleep</b><span class="grow"></span><span class="small muted" id="pl-savg"></span></div><div class="row" style="align-items:center"><div class="big3"><span id="pl-sn">0</span><small>h</small></div><span class="grow"></span><button type="button" class="rb" data-pl="s-1">&minus;</button><button type="button" class="rb acc" data-pl="s+1">+</button></div><div class="bars" id="pl-sbars"></div></section>
+<section class="card bn" id="pl-hab"><div class="bh"><b>Habits</b><span class="grow"></span><span class="small muted" id="pl-hn"></span></div><div id="pl-hl"></div><div class="row" style="margin-top:8px;gap:8px"><input type="text" id="pl-hnew" placeholder="Add a habit"><button type="button" id="pl-hadd">Add</button></div></section>
+<section class="card bn" id="pl-read"><div class="bh"><b>Reading</b><span class="grow"></span><span class="small muted">today</span></div><input type="text" id="pl-book" placeholder="Book"><div class="big3"><span id="pl-rn">0</span><small id="pl-rg">/ 20 pages</small></div><div class="row" style="gap:8px"><button type="button" class="rb" data-pl="r-1">&minus;5</button><button type="button" class="rb" data-pl="r+1">+1</button><button type="button" class="rb acc" data-pl="r+5">+5</button></div></section>
+<section class="card bn" id="pl-str"><div class="bh"><b>Streaks</b><span class="grow"></span><span class="small muted">days since</span></div><div id="pl-strl"></div><div class="row" style="margin-top:8px;gap:8px"><input type="text" id="pl-snew" placeholder="Add a streak"><button type="button" id="pl-sadd">Add</button></div></section>
+<section class="card bn" id="pl-line"><div class="bh"><b>One line a day</b></div><textarea id="pl-lt" rows="2" placeholder="What is worth remembering about today?"></textarea><div class="row" style="margin-top:8px"><button type="button" id="pl-lsave" class="primary">Save</button></div><div id="pl-ll" class="small muted"></div></section>
 </div></div><div class="panel" id="p-weather"><section class="card" id="wxcard" aria-label="Weather">
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
     <h2 style="margin:0">Weather</h2>
@@ -5892,13 +6006,13 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   /* ======================= phase 30: soft neumorphic UI ======================= */
   var uiCfg = load('hub.ui', { on: true, mode: '' });
-  function uiLook() { return uiCfg.look || (uiCfg.on === false ? 'glass' : 'soft'); }
+  function uiLook() { return uiCfg.look || 'plain'; }
   function uiApply() {
     var de = document.documentElement, lk = uiLook();
     var mode = uiCfg.mode || ((new Date().getHours() >= 7 && new Date().getHours() < 18) ? 'light' : 'dark');
     if (lk === 'glass') { de.removeAttribute('data-ui'); } else { de.setAttribute('data-ui', lk); }
     de.setAttribute('data-uim', mode);
-    var sw = $('uisw'); if (sw) { sw.style.display = lk === 'soft' ? 'block' : 'none'; }
+    var sw = $('uisw'); if (sw) { sw.style.display = (lk === 'soft' || lk === 'plain') ? 'block' : 'none'; sw.setAttribute('data-m', uiCfg.mode || 'auto'); sw.setAttribute('aria-label', 'Appearance: ' + (uiCfg.mode || 'automatic')); }
     var ch = document.querySelectorAll('#lookrow [data-look]'), i;
     for (i = 0; i < ch.length; i++) { ch[i].className = (ch[i].getAttribute('data-look') === lk ? 'chip on' : 'chip'); }
     ch = document.querySelectorAll('#lookrow [data-tp]');
@@ -5907,13 +6021,14 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (typeof gardenUpdate === 'function') { gardenUpdate(); }
   }
   function initSoftUi() {
+    if (!uiCfg.v2) { uiCfg.look = 'plain'; uiCfg.mode = ''; uiCfg.v2 = 1; save('hub.ui', uiCfg); }
     var sw = document.createElement('button'); sw.id = 'uisw'; sw.setAttribute('aria-label', 'Light or dark');
     sw.innerHTML = '<i><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></i>';
     document.body.appendChild(sw);
-    sw.onclick = function () { uiCfg.mode = document.documentElement.getAttribute('data-uim') === 'dark' ? 'light' : 'dark'; save('hub.ui', uiCfg); uiApply(); };
+    sw.onclick = function () { if (uiLook() === 'plain') { uiCfg.mode = uiCfg.mode === '' || !uiCfg.mode ? 'light' : (uiCfg.mode === 'light' ? 'dark' : ''); } else { uiCfg.mode = document.documentElement.getAttribute('data-uim') === 'dark' ? 'light' : 'dark'; } save('hub.ui', uiCfg); uiApply(); };
     var ps = $('p-settings');
     if (ps) {
-      var t = document.createElement('div'); t.className = 'card'; t.id = 'lookrow'; t.innerHTML = '<div class="row" style="flex-wrap:wrap;gap:6px"><span class="grow">App look</span><button type="button" class="chip" data-look="soft">Soft</button><button type="button" class="chip" data-look="refined">Refined</button><button type="button" class="chip" data-look="garden">Garden</button><button type="button" class="chip" data-look="glass">Classic glass</button></div><div class="row" id="lookTime" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span class="grow small muted">Garden sky</span><button type="button" class="chip" data-tp="">Live</button><button type="button" class="chip" data-tp="6.5">Dawn</button><button type="button" class="chip" data-tp="12.5">Noon</button><button type="button" class="chip" data-tp="18.5">Dusk</button><button type="button" class="chip" data-tp="22">Night</button></div>';
+      var t = document.createElement('div'); t.className = 'card'; t.id = 'lookrow'; t.innerHTML = '<div class="row" style="flex-wrap:wrap;gap:6px"><span class="grow">App look</span><button type="button" class="chip" data-look="plain">Plain</button><button type="button" class="chip" data-look="soft">Soft</button><button type="button" class="chip" data-look="refined">Refined</button><button type="button" class="chip" data-look="garden">Garden</button><button type="button" class="chip" data-look="glass">Classic glass</button></div><div class="row" id="lookTime" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span class="grow small muted">Garden sky</span><button type="button" class="chip" data-tp="">Live</button><button type="button" class="chip" data-tp="6.5">Dawn</button><button type="button" class="chip" data-tp="12.5">Noon</button><button type="button" class="chip" data-tp="18.5">Dusk</button><button type="button" class="chip" data-tp="22">Night</button></div>';
       ps.insertBefore(t, ps.firstChild);
       t.onclick = function (e) { var n = e.target, lk = n.getAttribute && n.getAttribute('data-look'), tp = n.getAttribute && n.getAttribute('data-tp'); if (lk) { uiCfg.look = lk; if (lk === 'refined' && (settings.char || 'girl') !== 'orb') { settings.char = 'orb'; save('hub.settings', settings); try { $('setchar').value = 'orb'; setChar('orb'); } catch (e2) { } } } else if (tp !== null && tp !== undefined) { uiCfg.tp = tp ? parseFloat(tp) : ''; } else { return; } save('hub.ui', uiCfg); uiApply(); };
     }
@@ -6292,7 +6407,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function initTimeline() {
     var g = $('plgrid'); if (!g) { return; }
     var c = document.createElement('section'); c.className = 'card bn tlcard'; c.id = 'pl-tl'; c.style.gridColumn = '1 / -1';
-    c.innerHTML = '<div class="bh"><i class="bi">&#9719;</i><b>YOUR DAY</b><span class="grow"></span><span class="small muted">no pressure, just a gentle plan</span></div><div id="pl-week" class="weekrow"></div><div class="tlwrap" id="pl-tlwrap"><div class="tlbody" id="pl-tlbody"></div></div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input type="text" id="tl-t" placeholder="What are you doing?" class="grow"><input type="time" id="tl-s" value="09:00" style="width:130px"><select id="tl-d" style="width:110px"><option value="0.5">30 min</option><option value="1" selected>1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option></select><button type="button" id="tl-add" class="primary">Add</button></div>';
+    c.innerHTML = '<div class="bh"><b>Your day</b><span class="grow"></span><span class="small muted">no pressure, just a gentle plan</span></div><div id="pl-week" class="weekrow"></div><div class="tlwrap" id="pl-tlwrap"><div class="tlbody" id="pl-tlbody"></div></div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input type="text" id="tl-t" placeholder="What are you doing?" class="grow"><input type="time" id="tl-s" value="09:00" style="width:130px"><select id="tl-d" style="width:110px"><option value="0.5">30 min</option><option value="1" selected>1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option></select><button type="button" id="tl-add" class="primary">Add</button></div>';
     g.insertBefore(c, g.firstChild);
     if (!plan.blocks) { plan.blocks = {}; }
     c.addEventListener('click', function (e) {
