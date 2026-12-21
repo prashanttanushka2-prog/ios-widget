@@ -1185,6 +1185,40 @@ html:not([data-screen=hub]) #time{font-size:104px;font-weight:750}
  #stwlist{overflow:hidden;flex:1}
  #spwchips{overflow:hidden;max-height:44px}
 }
+
+/* phase 44: exactly four same-size home widgets + soft frames + full-screen rain */
+@media (min-width:900px){
+ .top .clock{flex:1}
+ .glance{grid-template-columns:1fr 1fr;grid-auto-rows:196px;gap:16px}
+ .glance .tile,.glance .tile.spw,.glance .tile.stw{grid-column:auto;height:196px;min-height:196px;max-height:196px}
+ .glance .tile:not(.wxtile):not(.spw):not(.stw):not(.shp){display:none!important}
+ #stwlist{overflow-y:auto!important;overflow-x:hidden;flex:1;min-height:0;scrollbar-width:thin;padding-right:4px}
+ .stwrow{min-height:34px;padding:5px 0}
+ #shopitems{overflow-y:auto;flex:1;min-height:0}
+ .wxtile .gdays{overflow:hidden}
+}
+/* nice frames in Soft theme, light and dark */
+html[data-ui=soft] .tile,html[data-ui=soft] .card,html[data-ui=soft] #bubble{
+ border:1.5px solid transparent!important;border-radius:30px!important;
+ background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.66)) padding-box,
+ linear-gradient(135deg,#ffb38a,#f472b6 45%,#7a5cff 75%,#2dd4bf) border-box!important;
+ box-shadow:0 18px 42px rgba(80,50,140,.16),inset 0 1px 0 rgba(255,255,255,.9)!important}
+@media (prefers-color-scheme:dark){
+ html[data-ui=soft] .tile,html[data-ui=soft] .card,html[data-ui=soft] #bubble{
+  background:linear-gradient(rgba(34,24,58,.88),rgba(20,14,40,.84)) padding-box,
+  linear-gradient(135deg,#ffb38a,#f472b6 45%,#7a5cff 75%,#2dd4bf) border-box!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)!important}
+}
+html[data-ui=soft].tod-night .tile,html[data-ui=soft].tod-night .card,html[data-ui=soft].tod-night #bubble{
+ background:linear-gradient(rgba(34,24,58,.88),rgba(20,14,40,.84)) padding-box,
+ linear-gradient(135deg,#ffb38a,#f472b6 45%,#7a5cff 75%,#2dd4bf) border-box!important}
+/* full-screen weather scene */
+#scene{position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;z-index:2;pointer-events:none;overflow:hidden}
+#scene .drop{width:2.5px;height:34px;background:linear-gradient(rgba(170,200,255,0),rgba(190,215,255,.85));border-radius:2px}
+#scene .flake{font-size:26px;color:#dbeafe;text-shadow:0 0 8px rgba(150,190,255,.8)}
+#scene .umb{left:auto;right:6%;top:12%}
+#scene .sun{right:5%;top:8%}
+#scene .moon{right:6%;top:7%}
 </style>
 </head>
 <body>
@@ -3561,8 +3595,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     return o;
   }
   var SCENES = {
-    rain: function () { return dropsHtml('drop', '', 16) + '<span class="pr umb">\u2602\uFE0F</span>'; },
-    snow: function () { return dropsHtml('flake', '\u2744', 12); },
+    rain: function () { return dropsHtml('drop', '', 90) + '<span class="pr umb">\u2602\uFE0F</span>'; },
+    snow: function () { return dropsHtml('flake', '\u2744', 60); },
     hot: function () { return '<span class="pr sun">\u2600\uFE0F</span>'; },
     bday: function () { return '<span class="pr party">\uD83C\uDF89</span><span class="pr b1">\uD83C\uDF88</span><span class="pr b2">\uD83C\uDF88</span>'; },
     sleep: function () { return dropsHtml('star', '', 9) + '<span class="pr moon">\uD83C\uDF19</span><span class="pr zzz">\uD83D\uDCA4</span>'; },
@@ -6489,6 +6523,17 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* phase 43: stay on the hub layout like the sample */
   IDLE_HOME_MS = 30 * 60 * 1000;
   window.setTimeout(function () { try { goHub(); } catch (e) { } }, 400);
+
+  /* phase 44: four same-size home widgets — weather, Spotify, stocks, shopping */
+  (function () {
+    var glance = document.querySelector('.glance'), wx = document.querySelector('.wxtile');
+    var scene = document.getElementById('scene'); if (scene) { document.body.appendChild(scene); }
+    if (glance && wx) {
+      var lab = document.createElement('div'); lab.className = 'tl'; lab.textContent = 'Weather';
+      wx.insertBefore(lab, wx.firstChild);
+      glance.insertBefore(wx, glance.firstChild);
+    }
+  })();
 
   initAvatar25();
   initSched();
