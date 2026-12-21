@@ -1616,6 +1616,13 @@ html[data-ui=aurora] .dock button svg{fill:none}
  html[data-ui=aurora] .glance{margin-top:6vh!important;height:calc(100% - 6vh)}
  html[data-ui=aurora] .glance .tile.shp.shopempty{display:none!important}
 }
+
+/* phase 60: widgets keep earlier fixed size (no stretch when shopping hidden) */
+@media (min-width:900px){
+ html[data-ui=aurora] .glance{justify-content:flex-start!important}
+ html[data-ui=aurora] .glance .tile,html[data-ui=aurora] .glance .tile.spw,html[data-ui=aurora] .glance .tile.wxtile,html[data-ui=aurora] .glance .tile.shp{flex:none!important;height:24vh!important;min-height:24vh!important;max-height:24vh!important}
+ html[data-ui=aurora][data-sp] .glance .tile.spw:not(.spq){flex:none!important;height:24vh!important;min-height:24vh!important;max-height:24vh!important}
+}
 </style>
 </head>
 <body>
