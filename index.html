@@ -1324,6 +1324,20 @@ body::before{animation-duration:60s!important}
 }
 html:not([data-uim=dark]) body{background:linear-gradient(150deg,#f6f1fb,#eef3fb 55%,#fdf3ee)!important}
 html[data-uim=dark] body{background:linear-gradient(150deg,#241239,#17102a 55%,#0e1a33)!important}
+
+/* phase 52: scale to actual Portal viewport height */
+@media (min-width:700px){
+ .app{padding:3vh 3vw 12vh!important}
+ .main{gap:3vw!important}
+ .glance{width:35vw!important;max-width:452px;gap:2vh!important;margin-top:-19vh!important}
+ .glance .tile,.glance .tile.spw,.glance .tile.wxtile,.glance .tile.shp{height:23vh!important;min-height:23vh!important;max-height:23vh!important;padding:2.2vh 20px!important}
+ #time{font-size:13vh!important}
+ .botwrap{width:min(24vw,34vh)!important}
+ #reply{font-size:2.9vh!important}
+ .wxtile #gwx{font-size:7vh!important;line-height:1}
+ .wxtile .gd{font-size:1.7vh}
+ .dock{bottom:2vh}
+}
 </style>
 </head>
 <body>
