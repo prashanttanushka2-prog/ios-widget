@@ -3990,6 +3990,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         $('sppp').textContent = j.is_playing ? 'Pause' : 'Play'; $('sppp').setAttribute('data-playing', j.is_playing ? '1' : '0');
         if (j.device && typeof j.device.volume_percent === 'number') { $('spvol').value = j.device.volume_percent; }
         spot.np = ar.join(', ') + ' - ' + j.item.name;
+        spot.cur = j.device ? { id: j.device.id, name: j.device.name || '' } : null;
       } else { box.style.display = st === 200 ? 'none' : box.style.display; }
     });
   }
@@ -5462,12 +5463,23 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (mp.by) { mp.at = now; return; }
     if (radioOn && radioAu && !radioAu.paused) { try { radioAu.pause(); } catch (e) { } mp.by = 'radio'; mp.at = now; return; }
     var pp = $('sppp');
-    if (spot.tok && pp && pp.getAttribute('data-playing') === '1') { spTransport('pause'); mp.by = 'spotify'; mp.at = now; }
+    /* only touch Spotify if it is playing on THIS Portal, never on Google Home or a phone */
+    var cd = spot.cur;
+    if (spot.tok && pp && pp.getAttribute('data-playing') === '1' && cd && cd.id && (PORTAL_RE.test(cd.name || '') || (spot.dev && cd.id === spot.dev))) {
+      mp.by = 'spotify'; mp.at = now; mp.dev = cd.id;
+      spApi('PUT', '/me/player/pause?device_id=' + enc(cd.id), null, null);
+    }
   }
   function musicResume() {
     var by = mp.by; mp.by = '';
     if (by === 'radio' && radioOn && radioAu) { try { radioAu.play(); } catch (e) { } }
-    else if (by === 'spotify') { spTransport('play'); }
+    else if (by === 'spotify' && mp.dev) {
+      var dv0 = mp.dev; mp.dev = '';
+      /* resume only if it is still paused on the Portal; never start playback anywhere else */
+      spApi('GET', '/me/player', null, function (st, j) {
+        if (st === 200 && j && j.device && j.device.id === dv0 && !j.is_playing) { spApi('PUT', '/me/player/play?device_id=' + enc(dv0), null, function () { window.setTimeout(spNow, 800); }); }
+      });
+    }
   }
   function initMusicDuck() {
     window.setInterval(function () {
