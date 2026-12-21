@@ -1301,6 +1301,15 @@ html[data-uim=dark] body #bubble #reply{color:#fbf7ff!important;-webkit-text-fil
 body::before{animation-duration:60s!important}
 #bubble.pop{animation:none!important}
 .sheet{transition:transform .25s ease,visibility .25s!important}
+
+/* phase 50: forecast back, stocks widget removed, three equal rows */
+@media (min-width:900px){
+ .glance .tile.stw{display:none!important}
+ .glance .tile,.glance .tile.spw,.glance .tile.wxtile,.glance .tile.shp{height:148px!important;min-height:148px!important;max-height:148px!important}
+ .wxtile .gdays{display:flex!important;margin-top:8px;gap:6px}
+ .wxtile .gd{flex:1;text-align:center;font-size:12px;line-height:1.25}
+ .wxtile #gwx{font-size:38px}
+}
 </style>
 </head>
 <body>
