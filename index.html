@@ -1119,6 +1119,30 @@ button.primary,.primary{background:linear-gradient(135deg,#ff9f6b,#f472b6 55%,#7
 input,select,textarea{border-radius:16px!important;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 :focus-visible{outline:3px solid rgba(244,114,182,.85)!important;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}.tile,button{transition:none}}
+
+/* phase 41: aurora dark — match the preview sample on every look */
+:root{--bg:#17102a!important;--card:rgba(255,255,255,.08)!important;--line:rgba(255,255,255,.16)!important;--text:#fbf7ff!important;--muted:#c9bfe0!important;--amber:#ff9f6b!important;color-scheme:dark!important}
+html,body{background:#17102a!important;color:#fbf7ff!important}
+body::before{background:
+  radial-gradient(44% 40% at 16% 20%,rgba(255,159,107,.55),transparent 70%),
+  radial-gradient(48% 44% at 84% 14%,rgba(122,92,255,.60),transparent 70%),
+  radial-gradient(52% 48% at 74% 88%,rgba(45,212,191,.42),transparent 70%),
+  radial-gradient(42% 38% at 20% 90%,rgba(244,114,182,.46),transparent 70%),
+  linear-gradient(160deg,#241239 0%,#17102a 55%,#0e1a33 100%)!important}
+.tile,.card{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045))!important;color:#fbf7ff!important}
+.tile *,.card *{color:inherit}
+.muted,.small{color:#c9bfe0!important}
+button{background:rgba(255,255,255,.12)!important;color:#fbf7ff!important;border:1px solid rgba(255,255,255,.20)!important}
+button.primary,.primary{background:linear-gradient(135deg,#ff9f6b,#f472b6 55%,#7a5cff)!important;color:#fff!important;border:0!important}
+input,select,textarea{background:rgba(10,6,24,.42)!important;color:#fbf7ff!important;border:1px solid rgba(255,255,255,.24)!important}
+input::placeholder{color:#a99cc4!important}
+.dock{background:linear-gradient(145deg,rgba(38,24,64,.82),rgba(20,14,40,.78))!important}
+.dock button{background:transparent!important;border:0!important;color:#c9bfe0!important}
+.dock button:active,.dock button.on{background:linear-gradient(135deg,rgba(255,159,107,.95),rgba(244,114,182,.95))!important;color:#fff!important}
+#bubble,.bubble{background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.07))!important;color:#fbf7ff!important}
+.sugs button,.chip{background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.06))!important;color:#fbf7ff!important}
+#time{background:linear-gradient(92deg,#ffffff 15%,#ffb38a 45%,#f472b6 72%,#9a7cff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sheet,#sheet{background:linear-gradient(170deg,rgba(36,22,64,.96),rgba(18,12,38,.97))!important;color:#fbf7ff!important}
 </style>
 </head>
 <body>
@@ -6084,7 +6108,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     cPoseName = name; cPoseUntil = ms ? new Date().getTime() + ms : 0; cPoseShow();
     return true;
   }
-  function cPoseShow() { var i, on; for (i = 0; i < CPOSE.length; i++) { var e = $('cp-' + CPOSE[i]); if (e) { e.style.opacity = (CPOSE[i] === cPoseName) ? 1 : 0; } } }
+  function cPoseShow() { var i; for (i = 0; i < CPOSE.length; i++) { var e = $('cp-' + CPOSE[i]); if (e) { e.style.opacity = (CPOSE[i] === cPoseName) ? 1 : 0; } } var b = $('cbase'), t = $('ctalk'), bl = $('cblink'); if (b) { b.style.opacity = cPoseName ? 0 : 1; } if (cPoseName) { if (t) { t.style.opacity = 0; } if (bl) { bl.style.opacity = 0; } } }
   function cPoseClear() { cPoseName = ''; cPoseUntil = 0; cPoseShow(); }
   function customHtml() {
     return '<svg viewBox="0 0 240 250" aria-hidden="true" class="robo cust"><image id="cbase" href="' + CIMG + 'base.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet"/><image id="ctalk" href="' + CIMG + 'talk.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet" style="opacity:0"/><image id="cblink" href="' + CIMG + 'blink.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet" style="opacity:0"/>' + cPoseImgs() + '<g id="eyes"></g><path id="mouth" d="M100 158 Q120 172 140 158" style="display:none"/></svg>';
