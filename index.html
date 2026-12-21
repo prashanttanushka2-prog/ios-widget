@@ -1359,6 +1359,31 @@ html[data-uim=dark] body{background:linear-gradient(150deg,#241239,#17102a 55%,#
  .dock{bottom:1vh!important}
 }
 
+/* phase 54: Spotify tile adapts to activity */
+@media (min-width:700px){
+ html[data-sp] .glance .tile.spw:not(.spq){height:35vh!important;min-height:35vh!important;max-height:35vh!important}
+ html[data-sp] .glance .tile.shp{height:11vh!important;min-height:11vh!important;max-height:11vh!important;padding:1.4vh 20px!important}
+ html[data-sp] .glance .tile.shp #shopitems{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html[data-sp] .tile.spw:not(.spq) > .row,html[data-sp] .tile.spw:not(.spq) #spwchips,html[data-sp] .tile.spw:not(.spq) #spwmsg,html[data-sp] .tile.spw:not(.spq) #spwconn{display:none!important}
+ html[data-sp] .tile.spw.spq #spwnow{display:none!important}
+ html[data-sp] .tile.spw:not(.spq) #spwnow{display:flex!important;flex-direction:column;justify-content:center;gap:1.6vh;margin-top:0!important;height:calc(100% - 3.4vh)}
+ html[data-sp] .tile.spw:not(.spq) #spwnow > .row:first-child{gap:2vh!important;flex-wrap:nowrap}
+ html[data-sp] .tile.spw:not(.spq) .spwart{width:14vh;height:14vh;border-radius:2vh;box-shadow:0 1.2vh 3vh rgba(0,0,0,.35)}
+ html[data-sp] .tile.spw:not(.spq) #spwt{font-size:2.9vh;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+ html[data-sp] .tile.spw:not(.spq) #spwa{font-size:2vh;margin-top:.4vh;display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html[data-sp] .tile.spw:not(.spq) #spwnow > .row:last-child{justify-content:space-between}
+ html[data-sp] .tile.spw:not(.spq) #spwnow > .row:last-child button{flex:1;min-height:5.2vh}
+ html[data-sp=pause] .tile.spw:not(.spq) .spwart{filter:grayscale(.5) brightness(.85)}
+ html[data-sp=play] .tile.spw:not(.spq) .tl::after{content:"";display:inline-block;width:.9vh;height:.9vh;margin-left:.9vh;border-radius:50%;background:#1db954;box-shadow:0 0 0 0 rgba(29,185,84,.6);animation:sppulse 1.8s infinite}
+}
+@keyframes sppulse{70%{box-shadow:0 0 0 1vh rgba(29,185,84,0)}100%{box-shadow:0 0 0 0 rgba(29,185,84,0)}}
+@media (min-width:700px) and (max-height:720px){
+ html[data-sp] .glance .tile.spw:not(.spq){height:36vh!important;min-height:36vh!important;max-height:36vh!important}
+ html[data-sp] .tile.spw:not(.spq) .spwart{width:13vh;height:13vh}
+ html[data-sp] .tile.spw:not(.spq) #spwa{display:block!important}
+ html[data-sp] .glance .tile.spw:not(.spq) #spwnow > .row:last-child button{min-height:5vh!important;height:5vh!important}
+}
+
 </style>
 </head>
 <body>
@@ -1447,7 +1472,7 @@ html[data-uim=dark] body{background:linear-gradient(150deg,#241239,#17102a 55%,#
    <div class="tile spw" id="spwidget"><div class="tl">Spotify</div>
     <div class="row" style="gap:6px;margin-bottom:6px"><input id="spwq" type="text" placeholder="Search a song or artist" class="grow" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search Spotify"><button type="button" id="spwgo" class="primary">Play</button><button type="button" id="spwmic" aria-label="Say a song">Say</button></div>
     <div id="spwchips" class="spwrap"></div>
-    <div id="spwnow" style="display:none;margin-top:8px"><div class="row" style="gap:12px;align-items:center"><img id="spwart" class="spwart" alt="" style="display:none"><div class="grow" style="min-width:0"><b id="spwt"></b><div class="small muted" id="spwa"></div></div></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" id="spwprev">Prev</button><button type="button" id="spwpp" class="primary">Pause</button><button type="button" id="spwnext">Next</button></div></div>
+    <div id="spwnow" style="display:none;margin-top:8px"><div class="row" style="gap:12px;align-items:center"><img id="spwart" class="spwart" alt="" style="display:none"><div class="grow" style="min-width:0"><b id="spwt"></b><div class="small muted" id="spwa"></div></div></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" id="spwprev">Prev</button><button type="button" id="spwpp" class="primary">Pause</button><button type="button" id="spwnext">Next</button><button type="button" id="spwsrch" class="ghost" aria-label="Search for another song">Search</button></div></div>
     <div class="msg" id="spwmsg"></div>
     <button type="button" id="spwconn" class="ghost" style="margin-top:6px;min-height:36px">Connect Spotify to search and play</button></div>
    <div class="tile stw" id="stwidget"><div class="stwhead"><div class="tl" style="margin:0">Stocks</div><div class="row" style="gap:8px;align-items:center"><span class="small" id="stwupd"></span><button type="button" id="stwrefresh" aria-label="Refresh stocks">&#8635;</button></div></div>
@@ -4340,6 +4365,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         spot.np = ar.join(', ') + ' - ' + j.item.name;
         spot.cur = j.device ? { id: j.device.id, name: j.device.name || '' } : null;
       } else { box.style.display = st === 200 ? 'none' : box.style.display; }
+      try { spwRender(); } catch (e) { }
     });
   }
   function spDevices() {
@@ -4643,7 +4669,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('spwconn').style.display = spot.tok ? 'none' : 'block';
     var np = $('spnow'), on = !!(spot.tok && np && np.style.display === 'block');
     $('spwnow').style.display = on ? 'block' : 'none';
-    if (on) { $('spwt').textContent = $('sptitle').textContent; $('spwa').textContent = $('spartist').textContent; $('spwpp').textContent = $('sppp').textContent; $('spwpp').setAttribute('data-playing', $('sppp').getAttribute('data-playing') || '0'); }
+    var pl = on && ($('sppp').getAttribute('data-playing') === '1');
+    if (on) { document.documentElement.setAttribute('data-sp', pl ? 'play' : 'pause'); } else { document.documentElement.removeAttribute('data-sp'); }
+    if (on) { var sa = $('spart'), wa = $('spwart'), src = sa ? sa.getAttribute('src') : ''; if (wa && src) { if (wa.getAttribute('src') !== src) { wa.src = src; } wa.style.display = 'block'; } }
+    if (on) { $('spwt').textContent = $('sptitle').textContent; $('spwa').textContent = ($('spartist').textContent || '').split('  \u00B7  ')[0]; $('spwpp').textContent = $('sppp').textContent; $('spwpp').setAttribute('data-playing', $('sppp').getAttribute('data-playing') || '0'); }
   }
   var spRenderFavs0 = spRenderFavs, spRenderLists0 = spRenderLists;
   spRenderFavs = function () { spRenderFavs0(); spwRender(); };
@@ -4655,6 +4684,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function initSpw() {
     $('spwgo').onclick = spwGo;
+    $('spwsrch').onclick = function () { var t = $('spwidget'); t.className = t.className.indexOf(' spq') >= 0 ? t.className.replace(' spq', '') : t.className + ' spq'; if (t.className.indexOf(' spq') >= 0) { $('spwq').focus(); } };
     $('spwq').onkeydown = function (e) { if (e.keyCode === 13) { spwGo(); } };
     $('spwmic').onclick = function () {
       goHub(); spotAskUntil = new Date().getTime() + 30000; spMsg('Say a song, artist or playlist...', '');
