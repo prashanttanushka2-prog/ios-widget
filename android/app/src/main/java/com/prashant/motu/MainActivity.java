@@ -406,8 +406,8 @@ public class MainActivity extends Activity {
             c.setRequestProperty("Authorization", "Bearer " + cloudKey);
             c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + bd);
             java.io.OutputStream o = c.getOutputStream();
-            String prompt = pr != null ? pr : "Voice commands for a home assistant called Motu. Examples: Hi Motu. Play ghazal on Spotify. Play bhajan radio. Play Arijit Singh. Play Jagjit Singh ghazals. Remind me to call mom tomorrow at five thirty pm. Set an alarm for six thirty. Set a timer for ten minutes. Add milk to the shopping list. How is traffic to work? Good night.";
-            String[][] f = {{"model", gq ? "whisper-large-v3-turbo" : "whisper-1"}, {"language", "en"}, {"response_format", "text"}, {"temperature", "0"}, {"prompt", prompt}};
+            String prompt = pr != null ? pr : "Voice commands for a home assistant called Motu. Examples: Hi Motu. Play ghazal on Spotify. Play bhajan radio. Play Arijit Singh. Play Jagjit Singh ghazals. Play Kesariya. Play Tum Hi Ho. Hindi songs, Bollywood, Punjabi songs. Tanushka, Adishakti, Prashant. Remind me to call mom tomorrow at five thirty pm. Set an alarm for six thirty. Set a timer for ten minutes. Add milk to the shopping list. How is traffic to work? Good night.";
+            String[][] f = {{"model", gq ? "whisper-large-v3-turbo" : "whisper-1"}, {"response_format", "text"}, {"temperature", "0"}, {"prompt", prompt}};
             for (String[] kv : f) { o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"" + kv[0] + "\"\r\n\r\n" + kv[1] + "\r\n").getBytes("UTF-8")); }
             o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes());
             o.write(wav); o.write(("\r\n--" + bd + "--\r\n").getBytes()); o.flush(); o.close();
@@ -584,7 +584,7 @@ public class MainActivity extends Activity {
                     byte[] bytes = new byte[n * 2]; for (int i = 0; i < n; i++) { bytes[i * 2] = (byte) (chunk[i] & 0xff); bytes[i * 2 + 1] = (byte) ((chunk[i] >> 8) & 0xff); }
                     long now = System.currentTimeMillis();
                     if (cal < 3) { floor = Math.max(floor, rms); cal++; pre.add(bytes); continue; }
-                    double thr = Math.max(700, floor * 2.6);
+                    double thr = Math.max(500, floor * 2.2);
                     if (!speech) {
                         pre.add(bytes); if (pre.size() > 4) { pre.removeFirst(); }
                         if (rms > thr) { speech = true; startVoice = now; lastVoice = now; for (byte[] b : pre) { pcm.write(b, 0, b.length); } pre.clear(); }
@@ -592,7 +592,7 @@ public class MainActivity extends Activity {
                     } else {
                         pcm.write(bytes, 0, bytes.length);
                         if (rms > thr * 0.8) { lastVoice = now; }
-                        if (now - lastVoice > 1300 || now - startVoice > 15000) { break; }
+                        if (now - lastVoice > 1600 || now - startVoice > 15000) { break; }
                     }
                 }
                 try { ar.stop(); } catch (Exception e) { }

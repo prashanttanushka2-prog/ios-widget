@@ -1083,6 +1083,13 @@ input[type=text],input[type=date],input[type=time],input[type=password],select{m
   #reply{font-size:21px}
   .gt{font-size:16px}
 }
+
+/* phase 38: 2.5D avatar */
+.botwrap.avatar25{transition:transform .12s linear;will-change:transform;transform-origin:50% 85%}
+@keyframes tapreact{0%{scale:1}35%{scale:1.06}70%{scale:.985}100%{scale:1}}
+.botwrap.tapreact svg{animation:tapreact .55s cubic-bezier(.3,1.6,.5,1)}
+html[data-char=custom] .botwrap.avatar25,html[data-char=human] .botwrap.avatar25{filter:drop-shadow(0 22px 28px rgba(0,0,0,.35))}
+@media (prefers-reduced-motion:reduce){.botwrap.avatar25{transition:none}}
 </style>
 </head>
 <body>
@@ -6265,6 +6272,104 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   document.addEventListener('touchstart', function (e) { if (e.touches && e.touches[0]) { look(e.touches[0].clientX, e.touches[0].clientY); } }, false);
   document.addEventListener('mousemove', function (e) { look(e.clientX, e.clientY); }, false);
   window.setInterval(idleTick, 13000);
+  /* ======================= phase 38: smart brain, real music, 2.5D avatar ======================= */
+  /* Music: plain "play X" must play the full song, not a 30s preview. */
+  var _playSongPreview = playSong;
+  playSong = function (q) {
+    if (spot.tok || spHasApp()) {
+      reply('Playing ' + q + ' on Spotify.', false, true);
+      spSearchPlay(q, function (ok) { if (!ok) { _playSongPreview(q); } });
+      return;
+    }
+    _playSongPreview(q);
+  };
+  /* Spotify search ranking: exact track first, then track, playlist, artist.
+     Failures are spoken, not buried in a settings message. */
+  var _spPlay0 = spPlay;
+  spPlay = function (it, label) {
+    if (!spot.tok) { _spPlay0(it, label); return; }
+    var body = (it.type === 'track' || it.type === 'episode') ? { uris: [it.uri] } : { context_uri: it.uri };
+    spApi('PUT', '/me/player/play' + (spot.dev ? '?device_id=' + enc(spot.dev) : ''), body, function (st) {
+      if (st >= 200 && st < 300) { spLive = new Date().getTime(); reply('Playing ' + (label || 'it') + '.', false, true); window.setTimeout(spNow, 1200); }
+      else if (st === 404) { reply('No Spotify speaker is awake. Open Spotify on this Portal or your phone once, then ask again.', true); spDevices(); }
+      else if (st === 403) { reply('Spotify needs Premium to play songs this way.', true); }
+      else if (st === 401) { reply('Spotify sign-in expired. Reconnect Spotify in Settings.', true); }
+      else { reply('Spotify could not play that. Error ' + st + '.', true); }
+    });
+  };
+  spSearchPlay = function (q, cb) {
+    var i, ql = q.toLowerCase();
+    for (i = 0; i < spot.fav.length; i++) { if (spot.fav[i].n.toLowerCase() === ql) { spPlay(parseSpotLink(spot.fav[i].u), spot.fav[i].n); if (cb) { cb(true, spot.fav[i].n); } return; } }
+    if (spLists) { for (i = 0; i < spLists.length; i++) { if (spLists[i].name.toLowerCase() === ql) { spPlay({ type: 'playlist', id: spLists[i].id, uri: 'spotify:playlist:' + spLists[i].id }, spLists[i].name); if (cb) { cb(true, spLists[i].name); } return; } } }
+    if (!spot.tok) {
+      if (spHasApp()) { if (NATIVE.openSpotify) { NATIVE.openSpotify('spotify:search:' + enc(q)); } else { NATIVE.openUrl('spotify:search:' + enc(q)); } reply('Opened Spotify search for ' + q + '.', false, true); if (cb) { cb(true, q); } }
+      else if (cb) { cb(false, q); }
+      return;
+    }
+    spApi('GET', '/search?type=track,playlist,artist&limit=5&q=' + enc(q), null, function (st, j) {
+      var it = null, nm = '', tracks = (j && j.tracks && j.tracks.items) || [], k;
+      if (st === 200 && j) {
+        for (k = 0; k < tracks.length; k++) { if (tracks[k].name.toLowerCase() === ql) { it = { type: 'track', id: tracks[k].id, uri: tracks[k].uri }; nm = tracks[k].name; break; } }
+        if (!it && tracks[0]) { it = { type: 'track', id: tracks[0].id, uri: tracks[0].uri }; nm = tracks[0].name + (tracks[0].artists && tracks[0].artists[0] ? ' by ' + tracks[0].artists[0].name : ''); }
+        if (!it && j.playlists && j.playlists.items && j.playlists.items[0]) { it = { type: 'playlist', id: j.playlists.items[0].id, uri: j.playlists.items[0].uri }; nm = j.playlists.items[0].name; }
+        if (!it && j.artists && j.artists.items && j.artists.items[0]) { it = { type: 'artist', id: j.artists.items[0].id, uri: j.artists.items[0].uri }; nm = j.artists.items[0].name; }
+      }
+      if (it) { spPlay(it, nm); if (cb) { cb(true, nm); } }
+      else { reply('I could not find ' + q + ' on Spotify.', true); if (cb) { cb(false, q); } }
+    });
+  };
+  /* Brain: structured tool choice from whichever key is on the device.
+     Anthropic keeps its existing path; Groq/OpenAI keys now also work as
+     the brain, so a Groq-only setup can answer and act. */
+  var BRAIN_SYS = 'You are Motu, a friendly assistant on a family home display. Reply with ONLY a JSON object, no markdown: {"say":"one or two short spoken sentences","command":""}. If the person wants an action, set command to exactly one of: "play <query> on spotify", "play <query> radio", "pause the music", "next song", "stop", "set a timer for <N> minutes", "wake me at <H:MM am>", "add <item> to the shopping list", "what is on my shopping list", "how is traffic to work", "how is traffic to home", "show the news", "what is the weather", "good night", "play rain sounds", "photo frame", "open settings". Fix speech-recognition mistakes (gazal means ghazal, bhajan, Arijit Singh). For questions, command is "" and say is the answer. Keep it kid-friendly. If unsure, say so briefly.';
+  var _askNova0 = askNova, _askReady0 = askReady;
+  askReady = function () { return !!ask.key || !!(scfg && scfg.groq) || !!(vcfg && vcfg.key); };
+  askNova = function (q) {
+    if (ask.key) { _askNova0(q); return; }
+    var groq = scfg && scfg.groq, key = groq ? scfg.groq : (vcfg && vcfg.key);
+    if (!key) { reply('Add a Groq, Anthropic or OpenAI key in Settings and I can answer that.', true); return; }
+    setBot('thinking'); setBubble('Thinking...', false);
+    var url = groq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
+    var model = groq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini';
+    var body = JSON.stringify({ model: model, temperature: 0.2, max_tokens: 220, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: BRAIN_SYS + ' Today is ' + new Date().toDateString() + '.' }, { role: 'user', content: q }] });
+    httpReq('POST', url, { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' }, body, function (st, txt) {
+      var out = null;
+      if (st === 200) { try { out = JSON.parse(JSON.parse(txt).choices[0].message.content); } catch (e) { out = null; } }
+      if (!out || !out.say) {
+        reply(st === 401 || st === 403 ? 'My ' + (groq ? 'Groq' : 'OpenAI') + ' key was rejected. Please check it in Settings.' : st === 429 ? 'I am being rate limited. Try again in a minute.' : 'Sorry, I could not get an answer right now.', true);
+        return;
+      }
+      var cmd = String(out.command || '').replace(/^\s+|\s+$/g, '');
+      reply(String(out.say).replace(/[*_#`]/g, ''), false, !!cmd);
+      if (cmd && /^(play .+|pause the music|next song|stop|set a timer for \d+ minutes|wake me at .+|add .+ to the shopping list|what is on my shopping list|how is traffic to (work|home)|show the news|what is the weather|good night|play rain sounds|photo frame|open settings)$/i.test(cmd)) {
+        window.setTimeout(function () { runCommand(cmd); }, 600);
+      }
+    });
+  };
+  /* 2.5D avatar: head parallax toward touch/pointer, tap reaction. */
+  function initAvatar25() {
+    if (!settings.char) { settings.char = 'custom'; save('hub.settings', settings); try { setChar('custom'); } catch (e) { } }
+    var wrap = document.querySelector('.botwrap'); if (!wrap) { return; }
+    wrap.classList.add('avatar25');
+    var tx = 0, ty = 0, cx = 0, cy = 0;
+    function aim(x, y) {
+      var r = wrap.getBoundingClientRect(), px = (x - (r.left + r.width / 2)) / Math.max(1, window.innerWidth / 2), py = (y - (r.top + r.height / 2)) / Math.max(1, window.innerHeight / 2);
+      tx = Math.max(-1, Math.min(1, px)); ty = Math.max(-1, Math.min(1, py));
+    }
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches[0]) { aim(e.touches[0].clientX, e.touches[0].clientY); } }, false);
+    document.addEventListener('mousemove', function (e) { aim(e.clientX, e.clientY); }, false);
+    window.setInterval(function () {
+      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+      var st = botState, lean = st === 'listening' ? 1.04 : st === 'thinking' ? 0.98 : 1;
+      wrap.style.transform = 'perspective(700px) rotateY(' + (cx * 9).toFixed(2) + 'deg) rotateX(' + (-cy * 6).toFixed(2) + 'deg) translate(' + (cx * 8).toFixed(1) + 'px,' + (cy * 5).toFixed(1) + 'px) scale(' + lean + ')';
+    }, 50);
+    $('bot').addEventListener('click', function () {
+      wrap.classList.remove('tapreact'); void wrap.offsetWidth; wrap.classList.add('tapreact');
+      if (document.documentElement.getAttribute('data-char') === 'custom' && typeof cPose === 'function') { cPose('wave', 1600); }
+    }, false);
+  }
+
+  initAvatar25();
   initSched();
   initDevice();
   initFood();
