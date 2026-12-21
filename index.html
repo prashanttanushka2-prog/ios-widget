@@ -5929,26 +5929,48 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('pvclear').onclick = function () { pvcfg.key = ''; $('pvkey').value = ''; save('hub.pv', pvcfg); pvSync(); pvStatus(true, 'Removed.'); try { stopWake(); window.setTimeout(startWake, 400); } catch (e) { } };
     pvSync();
   }
-  var CIMG = 'https://appassets.androidplatform.net/assets/char/', cImgOk = { base: false, talk: false, blink: false }, cTimer = 0;
+  var CIMG = 'https://appassets.androidplatform.net/assets/char/', cImgOk = { base: false, talk: false, blink: false, wink: false, wave: false, thumbs: false, think: false }, CPOSE = ['wink', 'wave', 'thumbs', 'think'], cPoseUntil = 0, cPoseName = '', cTimer = 0;
   function cProbe(done) {
-    var names = ['base', 'talk', 'blink'], n = 0, i;
-    function one(k) { var im = new Image(); im.onload = function () { cImgOk[k] = true; if (++n === 3) { done(); } }; im.onerror = function () { cImgOk[k] = false; if (++n === 3) { done(); } }; im.src = CIMG + k + '.png?v=1'; }
-    for (i = 0; i < 3; i++) { one(names[i]); }
+    var names = ['base', 'talk', 'blink', 'wink', 'wave', 'thumbs', 'think'], n = 0, i;
+    function one(k) { var im = new Image(); im.onload = function () { cImgOk[k] = true; if (++n === 7) { done(); } }; im.onerror = function () { cImgOk[k] = false; if (++n === 7) { done(); } }; im.src = CIMG + k + '.png?v=1'; }
+    for (i = 0; i < 7; i++) { one(names[i]); }
   }
+  function cPoseImgs() { var o = '', i; for (i = 0; i < CPOSE.length; i++) { o += '<image id="cp-' + CPOSE[i] + '" href="' + CIMG + CPOSE[i] + '.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet" style="opacity:0"/>'; } return o; }
+  function cPose(name, ms) {
+    if (!cImgOk[name] || !$('cp-' + name)) { return false; }
+    cPoseName = name; cPoseUntil = ms ? new Date().getTime() + ms : 0; cPoseShow();
+    return true;
+  }
+  function cPoseShow() { var i, on; for (i = 0; i < CPOSE.length; i++) { var e = $('cp-' + CPOSE[i]); if (e) { e.style.opacity = (CPOSE[i] === cPoseName) ? 1 : 0; } } }
+  function cPoseClear() { cPoseName = ''; cPoseUntil = 0; cPoseShow(); }
   function customHtml() {
-    return '<svg viewBox="0 0 240 250" aria-hidden="true" class="robo cust"><image id="cbase" href="' + CIMG + 'base.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet"/><image id="ctalk" href="' + CIMG + 'talk.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet" style="opacity:0"/><image id="cblink" href="' + CIMG + 'blink.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet" style="opacity:0"/><g id="eyes"></g><path id="mouth" d="M100 158 Q120 172 140 158" style="display:none"/></svg>';
+    return '<svg viewBox="0 0 240 250" aria-hidden="true" class="robo cust"><image id="cbase" href="' + CIMG + 'base.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet"/><image id="ctalk" href="' + CIMG + 'talk.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet" style="opacity:0"/><image id="cblink" href="' + CIMG + 'blink.png?v=1" x="0" y="0" width="240" height="250" preserveAspectRatio="xMidYMax meet" style="opacity:0"/>' + cPoseImgs() + '<g id="eyes"></g><path id="mouth" d="M100 158 Q120 172 140 158" style="display:none"/></svg>';
   }
   function cLoop() {
     if (cTimer) { window.clearInterval(cTimer); cTimer = 0; }
-    var blinkAt = new Date().getTime() + 3000;
+    var blinkAt = new Date().getTime() + 3000, cWaveAt = 0, cWinkAt = new Date().getTime() + 30000;
     cTimer = window.setInterval(function () {
       var m = $('mouth'), t = $('ctalk'), bl = $('cblink'); if (!m || !t) { window.clearInterval(cTimer); cTimer = 0; return; }
-      var talk = cImgOk.talk && (m.getAttribute('class') || '').indexOf('open') >= 0;
+      var now0 = new Date().getTime();
+      if (cPoseName && cPoseUntil && now0 > cPoseUntil) { cPoseClear(); }
+      if (botState === 'thinking' && cImgOk.think) { if (cPoseName !== 'think') { cPose('think', 0); } } else if (cPoseName === 'think') { cPoseClear(); }
+      if (!cPoseName && botState === 'listening' && cImgOk.wave && now0 - cWaveAt > 20000) { cWaveAt = now0; cPose('wave', 2200); }
+      if (!cPoseName && botState === 'idle' && cImgOk.wink && now0 > cWinkAt) { cWinkAt = now0 + 45000 + Math.random() * 60000; cPose('wink', 900); }
+      var talk = !cPoseName && cImgOk.talk && (botState === 'speaking' || botState === 'alert') && (m.getAttribute('class') || '').indexOf('open') >= 0;
       t.style.opacity = talk ? 1 : 0;
       var now = new Date().getTime();
-      if (cImgOk.blink && now > blinkAt && !talk) { bl.style.opacity = 1; window.setTimeout(function () { var b2 = $('cblink'); if (b2) { b2.style.opacity = 0; } }, 140); blinkAt = now + 2500 + Math.random() * 3500; }
+      if (cImgOk.blink && now > blinkAt && !talk && !cPoseName) { bl.style.opacity = 1; window.setTimeout(function () { var b2 = $('cblink'); if (b2) { b2.style.opacity = 0; } }, 140); blinkAt = now + 2500 + Math.random() * 3500; }
     }, 110);
   }
+  var _pc37 = phase23Command;
+  phase23Command = function (t) {
+    var m = /^(?:please )?(?:(?:give me a |do a |can you )?(wink|wave|thumbs? up|think))(?: at me| hello)?$/.exec(t), nm;
+    if (m && document.documentElement.getAttribute('data-char') === 'custom') {
+      nm = /^thumb/.test(m[1]) ? 'thumbs' : m[1];
+      if (cPose(nm, nm === 'think' ? 2500 : 1800)) { reply(nm === 'wink' ? 'Wink!' : nm === 'wave' ? 'Hello!' : nm === 'thumbs' ? 'Nice!' : 'Hmm, let me think.', false); return true; }
+    }
+    return _pc37(t);
+  };
   var _setChar2 = setChar;
   setChar = function (c) {
     if (c === 'custom') {
