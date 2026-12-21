@@ -1609,6 +1609,13 @@ html[data-ui=aurora]:not([data-open]) .dock .dkhome,html[data-ui=aurora][data-op
 }
 html[data-ui=aurora] .dock button svg{fill:none}
 
+
+/* phase 59: smaller clock, widgets lower, shopping hidden when empty */
+@media (min-width:900px){
+ html[data-ui=aurora] #time,html[data-ui=aurora] #ampm{font-size:min(11vh,96px)!important}
+ html[data-ui=aurora] .glance{margin-top:6vh!important;height:calc(100% - 6vh)}
+ html[data-ui=aurora] .glance .tile.shp.shopempty{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -3415,8 +3422,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function idleTick() {
     if (new Date().getTime() - lastTouch < 25000 || botState !== 'idle' || sheetOpen || pending) { return; }
     var L = idleLines(); idleIdx = (idleIdx + 1) % L.length;
-    setBubble(L[idleIdx], false);
-    $('heard').textContent = '';
+    $('heard').textContent = ''; /* phase 59: no idle suggestions; bubble only on tap */
   }
 
   var SHEETS = {
@@ -5633,7 +5639,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function renderShopTile() {
     var b = $('shopitems'); if (!b) { return; }
     var w = listWords('shopping'); b.innerHTML = '';
-    if (!w.length) { b.textContent = 'Empty \u2014 say "add milk to the shopping list".'; b.className = 'small muted'; return; }
+    var tile=b.closest?b.closest('.tile.shp'):null; if(tile){tile.classList.toggle('shopempty',!w.length);} if (!w.length) { b.textContent = 'Empty \u2014 say "add milk to the shopping list".'; b.className = 'small muted'; return; }
     b.className = '';
     var i; for (i = 0; i < w.length && i < 5; i++) { var d = document.createElement('div'); d.className = 'shopi'; d.textContent = '\u2022 ' + w[i]; b.appendChild(d); }
     if (w.length > 5) { var m = document.createElement('div'); m.className = 'small muted'; m.textContent = '+' + (w.length - 5) + ' more'; b.appendChild(m); }
