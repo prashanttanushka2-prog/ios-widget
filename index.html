@@ -1011,6 +1011,78 @@ html[data-motion=rich] .tile:nth-child(2n)::after{animation-delay:3s}html[data-m
 html[data-motion=rich] .tile:active,html[data-motion=subtle] .tile:active{transform:scale(.975);transition:transform .12s}
 html[data-motion=rich] .dock button:hover svg,html[data-motion=subtle] .dock button:active svg{transform:translateY(-3px) scale(1.08);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
 @media (prefers-reduced-motion:reduce){#aurora i,.tile::after{animation:none!important}}
+
+/* ===== UI polish: glanceability on a Portal viewed across the room =====
+   Theme-agnostic: sizes, spacing and tap targets only. Colours stay with
+   each theme (Classic / Soft / Garden / Refined). */
+/* 1. One clear hierarchy: clock first, weather second, everything else quieter */
+#time{font-size:clamp(72px,9vw,104px);line-height:.98}
+#ampm{font-size:24px}
+#date{font-size:21px;font-weight:500;margin-top:6px}
+#gwx{font-size:64px}
+#gwxc{font-size:21px}
+#gwxh{font-size:15px!important}
+.gd{font-size:14px}
+.gd .ic{font-size:27px}
+.gd .hl{font-size:15px}
+.gd .rn{font-size:12px}
+/* 2. Tiles: roomier, labels readable, values larger */
+.tile{padding:20px 22px}
+.tl{font-size:12px;letter-spacing:.14em;margin-bottom:10px}
+.gl{padding:7px 0}
+.gw{font-size:15px;width:104px}
+.gt{font-size:18px;font-weight:550}
+#gtimer{font-size:36px}
+#gmusic{font-size:17px;line-height:1.35}
+/* 3. Conversation: reply readable at distance, state text not tiny */
+#heard{font-size:16px;min-height:24px}
+#bubble{padding:20px 26px;min-height:76px}
+#reply{font-size:24px;line-height:1.32}
+/* 4. Top pills: bigger touch area, next-event text not cramped */
+#pillrow{gap:10px}
+.netpill{min-height:40px;padding:7px 16px 7px 13px;font-size:15px}
+.nextpill{max-width:min(420px,52vw)!important}
+/* 5. Dock: kitchen-sized tap targets and legible labels */
+.dock{padding:10px}
+.dock button{min-height:66px;width:76px;font-size:12px}
+.dock button span{line-height:1.15}
+/* 6. Sheets/cards: consistent rhythm, larger headings and rows */
+.sheet-title{font-size:27px}
+.sheet-head{padding:22px 24px 10px}
+#sheetbody{padding:10px 20px calc(30px + env(safe-area-inset-bottom))}
+.card{padding:18px;margin-bottom:14px}
+.card h2,h2{font-size:12px;letter-spacing:.13em;margin-bottom:12px}
+.nrow{font-size:17px;padding:14px 4px}
+.srow,.hrow{min-height:48px}
+button.chip,.chip{min-height:44px;padding:9px 15px;font-size:14px}
+input[type=text],input[type=date],input[type=time],input[type=password],select{min-height:50px;font-size:17px}
+/* 7. Now playing: title readable from the stove */
+.nowcard{padding:12px 14px;gap:14px}
+.nowcard img{width:64px;height:64px}
+.nowtxt b{font-size:19px}
+.nowtxt span{font-size:14px}
+.nowcard button{min-height:50px}
+/* 8. Visible focus for remote/keyboard, without changing theme colours */
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+/* 9. Portal landscape (approx. 1280x800): keep the whole hub on one screen */
+@media (min-width:900px) and (max-height:900px){
+  .app{padding-top:10px;padding-bottom:112px}
+  #time{font-size:clamp(68px,8vw,92px)}
+  .botwrap{width:min(280px,34vh)!important}
+  #bubble{min-height:64px;padding:14px 22px}
+  #reply{font-size:22px}
+  .tile{padding:16px 20px}
+}
+/* 10. Narrow/portrait: do not let the dock squeeze labels away too early */
+@media (max-width:899px){
+  #time{font-size:clamp(64px,15vw,88px)}
+  .dock button{width:62px}
+}
+@media (max-width:560px){
+  .dock button{width:52px;min-height:60px}
+  #reply{font-size:21px}
+  .gt{font-size:16px}
+}
 </style>
 </head>
 <body>
