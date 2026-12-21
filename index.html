@@ -1219,6 +1219,44 @@ html[data-ui=soft].tod-night .tile,html[data-ui=soft].tod-night .card,html[data-
 #scene .umb{left:auto;right:6%;top:12%}
 #scene .sun{right:5%;top:8%}
 #scene .moon{right:6%;top:7%}
+
+/* phase 45: original widget sizes, light-mode fixes, visible aurora */
+@media (min-width:900px){
+ .glance{display:flex!important;flex-direction:column;gap:14px;max-width:430px}
+ .glance .tile,.glance .tile.spw,.glance .tile.stw{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:visible}
+ .glance .tile:not(.spw):not(.stw):not(.shp){display:none!important}
+ #stwlist{overflow-y:auto!important;max-height:148px}
+ #shopitems{overflow-y:auto;max-height:120px}
+ .top .wxtile{display:block!important}
+}
+#spwconn{white-space:normal;height:auto;min-height:44px;line-height:1.25}
+/* light mode readability */
+@media (prefers-color-scheme:light){
+ #time{background:linear-gradient(92deg,#7a5cff 5%,#f472b6 45%,#ff8a5c 80%);-webkit-background-clip:text;background-clip:text}
+ body::before{opacity:.55;filter:saturate(1.15)}
+ html[data-ui=soft] #bubble{background:linear-gradient(rgba(255,255,255,.92),rgba(255,244,250,.88)) padding-box,linear-gradient(135deg,#ffb38a,#f472b6 45%,#7a5cff 75%,#2dd4bf) border-box!important;color:#2b2140!important}
+ html[data-ui=soft] #reply{color:#2b2140!important}
+ html[data-ui=soft] .tile,html[data-ui=soft] .card{border-width:2px!important;color:#2b2140!important}
+}
+html[data-ui=soft]:not(.tod-night) #bubble{color:#2b2140}
+
+@media (prefers-color-scheme:dark){
+ html[data-ui=soft] .tile,html[data-ui=soft] .card,html[data-ui=soft] #bubble,html[data-ui=soft] #reply{color:#fbf7ff!important}
+ html[data-ui=soft] .tile *,html[data-ui=soft] .card *{color:inherit}
+ html[data-ui=soft] input{color:#fbf7ff!important}
+ html[data-ui=soft] #bubble #reply,html[data-ui=soft] .wxtile *,html[data-ui=soft] .tile .tl,html[data-ui=soft] #gwx,html[data-ui=soft] #gwxc,html[data-ui=soft] #gwxh,html[data-ui=soft] #gdays,html[data-ui=soft] #gdays *{color:#fbf7ff!important}
+}
+
+/* phase 46: light/dark keyed to the app's own mode toggle */
+html[data-uim=light] #time{background:linear-gradient(92deg,#7a5cff 5%,#f472b6 45%,#ff8a5c 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html[data-ui=soft][data-uim=light] .tile,html[data-ui=soft][data-uim=light] .card,html[data-ui=soft][data-uim=light] #bubble{
+ background:linear-gradient(rgba(255,255,255,.92),rgba(255,244,250,.86)) padding-box,linear-gradient(135deg,#ffb38a,#f472b6 45%,#7a5cff 75%,#2dd4bf) border-box!important;color:#2b2140!important}
+html[data-ui=soft][data-uim=light] #reply,html[data-ui=soft][data-uim=light] .tile *,html[data-ui=soft][data-uim=light] .card *{color:#2b2140!important}
+html[data-ui=soft][data-uim=dark] .tile,html[data-ui=soft][data-uim=dark] .card,html[data-ui=soft][data-uim=dark] #bubble{
+ background:linear-gradient(rgba(34,24,58,.92),rgba(20,14,40,.90)) padding-box,linear-gradient(135deg,#ffb38a,#f472b6 45%,#7a5cff 75%,#2dd4bf) border-box!important;color:#fbf7ff!important}
+html[data-ui=soft][data-uim=dark] #reply,html[data-ui=soft][data-uim=dark] .tile *,html[data-ui=soft][data-uim=dark] .card *{color:#fbf7ff!important}
+html[data-ui=soft][data-uim=dark] input{background:rgba(10,6,24,.5)!important}
+html[data-ui=soft][data-uim=light] input{background:rgba(255,255,255,.85)!important;color:#2b2140!important}
 </style>
 </head>
 <body>
@@ -6533,6 +6571,12 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       wx.insertBefore(lab, wx.firstChild);
       glance.insertBefore(wx, glance.firstChild);
     }
+  })();
+
+  /* phase 45: weather back to its original top spot, original widget sizes */
+  (function () {
+    var top = document.querySelector('.top'), wx = document.querySelector('.wxtile');
+    if (top && wx) { var lab = wx.querySelector('.tl'); if (lab) { lab.parentNode.removeChild(lab); } top.appendChild(wx); }
   })();
 
   initAvatar25();
