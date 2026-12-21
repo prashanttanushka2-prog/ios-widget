@@ -1498,6 +1498,18 @@ html[data-ui=plain][data-uim=dark] .scrim{background:rgba(0,0,0,.55)!important}
 html[data-ui=plain] #bubble,html[data-ui=plain] #bubble *,html[data-ui=plain] body #reply{color:var(--pl-ink)!important}
 @media (min-width:700px) and (max-height:720px){html[data-ui=plain] .glance .tile.spw:not(.spq) > .tl,html[data-ui=plain] .glance .tile.spw > .tl{display:none}}
 
+
+/* phase 55: B Glance layout — clock top, her center, widgets bottom strip */
+@media (min-width:700px){
+ .top{justify-content:center!important;text-align:center}
+ .main{flex-direction:column!important;align-items:center!important;gap:1vh!important;max-width:1200px;margin:0 auto}
+ .stage{align-items:center!important}
+ .botwrap{width:min(22vw,26vh)!important;margin-top:0!important}
+ #bubble{max-width:680px;margin:0 auto}
+ .glance{flex-direction:row!important;width:calc(100vw - 6vw)!important;max-width:1180px!important;margin-top:1.5vh!important;gap:14px!important}
+ .glance .tile,.glance .tile.spw,.glance .tile.wxtile,.glance .tile.shp{flex:1 1 0!important;min-width:0!important;max-width:none!important;width:auto!important;height:19vh!important;min-height:19vh!important;max-height:19vh!important}
+ .app{padding:2vh 3vw 11vh!important}
+}
 </style>
 </head>
 <body>
