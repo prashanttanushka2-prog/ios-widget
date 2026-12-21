@@ -1292,6 +1292,15 @@ html[data-ui=soft][data-uim=light] body #bubble{background:linear-gradient(rgba(
 html:not([data-uim=dark]) body #bubble{background:linear-gradient(rgba(255,255,255,.96),rgba(255,244,250,.94)) padding-box,linear-gradient(135deg,#ffb38a,#f472b6 45%,#7a5cff 75%,#2dd4bf) border-box!important;border:2px solid transparent!important}
 html:not([data-uim=dark]) body #bubble #reply{color:#241a3d!important;-webkit-text-fill-color:#241a3d!important}
 html[data-uim=dark] body #bubble #reply{color:#fbf7ff!important;-webkit-text-fill-color:#fbf7ff!important}
+
+/* phase 49: calm — stop things moving around */
+.glance .tile,.main .tile,.top .tile{animation:none!important}
+.bot svg{animation:none!important}
+.halo{animation:none!important}
+.aurora .orb{animation-duration:60s!important}
+body::before{animation-duration:60s!important}
+#bubble.pop{animation:none!important}
+.sheet{transition:transform .25s ease,visibility .25s!important}
 </style>
 </head>
 <body>
@@ -6561,9 +6570,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches[0]) { aim(e.touches[0].clientX, e.touches[0].clientY); } }, false);
     document.addEventListener('mousemove', function (e) { aim(e.clientX, e.clientY); }, false);
     window.setInterval(function () {
-      cx += (tx - cx) * 0.045; cy += (ty - cy) * 0.045;
+      cx += (tx - cx) * 0.03; cy += (ty - cy) * 0.03;
       var st = botState, lean = st === 'listening' ? 1.04 : st === 'thinking' ? 0.98 : 1;
-      wrap.style.transform = 'perspective(900px) rotateY(' + (cx * 6).toFixed(2) + 'deg) rotateX(' + (-cy * 4).toFixed(2) + 'deg) translate3d(' + (cx * 6).toFixed(1) + 'px,' + (cy * 4).toFixed(1) + 'px,0) scale(' + lean + ')';
+      wrap.style.transform = 'perspective(900px) rotateY(' + (cx * 3).toFixed(2) + 'deg) rotateX(' + (-cy * 2).toFixed(2) + 'deg) translate3d(' + (cx * 3).toFixed(1) + 'px,' + (cy * 2).toFixed(1) + 'px,0) scale(' + lean + ')';
     }, 16);
     $('bot').addEventListener('click', function () {
       wrap.classList.remove('tapreact'); void wrap.offsetWidth; wrap.classList.add('tapreact');
