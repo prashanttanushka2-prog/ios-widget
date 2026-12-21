@@ -875,6 +875,35 @@ public class MainActivity extends Activity {
         } catch (Throwable e) { updateJs("error", JSONObject.quote("Could not reach GitHub (" + e.getClass().getSimpleName() + ")")); }
     }
 
+    /* Install-screen launcher. Some devices (the Portal) silently drop the first request, so we watch for Motu losing focus and retry. */
+    private volatile boolean upPaused = false;
+    @Override protected void onPause() { upPaused = true; super.onPause(); }
+    @Override protected void onResume() { super.onResume(); }
+
+    private void launchInstall(final File apk, final int attempt) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                updateJs("error", JSONObject.quote("Allow installs from this app in the screen that just opened, then tap Install update again."));
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", apk);
+            Intent i = new Intent(attempt == 0 ? Intent.ACTION_VIEW : Intent.ACTION_INSTALL_PACKAGE);
+            i.setDataAndType(u, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (attempt > 0) { i.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true); }
+            upPaused = false;
+            startActivity(i);
+            updateJs("installing", "0");
+            if (attempt < 2) {
+                final int next = attempt + 1;
+                getWindow().getDecorView().postDelayed(new Runnable() { public void run() {
+                    if (!upPaused) { updateJs("installing", "1"); launchInstall(apk, next); }
+                } }, 3500);
+            }
+        } catch (Throwable e) { updateJs("error", JSONObject.quote("This device has no installer screen. Run: adb install -r Motu.apk (" + e.getClass().getSimpleName() + ")")); }
+    }
+
     private void doInstallUpdate(String url) {
         try {
             File dir = getExternalFilesDir("update");
@@ -893,21 +922,7 @@ public class MainActivity extends Activity {
                 if (total > 0) { int pct = (int) (got * 100 / total); if (pct != lastPct && pct % 5 == 0) { lastPct = pct; updateJs("progress", String.valueOf(pct)); } }
             }
             out.close(); in.close();
-            runOnUiThread(new Runnable() { public void run() {
-                try {
-                    if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-                        updateJs("error", JSONObject.quote("Allow installs from this app in the screen that just opened, then tap Install update again."));
-                        startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
-                        return;
-                    }
-                    Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", apk);
-                    Intent i = new Intent(Intent.ACTION_VIEW);
-                    i.setDataAndType(u, "application/vnd.android.package-archive");
-                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(i);
-                    updateJs("installing", "0");
-                } catch (Throwable e) { updateJs("error", JSONObject.quote("This device has no installer screen. Run: adb install -r Motu.apk (" + e.getClass().getSimpleName() + ")")); }
-            } });
+            runOnUiThread(new Runnable() { public void run() { launchInstall(apk, 0); } });
         } catch (Throwable e) { updateJs("error", JSONObject.quote("Download failed (" + e.getClass().getSimpleName() + ")")); }
     }
 

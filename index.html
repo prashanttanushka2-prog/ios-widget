@@ -1510,6 +1510,67 @@ html[data-ui=plain] #bubble,html[data-ui=plain] #bubble *,html[data-ui=plain] bo
  .glance .tile,.glance .tile.spw,.glance .tile.wxtile,.glance .tile.shp{flex:1 1 0!important;min-width:0!important;max-width:none!important;width:auto!important;height:19vh!important;min-height:19vh!important;max-height:19vh!important}
  .app{padding:2vh 3vw 11vh!important}
 }
+/* phase 56: Aurora look (matches the approved Muse sample). Tokens first so the theme is one block. */
+html[data-ui=aurora]{--au-bg:#190f2e;--au-ink:#fff;--au-mut:rgba(255,255,255,.72);--au-card:rgba(30,20,58,.72);--au-g1:#ffb08c;--au-g2:#ff7aa8;--au-g3:#9b6bff;--au-g4:#3fd1c4;--au-grad:linear-gradient(120deg,#ffb08c,#ff7aa8 55%,#a06bff);--au-line:linear-gradient(120deg,#ffb08c,#b07cff 55%,#3fd1c4);color-scheme:dark}
+html[data-ui=aurora],html[data-ui=aurora] body{background:radial-gradient(60vw 55vh at 2% 6%,rgba(176,122,110,.8),transparent 70%),radial-gradient(55vw 60vh at 98% 0%,rgba(84,58,200,.85),transparent 70%),radial-gradient(50vw 40vh at 55% 104%,rgba(214,92,150,.6),transparent 70%),radial-gradient(40vw 40vh at 102% 98%,rgba(30,170,158,.75),transparent 70%),var(--au-bg)!important}
+html[data-ui=aurora] .app{background:transparent!important}
+html[data-ui=aurora] .ribbons,html[data-ui=aurora] .halo,html[data-ui=aurora] #aurora,html[data-ui=aurora] .aurora,html[data-ui=aurora] #gscene,html[data-ui=aurora] .ripple,html[data-ui=aurora] .orb,html[data-ui=aurora] .bg,html[data-ui=aurora] .bgfx{display:none!important}
+html[data-ui=aurora] #uisw{display:none!important}
+html[data-ui=aurora] .clock{text-align:center;width:100%}
+html[data-ui=aurora] #time{font-size:min(14vh,128px);font-weight:800;letter-spacing:-.04em;line-height:1;background:var(--au-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-ui=aurora] #ampm{font-size:min(14vh,128px);font-weight:800;letter-spacing:-.04em;margin-left:.18em;background:var(--au-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-ui=aurora] #date,html[data-ui=aurora] #wxline{display:inline;font-size:max(18px,2.7vh);font-weight:400;color:var(--au-mut)!important;letter-spacing:0}
+html[data-ui=aurora] #wxline:not(:empty)::before{content:"\00A0\00B7\00A0"}
+html[data-ui=aurora] .tile,html[data-ui=aurora] .glance .tile{background:linear-gradient(var(--au-card),var(--au-card)) padding-box,var(--au-line) border-box!important;border:2px solid transparent!important;border-radius:28px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--au-ink)}
+html[data-ui=aurora] .tile .tl,html[data-ui=aurora] .glance .tl{font-size:12.5px!important;font-weight:600!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:var(--au-mut)!important}
+html[data-ui=aurora] #gwx{font-size:min(8vh,64px);font-weight:500;color:#fff}
+html[data-ui=aurora] #gwxc{font-size:max(20px,2.8vh);font-weight:700;color:#fff}
+html[data-ui=aurora] #gwxh,html[data-ui=aurora] #gdays,html[data-ui=aurora] #gdays *{color:var(--au-mut)!important}
+html[data-ui=aurora] #gdays b,html[data-ui=aurora] #gdays .d{color:#fff!important}
+html[data-ui=aurora] #bubble,html[data-ui=aurora] body #bubble{background:linear-gradient(rgba(34,22,64,.82),rgba(34,22,64,.82)) padding-box,var(--au-line) border-box!important;border:2px solid transparent!important;border-radius:26px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=aurora] #bubble #reply,html[data-ui=aurora] body #reply{color:#fff!important;font-weight:700;font-size:max(20px,2.9vh)}
+html[data-ui=aurora] #bubble::before,html[data-ui=aurora] #bubble::after{display:none!important}
+html[data-ui=aurora] .botwrap{filter:none!important}
+html[data-ui=aurora] .btn.primary,html[data-ui=aurora] button.primary,html[data-ui=aurora] #spwplay,html[data-ui=aurora] .tile .go{background:var(--au-grad)!important;color:#fff!important;border:0!important;font-weight:700;border-radius:999px!important}
+html[data-ui=aurora] .tile input{background:rgba(255,255,255,.08)!important;border:0!important;border-radius:999px!important;color:#fff!important}
+html[data-ui=aurora] #pillrow>*,html[data-ui=aurora] .netpill{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;color:#fff!important}
+html[data-ui=aurora] .dock{display:flex;gap:4px;padding:8px 10px;border-radius:999px;max-width:min(94vw,1100px);overflow-x:auto;scrollbar-width:none;background:rgba(26,18,52,.86)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=aurora] .dock::-webkit-scrollbar{display:none}
+html[data-ui=aurora] .dock button{flex:0 0 auto;width:auto;min-height:44px;padding:0 20px;flex-direction:row;border-radius:999px;font-size:17px;font-weight:700;color:#fff;background:transparent!important}
+html[data-ui=aurora] .dock button svg{display:none}
+html[data-ui=aurora] .dock button:active{opacity:.75}
+html[data-ui=aurora]:not([data-open]) .dock .dkhome,html[data-ui=aurora][data-open=weather] .dock [data-sheet=weather],html[data-ui=aurora][data-open=events] .dock [data-sheet=events],html[data-ui=aurora][data-open=timers] .dock [data-sheet=timers],html[data-ui=aurora][data-open=news] .dock [data-sheet=news],html[data-ui=aurora][data-open=food] .dock [data-sheet=food],html[data-ui=aurora][data-open=stocks] .dock [data-sheet=stocks],html[data-ui=aurora][data-open=spot] .dock [data-sheet=spot],html[data-ui=aurora][data-open=apps] .dock [data-sheet=apps],html[data-ui=aurora][data-open=radio] .dock [data-sheet=radio],html[data-ui=aurora][data-open=commute] .dock [data-sheet=commute],html[data-ui=aurora][data-open=alarms] .dock [data-sheet=alarms],html[data-ui=aurora][data-open=planner] .dock [data-sheet=planner],html[data-ui=aurora][data-open=music] .dock [data-sheet=music],html[data-ui=aurora][data-open=lists] .dock [data-sheet=lists],html[data-ui=aurora][data-open=home] .dock [data-sheet=home],html[data-ui=aurora][data-open=settings] .dock [data-sheet=settings]{background:var(--au-grad)!important}
+html[data-ui=aurora] #gohome{display:none!important}
+html[data-ui=aurora] .sheet,html[data-ui=aurora] #sheet{background:rgba(24,16,46,.96)!important;border:2px solid transparent!important;background-image:linear-gradient(rgba(24,16,46,.97),rgba(24,16,46,.97)),var(--au-line)!important;background-origin:border-box;background-clip:padding-box,border-box!important;border-radius:28px!important}
+html[data-ui=aurora] .sheet h2{font-weight:700}
+html[data-ui=aurora] .chip.on,html[data-ui=aurora] .chip[aria-pressed=true]{background:var(--au-grad)!important;color:#fff!important;border-color:transparent!important}
+html[data-ui=aurora] .dkhome{display:inline-flex}
+.dkhome{display:none}
+#wxline{display:none}
+html[data-ui=aurora] #wxline,html[data-ui=plain] #wxline{display:inline}
+html[data-ui=plain] #wxline:not(:empty)::before{content:"\00A0\00B7\00A0"}
+html[data-ui=plain] #date,html[data-ui=plain] #wxline{color:var(--pl-mut)}
+@media (prefers-reduced-motion:reduce){html[data-ui=aurora] *{animation:none!important;transition:none!important}}
+
+html[data-ui=aurora] body::before{inset:0!important;animation:none!important;background:radial-gradient(60vw 55vh at 2% 6%,rgba(176,122,110,.8),transparent 70%),radial-gradient(55vw 60vh at 98% 0%,rgba(84,58,200,.85),transparent 70%),radial-gradient(50vw 40vh at 55% 104%,rgba(214,92,150,.6),transparent 70%),radial-gradient(40vw 40vh at 102% 98%,rgba(30,170,158,.75),transparent 70%),var(--au-bg)!important}
+html[data-ui=aurora] body::after{display:none!important}
+html[data-ui=aurora] #time,html[data-ui=aurora] #ampm{font-weight:800!important;font-family:inherit!important}
+html[data-ui=aurora] #heard{display:none!important}
+html[data-ui=aurora] .tile,html[data-ui=aurora] .glance .tile,html[data-ui=aurora] .glance .tile.spw,html[data-ui=aurora] .glance .tile.shp,html[data-ui=aurora] .glance .tile.wxtile{background:linear-gradient(rgba(30,20,58,.9),rgba(26,18,52,.9)) padding-box,var(--au-line) border-box!important}
+@media (min-width:700px){
+ html[data-ui=aurora] .glance{margin-top:1vh!important}
+ html[data-ui=aurora] .glance .tile,html[data-ui=aurora] .glance .tile.spw,html[data-ui=aurora] .glance .tile.wxtile,html[data-ui=aurora] .glance .tile.shp{height:21vh!important;min-height:21vh!important;max-height:21vh!important;padding:2vh 2vw!important;overflow:hidden}
+ html[data-ui=aurora] .app{padding:1.5vh 3vw 15vh!important}
+ html[data-ui=aurora] .botwrap{width:min(21vw,27vh)!important}
+ html[data-ui=aurora] #spwidget .tl{margin-bottom:.6vh}
+ html[data-ui=aurora] #spwidget .hint,html[data-ui=aurora] #spwidget .small.muted{display:none!important}
+ html[data-ui=aurora] #spwidget .sprow,html[data-ui=aurora] #spwidget .row{margin-top:0}
+}
+
+@media (min-width:700px){html[data-ui=aurora] .glance{width:calc(100vw - 6vw - 96px)!important;max-width:1120px!important}}
+@media (min-width:700px) and (max-height:720px){html[data-ui=aurora] #spwidget .tl{display:none}html[data-ui=aurora] .glance .tile{padding:1.6vh 1.6vw!important}html[data-ui=aurora] #time,html[data-ui=aurora] #ampm{font-size:12vh!important}}
+html[data-ui=aurora] .glance .tile.spw[data-x]{}
+
 </style>
 </head>
 <body>
@@ -1524,7 +1585,7 @@ html[data-ui=plain] #bubble,html[data-ui=plain] #bubble *,html[data-ui=plain] bo
 
 <main class="app">
  <header class="top">
-  <div class="clock"><div><span id="time">--:--</span><span id="ampm"></span></div><div id="date"></div></div>
+  <div class="clock"><div><span id="time">--:--</span><span id="ampm"></span></div><div><span id="date"></span><span id="wxline"></span></div></div>
   <div class="tile wxtile" data-sheet="weather" role="button" tabindex="0"><div class="gwxrow"><div id="gwx">--</div><div><div id="gwxc">Loading...</div><div id="gwxh" class="muted small"></div></div></div><div id="gdays" class="gdays"></div></div>
  </header>
  <div class="main">
@@ -1620,7 +1681,7 @@ html[data-ui=plain] #bubble,html[data-ui=plain] #bubble *,html[data-ui=plain] bo
  </div>
 </main>
 
-<nav class="dock" aria-label="Panels"><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="spot" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Spotify</span></button><button type="button" data-sheet="apps" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9.5v4l4-2z"/><path d="M8 21h8"/></svg><span>Watch</span></button><button type="button" data-sheet="radio" aria-label="Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></svg>Radio</button><button type="button" data-sheet="commute" aria-label="Commute map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7.5 19.5v-3.5M16.5 19.5v-3.5"/><circle cx="8" cy="13" r=".8"/><circle cx="16" cy="13" r=".8"/></svg>Commute</button><button type="button" data-sheet="alarms" aria-label="Alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M4 5.5l3-2.2M20 5.5l-3-2.2"/></svg>Alarms</button><button type="button" data-sheet="planner" aria-label="Planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5V6M16 2.5V6M8 11h8M8 15h5"/></svg>Planner</button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
+<nav class="dock" aria-label="Panels"><button type="button" class="dkhome" id="dkhome" aria-label="Home screen"><span>Home</span></button><button type="button" data-sheet="weather" aria-label="Weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Weather</span></button><button type="button" data-sheet="events" aria-label="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button><button type="button" data-sheet="timers" aria-label="Timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8M9.5 2.5h5"/></svg><span>Timers</span></button><button type="button" data-sheet="news" aria-label="News"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>News</span></button><button type="button" data-sheet="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.7 1.2 2.5 3.5 2.5"/></svg><span>Food</span></button><button type="button" data-sheet="stocks" aria-label="Stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Stocks</span></button><button type="button" data-sheet="spot" aria-label="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Spotify</span></button><button type="button" data-sheet="apps" aria-label="Apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9.5v4l4-2z"/><path d="M8 21h8"/></svg><span>Watch</span></button><button type="button" data-sheet="radio" aria-label="Radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M7 8l10-5"/><circle cx="9" cy="14" r="2.5"/><path d="M15 12h3M15 16h3"/></svg>Radio</button><button type="button" data-sheet="commute" aria-label="Commute map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7.5 19.5v-3.5M16.5 19.5v-3.5"/><circle cx="8" cy="13" r=".8"/><circle cx="16" cy="13" r=".8"/></svg>Commute</button><button type="button" data-sheet="alarms" aria-label="Alarms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M4 5.5l3-2.2M20 5.5l-3-2.2"/></svg>Alarms</button><button type="button" data-sheet="planner" aria-label="Planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5V6M16 2.5V6M8 11h8M8 15h5"/></svg>Planner</button><button type="button" data-sheet="music" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>Music</span></button><button type="button" data-sheet="lists" aria-label="Lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Lists</span></button><button type="button" data-sheet="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Smart home</span></button><button type="button" data-sheet="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button></nav>
 
 <div id="schedyt" style="display:none;position:fixed;left:12px;bottom:100px;width:240px;height:135px;z-index:15;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#000"><iframe id="schedytf" allow="autoplay; encrypted-media" title="Music video" style="width:100%;height:100%;border:0"></iframe></div>
 <div id="ss" class="ss" style="display:none" role="button" aria-label="Screensaver. Tap to wake."><div class="ssimg" id="ssa"></div><div class="ssimg" id="ssb"></div><div class="ssshade"></div>
@@ -3260,6 +3321,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       $('gwx').textContent = Math.round(lastWx.current.temperature_2m) + '\u00B0';
       $('gwx').setAttribute('title', wxEmoji(lastWx.current.weather_code));
       $('gwxc').textContent = wxEmoji(lastWx.current.weather_code) + ' ' + wxText(lastWx.current.weather_code);
+      if ($('wxline')) { $('wxline').textContent = Math.round(lastWx.current.temperature_2m) + '\u00B0 ' + wxText(lastWx.current.weather_code) + ' in ' + place.name.split(',')[0]; }
       $('gwxh').textContent = 'High ' + Math.round(lastWx.daily.temperature_2m_max[0]) + '\u00B0  Low ' + Math.round(lastWx.daily.temperature_2m_min[0]) + '\u00B0  \u00B7 ' + place.name.split(',')[0];
     }
     var gd = $('gdays');
@@ -3321,10 +3383,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     for (var i = 0; i < panels.length; i++) { panels[i].style.display = panels[i].id === def[0] ? 'block' : 'none'; }
     $('sheettitle').textContent = def[1];
     $('sheet').className = 'sheet open'; $('scrim').className = 'scrim open';
-    sheetOpen = true; $('sheetbody').scrollTop = 0;
+    sheetOpen = true; $('sheetbody').scrollTop = 0; document.documentElement.setAttribute('data-open', name);
     if (name === 'net') { netWifi(); netPaint(); netSpark(); } if (name === 'home') { haRender(); haRefresh(); } else if (name === 'settings') { devRefresh(); }
   }
-  function closeSheet() { $('sheet').className = 'sheet'; $('scrim').className = 'scrim'; sheetOpen = false; }
+  function closeSheet() { $('sheet').className = 'sheet'; $('scrim').className = 'scrim'; sheetOpen = false; document.documentElement.removeAttribute('data-open'); }
   function look(x, y) {
     var r = $('bot').getBoundingClientRect();
     var dx = (x - (r.left + r.width / 2)) / Math.max(220, window.innerWidth / 2);
@@ -3787,7 +3849,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     },
     error: function (m) { say('devmsg', m, true); },
     progress: function (p) { say('devmsg', 'Downloading... ' + p + '%', ''); },
-    installing: function () { say('devmsg', 'Follow the install screen. Motu restarts when it finishes.', 'ok'); }
+    installing: function (n) { say('devmsg', n === 1 ? 'Opening the install screen again...' : 'Follow the install screen. If it does not appear, Motu retries by itself. Motu restarts when it finishes.', 'ok'); }
   };
   window.__motuPhotos = {
     done: function (n) { ssPhotoList(); say('ssmsg', n ? 'Added ' + n + ' photo' + (n === 1 ? '' : 's') + '. You now have ' + ssPhotos.length + '.' : 'No photos were added.', n ? 'ok' : ''); if (n) { ssCfg.src = 'mine'; $('sssrc').value = 'mine'; save('hub.ss', ssCfg); } },
@@ -4751,7 +4813,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     return false;
   }
   function initHome() {
-    var gh = $('gohome'); if (gh) { gh.onclick = goHome; }
+    var gh = $('gohome'); if (gh) { gh.onclick = goHome; } var dkh = $('dkhome'); if (dkh) { dkh.onclick = function () { if (sheetOpen) { closeSheet(); } else { goHome(); } }; }
     document.addEventListener('pointerdown', function () { lastTouch = new Date().getTime(); }, true);
     document.addEventListener('touchstart', function () { lastTouch = new Date().getTime(); }, true);
     $('sheet').addEventListener('pointerdown', function () { if (touring) { endTour(); setBot('idle'); } }, false);
@@ -6018,10 +6080,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   /* ======================= phase 30: soft neumorphic UI ======================= */
   var uiCfg = load('hub.ui', { on: true, mode: '' });
-  function uiLook() { return uiCfg.look || 'plain'; }
+  function uiLook() { return uiCfg.look || 'aurora'; }
   function uiApply() {
     var de = document.documentElement, lk = uiLook();
-    var mode = uiCfg.mode || ((new Date().getHours() >= 7 && new Date().getHours() < 18) ? 'light' : 'dark');
+    var mode = lk === 'aurora' ? 'dark' : (uiCfg.mode || ((new Date().getHours() >= 7 && new Date().getHours() < 18) ? 'light' : 'dark'));
     if (lk === 'glass') { de.removeAttribute('data-ui'); } else { de.setAttribute('data-ui', lk); }
     de.setAttribute('data-uim', mode);
     var sw = $('uisw'); if (sw) { sw.style.display = (lk === 'soft' || lk === 'plain') ? 'block' : 'none'; sw.setAttribute('data-m', uiCfg.mode || 'auto'); sw.setAttribute('aria-label', 'Appearance: ' + (uiCfg.mode || 'automatic')); }
@@ -6033,14 +6095,14 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (typeof gardenUpdate === 'function') { gardenUpdate(); }
   }
   function initSoftUi() {
-    if (!uiCfg.v2) { uiCfg.look = 'plain'; uiCfg.mode = ''; uiCfg.v2 = 1; save('hub.ui', uiCfg); }
+    if (!uiCfg.v3) { uiCfg.look = 'aurora'; uiCfg.mode = ''; uiCfg.v2 = 1; uiCfg.v3 = 1; save('hub.ui', uiCfg); }
     var sw = document.createElement('button'); sw.id = 'uisw'; sw.setAttribute('aria-label', 'Light or dark');
     sw.innerHTML = '<i><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></i>';
     document.body.appendChild(sw);
     sw.onclick = function () { if (uiLook() === 'plain') { uiCfg.mode = uiCfg.mode === '' || !uiCfg.mode ? 'light' : (uiCfg.mode === 'light' ? 'dark' : ''); } else { uiCfg.mode = document.documentElement.getAttribute('data-uim') === 'dark' ? 'light' : 'dark'; } save('hub.ui', uiCfg); uiApply(); };
     var ps = $('p-settings');
     if (ps) {
-      var t = document.createElement('div'); t.className = 'card'; t.id = 'lookrow'; t.innerHTML = '<div class="row" style="flex-wrap:wrap;gap:6px"><span class="grow">App look</span><button type="button" class="chip" data-look="plain">Plain</button><button type="button" class="chip" data-look="soft">Soft</button><button type="button" class="chip" data-look="refined">Refined</button><button type="button" class="chip" data-look="garden">Garden</button><button type="button" class="chip" data-look="glass">Classic glass</button></div><div class="row" id="lookTime" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span class="grow small muted">Garden sky</span><button type="button" class="chip" data-tp="">Live</button><button type="button" class="chip" data-tp="6.5">Dawn</button><button type="button" class="chip" data-tp="12.5">Noon</button><button type="button" class="chip" data-tp="18.5">Dusk</button><button type="button" class="chip" data-tp="22">Night</button></div>';
+      var t = document.createElement('div'); t.className = 'card'; t.id = 'lookrow'; t.innerHTML = '<div class="row" style="flex-wrap:wrap;gap:6px"><span class="grow">App look</span><button type="button" class="chip" data-look="aurora">Aurora</button><button type="button" class="chip" data-look="plain">Plain</button><button type="button" class="chip" data-look="soft">Soft</button><button type="button" class="chip" data-look="refined">Refined</button><button type="button" class="chip" data-look="garden">Garden</button><button type="button" class="chip" data-look="glass">Classic glass</button></div><div class="row" id="lookTime" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span class="grow small muted">Garden sky</span><button type="button" class="chip" data-tp="">Live</button><button type="button" class="chip" data-tp="6.5">Dawn</button><button type="button" class="chip" data-tp="12.5">Noon</button><button type="button" class="chip" data-tp="18.5">Dusk</button><button type="button" class="chip" data-tp="22">Night</button></div>';
       ps.insertBefore(t, ps.firstChild);
       t.onclick = function (e) { var n = e.target, lk = n.getAttribute && n.getAttribute('data-look'), tp = n.getAttribute && n.getAttribute('data-tp'); if (lk) { uiCfg.look = lk; if (lk === 'refined' && (settings.char || 'girl') !== 'orb') { settings.char = 'orb'; save('hub.settings', settings); try { $('setchar').value = 'orb'; setChar('orb'); } catch (e2) { } } } else if (tp !== null && tp !== undefined) { uiCfg.tp = tp ? parseFloat(tp) : ''; } else { return; } save('hub.ui', uiCfg); uiApply(); };
     }
