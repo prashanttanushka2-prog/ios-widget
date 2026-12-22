@@ -31,14 +31,30 @@ public class RemoteServer {
     private final Map<String, int[]> fails = new HashMap<String, int[]>(); // ip -> {count, lockUntilSec}
     private byte[] pageCache;
 
-    public RemoteServer(Context c) { ctx = c.getApplicationContext(); }
+    public interface Host { void event(String kind); }
+    private volatile Host host;
+    private final java.io.File photos;
+    private volatile String backup = null, restore = null;
+    private volatile long backupUntil = 0;
+
+    public RemoteServer(Context c, java.io.File photoDir) { ctx = c.getApplicationContext(); photos = photoDir; }
+    public void setHost(Host h) { host = h; }
+    /** The sealed backup can be downloaded for 15 minutes. */
+    public void offerBackup(String b) { backup = b; backupUntil = System.currentTimeMillis() + 15 * 60000L; }
+    public String takenRestore() { return restore; }
+    private void tell(String k) { Host h = host; if (h != null) { h.event(k); } }
+    private static byte[] body(InputStream in, int len) throws IOException {
+        byte[] b = new byte[len]; int got = 0;
+        while (got < len) { int r = in.read(b, got, len - got); if (r < 0) { throw new IOException("short"); } got += r; }
+        return b;
+    }
 
     public synchronized void configure(boolean on, String newPin) {
         pin = newPin == null ? "" : newPin;
         enabled = on && pin.length() >= 4;
         if (enabled) { start(); } else { stop(); }
     }
-    public void setState(String json) { if (json != null && json.length() < 200000) { state = json; } }
+    public void setState(String json) { if (json != null && json.length() < 400000) { state = json; } }
     public String poll() {
         StringBuilder sb = new StringBuilder("[");
         String c; int n = 0;
@@ -120,12 +136,29 @@ public class RemoteServer {
         if (method.equals("GET") && path.equals("/api/state")) { send(out, 200, "application/json", state.getBytes(UTF8)); return; }
         if (method.equals("POST") && path.equals("/api/cmd")) {
             if (len <= 0 || len > 4096) { send(out, 400, "application/json", "{\"error\":\"size\"}".getBytes(UTF8)); return; }
-            byte[] body = new byte[len]; int got = 0;
-            while (got < len) { int r = in.read(body, got, len - got); if (r < 0) { break; } got += r; }
-            String cmd = new String(body, 0, got, UTF8).trim();
+            String cmd = new String(body(in, len), UTF8).trim();
             if (!cmd.startsWith("{") || queue.size() > 40) { send(out, 400, "application/json", "{\"error\":\"bad\"}".getBytes(UTF8)); return; }
             queue.add(cmd);
             send(out, 200, "application/json", "{\"ok\":true}".getBytes(UTF8)); return;
+        }
+        if (method.equals("POST") && path.equals("/api/photo")) {
+            String[] have = photos.list(); int n = have == null ? 0 : have.length;
+            if (len <= 1000 || len > 6000000 || n >= 1000) { send(out, 400, "application/json", "{\"error\":\"size\"}".getBytes(UTF8)); return; }
+            byte[] b = body(in, len);
+            if ((b[0] & 0xff) != 0xff || (b[1] & 0xff) != 0xd8) { send(out, 400, "application/json", "{\"error\":\"type\"}".getBytes(UTF8)); return; }
+            java.io.File f = new java.io.File(photos, "phone-" + System.currentTimeMillis() + "-" + n + ".jpg");
+            OutputStream fo = new java.io.FileOutputStream(f); try { fo.write(b); } finally { fo.close(); }
+            tell("photo"); send(out, 200, "application/json", "{\"ok\":true}".getBytes(UTF8)); return;
+        }
+        if (method.equals("GET") && path.equals("/api/backup")) {
+            if (backup == null || System.currentTimeMillis() > backupUntil) { backup = null; send(out, 404, "application/json", "{\"error\":\"none\"}".getBytes(UTF8)); return; }
+            send(out, 200, "application/octet-stream", backup.getBytes(UTF8)); return;
+        }
+        if (method.equals("POST") && path.equals("/api/restore")) {
+            if (len < 60 || len > 8000000) { send(out, 400, "application/json", "{\"error\":\"size\"}".getBytes(UTF8)); return; }
+            String t = new String(body(in, len), UTF8).trim();
+            if (!t.startsWith("MOTU1.")) { send(out, 400, "application/json", "{\"error\":\"type\"}".getBytes(UTF8)); return; }
+            restore = t; tell("restore"); send(out, 200, "application/json", "{\"ok\":true}".getBytes(UTF8)); return;
         }
         send(out, 404, "application/json", "{\"error\":\"none\"}".getBytes(UTF8));
     }

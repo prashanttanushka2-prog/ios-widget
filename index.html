@@ -1794,6 +1794,18 @@ html[data-dockm=always] .dock{max-width:calc(100vw - 24px)!important;overflow-x:
 
 @media (max-width:1150px){html[data-dockm=always][data-ui=nebula] .dock{gap:3px!important;padding:8px 10px!important}html[data-dockm=always][data-ui=nebula] .dock button{padding:0 7px!important}html[data-dockm=always][data-ui=nebula] .dock button.act{padding:0 14px!important}}
 
+/* phase 65: family sheet */
+li.swli:not([data-sw=r]):not([data-sw=l]) .swu{visibility:hidden}
+html[data-ui=nebula] li.swli .swc{background:#20296b}html[data-ui=aurora] li.swli .swc{background:#1e143a}
+input[type=number]{width:100%;min-height:44px;font-size:16px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit}
+html[data-ui=nebula] input[type=number],html[data-ui=aurora] input[type=number]{background:rgba(10,12,48,.6)!important;border:1px solid rgba(150,205,255,.2)!important;color:#fff!important}
+.bn input[type=number]{min-height:38px}#chs{margin:4px 0 12px}
+.mrow{display:flex;align-items:center;gap:12px;margin:8px 0}.mrow>span{flex:0 0 112px;font-size:14px}.mrow input,.mrow select{flex:1;min-width:0}
+#p-family .drow{display:flex;align-items:center;gap:10px;padding:8px 0}#p-family .drow button{min-height:40px;flex:none}
+#p-family .tick{width:32px;height:32px;min-width:32px!important;min-height:32px!important;padding:0!important;border-radius:50%!important;border:2px solid currentColor!important;background:transparent!important;position:relative;opacity:.75}
+#p-family .tick.on{opacity:1;background:#2fbf8a!important;border-color:#2fbf8a!important}#p-family .tick.on::after{content:"";position:absolute;left:9px;top:4px;width:7px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.dn{text-decoration:line-through;opacity:.6}.k3 b{display:block;font-size:24px;font-weight:500}.k3 span{font-size:13px;opacity:.75}
+html[data-ui=nebula] .dock [data-sheet=family]{--nc:#ff9ac1}
 </style>
 </head>
 <body>
@@ -2573,9 +2585,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('banner').style.display = 'block';
   }
   function checkSoon(now) {
-    var today = ymd(now), i;
-    for (i = 0; i < events.length; i++) {
-      var ev = events[i];
+    var today = ymd(now), i, evs = allEvents();
+    for (i = 0; i < evs.length; i++) {
+      var ev = evs[i];
       if (ev.type !== 'appointment' || !ev.time || ev.date !== today || notified[ev.id]) { continue; }
       var p = ev.time.split(':'), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +p[0], +p[1]);
       var mins = Math.round((at - now) / 60000);
@@ -2684,9 +2696,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function upcoming() {
     var today = startOfDay(new Date()), items = [], i;
-    for (i = 0; i < events.length; i++) {
-      var o = occurrence(events[i], today);
-      if (o) { items.push({ ev: events[i], o: o, diff: Math.round((o.date - today) / 86400000) }); }
+    var evs = allEvents();
+    for (i = 0; i < evs.length; i++) {
+      var o = occurrence(evs[i], today);
+      if (o) { items.push({ ev: evs[i], o: o, diff: Math.round((o.date - today) / 86400000) }); }
     }
     items.sort(function (a, b) { return a.o.date - b.o.date || ((a.ev.time || '') < (b.ev.time || '') ? -1 : 1); });
     return items;
@@ -2730,7 +2743,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       for (var k = 0; k < events.length; k++) { if (events[k].id !== ev.id) { keep.push(events[k]); } }
       events = keep; save('hub.events', events); renderEvents();
     };
-    li.appendChild(rm);
+    if (ev.feed) { mid.appendChild(el('div', 'small muted', 'From ' + ev.feed)); } else { li.appendChild(rm); }
     return li;
   }
   function pushEvent(ev) {
@@ -3350,7 +3363,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (wakeRec) { try { wakeRec.onend = null; wakeRec.abort(); } catch (e) { } wakeRec = null; }
   }
   function startWake() {
-    if (!SR || !settings.wake || listening || wakeRec) { return; }
+    if (!SR || !settings.wake || listening || wakeRec || teaching) { return; }
     wakeRun = true;
     var r = new SR();
     r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
@@ -3360,13 +3373,13 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       wakeBuf = '';
       if (wakeHitAt && new Date().getTime() - wakeHitAt < 5000) { return; }
       t = t.replace(/\[unk\]/gi, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
-      musicPause(); wakeHitAt = new Date().getTime(); unlockAudio(); lastTouch = new Date().getTime(); convNextVoice = true; runCommand(t);
+      storyStop(); musicPause(); wakeHitAt = new Date().getTime(); unlockAudio(); lastTouch = new Date().getTime(); convNextVoice = true; runCommand(t);
     }
     r.onresult = function (e) {
       for (var i = e.resultIndex; i < e.results.length; i++) {
         var txt = e.results[i][0].transcript, fin = !!e.results[i].isFinal;
         if (!WAKE_STRICT(txt)) { continue; }
-        if (botState === 'speaking' || botState === 'alert' || new Date().getTime() < quietUntil ) { continue; }
+        if (!storyPlay && (botState === 'speaking' || botState === 'alert' || new Date().getTime() < quietUntil)) { continue; }
         if (fin) { fireWake(txt); } /* never act on half-heard text */
       }
     };
@@ -3384,6 +3397,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     try { r.start(); say('wakemsg', 'Listening for \u201CHey Motu\u201D or \u201CGood morning Motu\u201D.', 'ok'); } catch (e2) { wakeRec = null; }
   }
   function startListening() {
+    if (teaching) { return; }
     musicPause();
     unlockAudio();
     stopWake();
@@ -3481,9 +3495,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (botState === 'thinking') { x = 9; y = -8; }
     $('eyes').setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
   }
-  var wakeMutedNow = false;
+  var wakeMutedNow = false, storyPlay = false;
   function wakeMuteSync(state) {
-    var on = state === 'speaking' || state === 'alert';
+    var on = (state === 'speaking' || state === 'alert') && !storyPlay; /* a story can be interrupted by voice */
     if (on === wakeMutedNow) { return; }
     wakeMutedNow = on;
     try { if (window.MotuNative && window.MotuNative.wakeMute) { window.MotuNative.wakeMute(on); } } catch (e) { }
@@ -3815,7 +3829,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('sstime').textContent = h12 + ':' + pad(d.getMinutes());
     $('ssap').textContent = ap;
     $('ssdate').textContent = DAYS_LONG[d.getDay()] + ', ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate();
-    var night = ssCfg.night && (h >= 22 || h < 6);
+    var night = forceNight || (ssCfg.night && (h >= 22 || h < 6));
     $('ss').className = 'ss' + (night ? ' ssnight' : '');
     var wx = '';
     if (lastWx && lastWx.current) { wx = Math.round(lastWx.current.temperature_2m) + '\u00B0' + (settings.unit === 'f' ? 'F' : 'C') + '  ' + wxText(lastWx.current.weather_code); }
@@ -3836,7 +3850,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function stopSS() {
     if (!ssOn) { return; }
-    ssOn = false; $('ss').style.display = 'none';
+    ssOn = false; undim(); $('ss').style.display = 'none';
     window.clearInterval(ssTimer); ssTimer = 0;
     $('ssa').className = 'ssimg'; $('ssb').className = 'ssimg';
     lastAct = new Date().getTime();
@@ -5699,7 +5713,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function alarmFire(a) {
     if (alarmRing) { return; }
-    alarmRing = a; wakeSS(); try { unlockAudio(); } catch (e) { }
+    alarmRing = a; undim(); wakeSS(); try { unlockAudio(); } catch (e) { }
     var ov = $('alarmov'); $('alarmtime').textContent = time12(a.t); $('alarmlabel').textContent = a.label || 'Alarm'; ov.style.display = 'flex';
     lastTouch = new Date().getTime();
     var mus = a.mus || { k: 'beep' };
@@ -6679,7 +6693,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   upcoming = function () { var a = _up0(), out = [], i; for (i = 0; i < a.length; i++) { var dk = a[i].ev.doneKeys; if (!dk || dk.indexOf(dKey(a[i].o.date)) < 0) { out.push(a[i]); } } return out; };
   var _br0 = buildRow;
   buildRow = function (item) {
-    var li = _br0(item), ev = item.ev, c = document.createElement('div'); c.className = 'swc';
+    var li = _br0(item), ev = item.ev; if (ev.feed) { return li; } var c = document.createElement('div'); c.className = 'swc';
     while (li.firstChild) { c.appendChild(li.firstChild); }
     var uL = document.createElement('div'); uL.className = 'swu swl'; uL.textContent = '\u2713 Done';
     var uR = document.createElement('div'); uR.className = 'swu swr'; uR.textContent = 'Delete \u2715';
@@ -6987,7 +7001,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function nbFrame(ts) {
     if (!nbRun) { return; }
     window.requestAnimationFrame(nbFrame);
-    var lvl = fxCfg.lvl || 'full', gap = lvl === 'lite' ? 66 : 33;
+    fxMeasure(ts, document.hidden || sheetOpen || ssOn);
+    var lvl = fxLvl(), gap = lvl === 'lite' ? 66 : 33;
     if (ts - nbLast < gap) { return; }
     nbLast = ts;
     if (document.hidden || document.documentElement.getAttribute('data-open') || ($('ss') && $('ss').style.display !== 'none')) { return; }
@@ -7029,7 +7044,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     x.restore(); x.globalCompositeOperation = 'source-over';
   }
   function fxApply() {
-    var h = document.documentElement, on = h.getAttribute('data-ui') === 'nebula', lvl = fxCfg.lvl || 'full';
+    var h = document.documentElement, on = h.getAttribute('data-ui') === 'nebula', lvl = fxLvl();
     h.setAttribute('data-fx', lvl);
     if (!on) { nbRun = false; return; }
     nbStars();
@@ -7042,11 +7057,11 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var ps = $('p-settings');
     if (ps && !$('fxrow')) {
       var c = document.createElement('section'); c.className = 'card'; c.id = 'fxrow'; c.setAttribute('data-cat', 'theme');
-      c.innerHTML = '<h2>Nebula effects</h2><p class="small muted">Live orb and moving stars. Use Lite or Off if the screen ever stutters.</p><div class="row" style="gap:8px"><button type="button" data-fx="full">Full</button><button type="button" data-fx="lite">Lite</button><button type="button" data-fx="off">Off</button></div>';
+      c.innerHTML = '<h2>Nebula effects</h2><p class="small muted">Live orb and moving stars. Auto lowers them by itself if the screen cannot keep up.</p><p class="small muted" id="fxfps"></p><div class="row" style="gap:8px"><button type="button" data-fx="auto">Auto</button><button type="button" data-fx="full">Full</button><button type="button" data-fx="lite">Lite</button><button type="button" data-fx="off">Off</button></div>';
       ps.appendChild(c);
       var bs = c.querySelectorAll('[data-fx]'), k;
-      var mk = function () { var j; for (j = 0; j < bs.length; j++) { bs[j].className = bs[j].getAttribute('data-fx') === (fxCfg.lvl || 'full') ? 'primary' : ''; } };
-      for (k = 0; k < bs.length; k++) { bs[k].onclick = function () { fxCfg.lvl = this.getAttribute('data-fx'); save('hub.fx', fxCfg); fxApply(); mk(); }; }
+      var mk = function () { var j; for (j = 0; j < bs.length; j++) { bs[j].className = bs[j].getAttribute('data-fx') === (fxCfg.lvl || 'auto') ? 'primary' : ''; } };
+      for (k = 0; k < bs.length; k++) { bs[k].onclick = function () { fxCfg.lvl = this.getAttribute('data-fx'); fxCfg.v = 1; fxCfg.al = 'full'; save('hub.fx', fxCfg); fxApply(); mk(); }; }
       mk();
     }
   })();
@@ -7062,6 +7077,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (!NATIVE || !NATIVE.remoteState) { return; }
     var tt = $('spwt'), ta = $('spwa') || $('spwartist');
     var st = { lists: { shopping: rmListOut('shopping'), todo: rmListOut('todo') }, now: { title: (document.documentElement.getAttribute('data-sp') && tt) ? tt.textContent : '', artist: (document.documentElement.getAttribute('data-sp') && ta) ? ta.textContent : '', playing: document.documentElement.getAttribute('data-sp') === 'play' }, look: uiLook() };
+    rmExtra(st);
     try { NATIVE.remoteState(JSON.stringify(st)); } catch (e) { }
   }
   function rmRun(c) {
@@ -7114,7 +7130,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   var wkLog = load('hub.wakelog', { a: [] }).a || [], wkEngine = '';
   function wkSave() { save('hub.wakelog', { a: wkLog }); }
   function lisApply() { try { if (window.MotuNative && window.MotuNative.wakeMode) { window.MotuNative.wakeMode(lisCfg.mode || 'balanced'); } } catch (e) { } }
-  window.__motuWakeHit = function () { wakeSS(); lastTouch = new Date().getTime(); musicPause(); if (botState !== 'speaking') { wkHold = new Date().getTime() + 9000; setBot('listening'); } };
+  window.__motuWakeHit = function () { storyStop(); wakeSS(); lastTouch = new Date().getTime(); musicPause(); if (botState !== 'speaking') { wkHold = new Date().getTime() + 9000; setBot('listening'); } };
   window.__motuWakeLog = function (kind, text) {
     if (kind === 'engine') { wkEngine = text; lisShow(); return; }
     wkLog.unshift({ at: new Date().getTime(), k: kind, t: String(text).slice(0, 80) });
@@ -7149,6 +7165,504 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     mk(); lisShow();
   }
   lisApply(); lisInit(); window.setTimeout(lisShow, 5000);
+
+  /* ======================= phase 62: problems log, names, teach Motu, private updates, backup ======================= */
+  var errN = 0;
+  function logProblem(t) { errN++; if (errN > 20) { return; } try { if (NATIVE && NATIVE.logError) { NATIVE.logError(String(t).slice(0, 600)); } } catch (e) { } }
+  window.onerror = function (msg, src, line, col, err) { if (/^Script error/.test(String(msg)) && !line) { return; } logProblem(msg + ' @' + line + ':' + col + (err && err.stack ? ' ' + String(err.stack).slice(0, 300) : '')); };
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason, m = String(r && r.message ? r.message : r); if (/play\(\)|AbortError|NotAllowed/i.test(m)) { return; } logProblem('Promise: ' + m); });
+  function setCard(cat, id, html) {
+    var ps = $('p-settings'), c = document.createElement('section'); if (!ps) { return null; }
+    c.className = 'card'; c.id = id; c.setAttribute('data-cat', cat); c.innerHTML = html; ps.appendChild(c); return c;
+  }
+  function trim(t) { return String(t || '').replace(/^\s+|\s+$/g, ''); }
+  function escT(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+
+  /* ---- teach ---- */
+  var voices = load('hub.voices', { a: [] }).a || [], teaching = false, teachCb = null, teachStop = null;
+  function voicesApply() {
+    var l = [], i; for (i = 0; i < voices.length; i++) { l = l.concat(voices[i].l || []); }
+    try { if (NATIVE && NATIVE.wakeWords) { NATIVE.wakeWords(l.join('\n')); } } catch (e) { }
+  }
+  window.__motuTeach = function (id, o) { if (teachCb) { teachCb(id, o); } };
+  function voicesRender() {
+    var b = $('tclist'), i; if (!b) { return; } b.innerHTML = '';
+    for (i = 0; i < voices.length; i++) {
+      (function (k) {
+        var r = el('div', 'drow'), x = el('button', '', 'Remove'); x.type = 'button';
+        r.appendChild(el('span', 'grow', voices[k].n)); r.appendChild(x);
+        x.onclick = function () { voices.splice(k, 1); save('hub.voices', { a: voices }); voicesApply(); voicesRender(); wakeRestart(); };
+        b.appendChild(r);
+      })(i);
+    }
+  }
+  function wakeRestart() { try { stopWake(); window.setTimeout(startWake, 700); } catch (e) { } }
+  function teachRun() {
+    var nm = trim($('tcname').value) || 'Voice ' + (voices.length + 1), got = [], n = 0, tries = 0, seq = 0, watch = 0;
+    if (!NATIVE || !NATIVE.teach) { say('tcmsg', 'Update the Motu app first.', true); return; }
+    if (teaching) { teachStop('Stopped. Nothing was changed.'); return; }
+    teaching = true; stopWake(); musicPause(); $('tcgo').textContent = 'Stop';
+    function end(msg, ok) {
+      window.clearTimeout(watch); teaching = false; teachCb = null; $('tcgo').textContent = 'Start';
+      try { NATIVE.teachDone(); } catch (e) { }
+      say('tcmsg', msg, ok ? 'ok' : true); window.setTimeout(startWake, 900);
+    }
+    teachStop = function (m) { end(m, false); };
+    function next() {
+      if (!teaching) { return; }
+      if (n >= 6 || tries >= 10) {
+        if (got.length < 2) { end('I could not hear it clearly enough. Move closer, turn the TV down and try again.', false); return; }
+        var keep = [], i, u = []; for (i = 0; i < voices.length; i++) { if (voices[i].n.toLowerCase() !== nm.toLowerCase()) { keep.push(voices[i]); } }
+        for (i = 0; i < got.length; i++) { if (u.indexOf(got[i]) < 0) { u.push(got[i]); } }
+        keep.push({ n: nm, l: u }); voices = keep; save('hub.voices', { a: voices }); voicesApply(); voicesRender(); $('tcname').value = '';
+        end('Done. Motu learned how ' + nm + ' says it.', true); return;
+      }
+      tries++; seq++; say('tcmsg', 'Get ready...', '');
+      window.clearTimeout(watch); watch = window.setTimeout(function () { end('The microphone did not answer. Try again.', false); }, 25000);
+      NATIVE.teach('t' + seq);
+    }
+    teachCb = function (id, o) {
+      if (id !== 't' + seq || !teaching) { return; }
+      if (o.go) { say('tcmsg', 'Now say "' + (n % 2 ? 'Hey Motu' : 'Hi Motu') + '" (' + (n + 1) + ' of 6)', 'ok'); return; }
+      if (o.err) { end(o.err, false); return; }
+      if (o.tokens) { got.push(o.tokens); n++; say('tcmsg', 'Got it.', 'ok'); }
+      else { say('tcmsg', o.text ? 'That sounded like "' + String(o.text).toLowerCase() + '". Once more.' : 'I did not hear anything. Once more.', ''); if (tries > 6) { n++; } }
+      window.setTimeout(next, 1100);
+    };
+    next();
+  }
+  (function () {
+    setCard('voice', 'tcrow', '<h2>Teach Motu your voice</h2><p class="small muted">Say the wake phrase six times. Do it once for each person at home, in the room where Motu sits. Only the pronunciation is saved, never a recording.</p><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="tcname" placeholder="Name" aria-label="Name"><button type="button" class="primary" id="tcgo">Start</button></div><div class="msg" id="tcmsg"></div><div id="tclist"></div>');
+    if ($('tcgo')) { $('tcgo').onclick = teachRun; } voicesRender(); voicesApply();
+    setCard('voice', 'vcrow', '<h2>Names to recognise</h2><p class="small muted">People, pets and favourite singers, separated by commas. Helps Motu spell them correctly.</p><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="vcin" aria-label="Names"><button type="button" id="vcsave">Save</button></div><div class="msg" id="vcmsg"></div>');
+    var vocab = load('hub.vocab', { t: '' }).t || '';
+    function va() { try { if (NATIVE && NATIVE.setVocab) { NATIVE.setVocab(vocab); } } catch (e) { } }
+    $('vcin').value = vocab; va();
+    $('vcsave').onclick = function () { vocab = trim($('vcin').value).slice(0, 300); save('hub.vocab', { t: vocab }); va(); say('vcmsg', 'Saved on this device.', 'ok'); };
+
+    /* ---- private updates ---- */
+    setCard('device', 'utrow', '<h2>Private updates</h2><p class="small muted">Needed only if the GitHub repository is private. Create a fine-grained token for this one repository with Contents set to Read-only. It stays on this device and is sent only to GitHub.</p><div class="row" style="gap:8px;margin-top:10px"><input type="password" id="uttok" placeholder="GitHub token" autocomplete="off" aria-label="GitHub token"><button type="button" id="utsave">Save</button><button type="button" id="utdel">Remove</button></div><div class="msg" id="utmsg"></div>');
+    function ut() { var h = false; try { h = !!(NATIVE && NATIVE.hasUpdateToken && NATIVE.hasUpdateToken()); } catch (e) { } say('utmsg', h ? 'A token is saved. Use Check for updates to test it.' : 'No token. Updates come from the public page.', ''); }
+    $('utsave').onclick = function () { var v = trim($('uttok').value); if (v.length < 20) { say('utmsg', 'That does not look like a GitHub token.', true); return; } try { NATIVE.setUpdateToken(v); } catch (e) { } $('uttok').value = ''; ut(); };
+    $('utdel').onclick = function () { try { NATIVE.setUpdateToken(''); } catch (e) { } ut(); };
+    ut();
+
+    /* ---- problems ---- */
+    setCard('device', 'erow', '<h2>Problems log</h2><p class="small muted">Crashes and errors, newest last. Keys are removed. It stays on this device.</p><pre id="erlog" style="white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto;margin:10px 0"></pre><div class="row" style="gap:8px"><button type="button" id="errf">Refresh</button><button type="button" id="ercl">Clear</button></div>');
+    $('errf').onclick = errShow; $('ercl').onclick = function () { try { NATIVE.clearErrors(); } catch (e) { } errShow(); }; errShow();
+
+    /* ---- backup ---- */
+    setCard('general', 'bkrow', '<h2>Encrypted backup</h2><p class="small muted">Saves all settings, lists, keys and logs into one locked file, which you download with the phone remote. Nobody can open it without the password, and it cannot be recovered if you forget it.</p><div class="row" style="gap:8px;margin-top:10px"><input type="password" id="bkpw" placeholder="Password, 8 or more characters" autocomplete="off" aria-label="Backup password"></div><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="primary" id="bkgo">Make backup</button><button type="button" id="bkre">Restore received file</button></div><div class="msg" id="bkst"></div>');
+    $('bkgo').onclick = function () {
+      var p = $('bkpw').value; if (p.length < 8) { say('bkst', 'Use a password of at least 8 characters.', true); return; }
+      if (!NATIVE || !NATIVE.backupMake) { say('bkst', 'Update the Motu app first.', true); return; }
+      say('bkst', 'Locking the file...', ''); NATIVE.backupMake(backupJson(), p); $('bkpw').value = '';
+    };
+    $('bkre').onclick = function () { var p = $('bkpw').value; if (!p) { say('bkst', 'Send the file from the phone remote (More, Backup), then type its password here.', true); return; } say('bkst', 'Opening...', ''); NATIVE.backupOpen(p); $('bkpw').value = ''; };
+  })();
+  function errShow() { var t = ''; try { t = NATIVE && NATIVE.errorLog ? NATIVE.errorLog() : ''; } catch (e) { } if ($('erlog')) { $('erlog').textContent = t || 'No problems recorded.'; } }
+  var BK_SKIP = /^hub\.(?:wakelog|remote|calev|updchk|briefDay)$/;
+  function backupJson() {
+    var o = {}, i, k; for (i = 0; i < window.localStorage.length; i++) { k = window.localStorage.key(i); if (/^hub\./.test(k) && !BK_SKIP.test(k)) { o[k] = window.localStorage.getItem(k); } }
+    return JSON.stringify({ motu: 1, at: new Date().getTime(), data: o });
+  }
+  window.__motuBackup = function (what, v) {
+    if (what === 'made') { say('bkst', v ? 'Ready. On your phone open the remote, More, Download backup. It is available for 15 minutes.' + (rmCfg.on ? '' : ' Turn on the phone remote first (Device and updates).') : 'The backup failed. See the problems log.', v ? 'ok' : true); return; }
+    var o = null, k, n = 0; try { o = JSON.parse(v); } catch (e) { }
+    if (!o || o.motu !== 1 || !o.data) { say('bkst', 'Could not open it. Check the password, or send the file again.', true); return; }
+    for (k in o.data) { if (o.data.hasOwnProperty(k) && /^hub\./.test(k) && !BK_SKIP.test(k)) { window.localStorage.setItem(k, o.data[k]); n++; } }
+    say('bkst', 'Restored ' + n + ' items. Restarting Motu...', 'ok'); window.setTimeout(function () { window.location.reload(); }, 1500);
+  };
+  window.__motuRemote = function (kind) {
+    if (kind === 'photo') { ssPhotoList(); if (ssCfg.src !== 'mine') { ssCfg.src = 'mine'; save('hub.ss', ssCfg); } setBubble('New photo added.', false); bubShow(4000); }
+    else if (kind === 'restore') { say('bkst', 'Backup file received. Type its password, then tap Restore received file.', 'ok'); setBubble('Backup file received. Open Settings, General and help.', false); bubShow(9000); }
+  };
+
+  /* ======================= phase 63: calendar links (read-only) ======================= */
+  var cals = load('hub.cals', { a: [] }).a || [], calEv = load('hub.calev', { a: [] }).a || [], icsSeq = 0;
+  function tzOff(tz, ms) { /* minutes that tz is ahead of UTC at ms */
+    var f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms)), o = {}, i;
+    for (i = 0; i < f.length; i++) { o[f[i].type] = +f[i].value; }
+    return Math.round((Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute, o.second) - Math.floor(ms / 1000) * 1000) / 60000);
+  }
+  function wallToDate(w, tz) { /* w = [y,m,d,h,mi] in tz ('Z', name or '') to a real Date */
+    var u = Date.UTC(w[0], w[1] - 1, w[2], w[3], w[4]);
+    if (tz === 'Z') { return new Date(u); }
+    if (tz) { try { var o = tzOff(tz, u), t = u - o * 60000, o2 = tzOff(tz, t); return new Date(u - o2 * 60000); } catch (e) { } }
+    return new Date(w[0], w[1] - 1, w[2], w[3], w[4]);
+  }
+  function icsWhen(line) {
+    var m = /^[^:]*?(?:TZID="?([^:;"]+)"?)?[^:]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{0,2}(Z?))?/.exec(line); if (!m) { return null; }
+    var tz = /TZID="?([^:;"]+)/.exec(line.split(':')[0]);
+    return { w: [+m[2], +m[3], +m[4], m[5] ? +m[5] : 0, m[6] ? +m[6] : 0], all: !m[5], tz: m[7] ? 'Z' : (tz ? tz[1] : '') };
+  }
+  var BYD = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+  function icsKey(w) { return w[0] * 100000000 + w[1] * 1000000 + w[2] * 10000 + w[3] * 100 + w[4]; }
+  /* wall-clock starts for one event, up to the end of the window */
+  function icsStarts(ev, rule, toUtc) {
+    var out = [], s = ev.st.w, r = {}, p = rule.split(';'), i, j, k;
+    for (i = 0; i < p.length; i++) { k = p[i].split('='); r[k[0]] = k[1]; }
+    var step = Math.max(1, +r.INTERVAL || 1), cnt = +r.COUNT || 0, until = 0, n = 0, base = Date.UTC(s[0], s[1] - 1, s[2]), day = 86400000, guard = 0, by = r.BYDAY ? r.BYDAY.split(',') : [];
+    if (r.UNTIL) { var q = icsWhen('X:' + r.UNTIL); if (q) { until = q.all ? Date.UTC(q.w[0], q.w[1] - 1, q.w[2]) + day - 1 : (ev.st.all ? Date.UTC(q.w[0], q.w[1] - 1, q.w[2]) : wallToDate(q.w, q.tz).getTime()); } }
+    function put(u) {
+      if (u < base) { return true; }
+      var d = new Date(u), w = [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), s[3], s[4]];
+      if (u > toUtc) { return false; }
+      if (until && (ev.st.all || q.all ? u : wallToDate(w, ev.st.tz).getTime()) > until) { return false; }
+      if (cnt && n >= cnt) { return false; }
+      n++; out.push(w); return true;
+    }
+    function monthDays(y, m) { /* m 0-based */
+      var L = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), l = [], a, b, d, ord, wd, md;
+      if (by.length) {
+        for (a = 0; a < by.length; a++) {
+          b = /^([+-]?\d+)?([A-Z]{2})$/.exec(by[a]); if (!b) { continue; } ord = b[1] ? +b[1] : 0; wd = BYD[b[2]]; md = [];
+          for (d = 1; d <= L; d++) { if (new Date(Date.UTC(y, m, d)).getUTCDay() === wd) { md.push(d); } }
+          if (ord > 0) { if (md[ord - 1]) { l.push(md[ord - 1]); } } else if (ord < 0) { if (md[md.length + ord]) { l.push(md[md.length + ord]); } } else { l = l.concat(md); }
+        }
+        if (r.BYSETPOS) { l.sort(function (x, z) { return x - z; }); var sp = +r.BYSETPOS; l = [sp > 0 ? l[sp - 1] : l[l.length + sp]]; }
+      } else if (r.BYMONTHDAY) { md = r.BYMONTHDAY.split(','); for (a = 0; a < md.length; a++) { d = +md[a]; if (d < 0) { d = L + 1 + d; } if (d >= 1 && d <= L) { l.push(d); } } }
+      else if (s[2] <= L) { l.push(s[2]); }
+      l.sort(function (x, z) { return x - z; }); return l;
+    }
+    var f = r.FREQ, go = true, u, wk, days, ys, mo, mi;
+    if (f === 'DAILY') { for (u = base; go && guard++ < 20000; u += step * day) { if (by.length) { wk = false; for (j = 0; j < by.length; j++) { if (BYD[by[j]] === new Date(u).getUTCDay()) { wk = true; } } if (!wk) { if (u > toUtc) { break; } continue; } } go = put(u); } }
+    else if (f === 'WEEKLY') {
+      days = []; for (j = 0; j < by.length; j++) { days.push(BYD[by[j].slice(-2)]); } if (!days.length) { days.push(new Date(base).getUTCDay()); }
+      var ws = r.WKST ? BYD[r.WKST] : 1; for (j = 0; j < days.length; j++) { days[j] = (days[j] - ws + 7) % 7; } days.sort(function (x, z) { return x - z; });
+      for (u = base - ((new Date(base).getUTCDay() - ws + 7) % 7) * day; go && guard++ < 6000; u += step * 7 * day) { for (j = 0; go && j < days.length; j++) { go = put(u + days[j] * day); } }
+    } else if (f === 'MONTHLY') { for (mi = s[1] - 1; go && guard++ < 1500; mi += step) { days = monthDays(s[0] + Math.floor(mi / 12), mi % 12); if (Date.UTC(s[0] + Math.floor(mi / 12), mi % 12, 1) > toUtc) { break; } for (j = 0; go && j < days.length; j++) { go = put(Date.UTC(s[0] + Math.floor(mi / 12), mi % 12, days[j])); } } }
+    else if (f === 'YEARLY') { for (ys = s[0]; go && guard++ < 400; ys += step) { mo = r.BYMONTH ? +r.BYMONTH - 1 : s[1] - 1; if (Date.UTC(ys, 0, 1) > toUtc) { break; } days = by.length ? monthDays(ys, mo) : (new Date(Date.UTC(ys, mo, s[2])).getUTCMonth() === mo ? [s[2]] : []); for (j = 0; go && j < days.length; j++) { go = put(Date.UTC(ys, mo, days[j])); } } }
+    else { out.push(s); }
+    return out;
+  }
+  function icsExpand(txt, name, now, span) {
+    txt = txt.replace(/\r/g, '').replace(/\n[ \t]/g, '');
+    var bl = txt.split('BEGIN:VEVENT'), evs = [], over = {}, out = [], i, j, k, ls, e, m, from = startOfDay(now).getTime(), to = from + span * 86400000, x;
+    for (i = 1; i < bl.length; i++) {
+      ls = bl[i].split('END:VEVENT')[0].split('\n'); e = { ex: {}, t: '', uid: '', rule: '', rid: null };
+      for (j = 0; j < ls.length; j++) {
+        m = /^([A-Z-]+)[;:]/.exec(ls[j]); if (!m) { continue; }
+        k = ls[j].slice(ls[j].indexOf(':') + 1);
+        if (m[1] === 'SUMMARY') { e.t = trim(k.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1')); }
+        else if (m[1] === 'DTSTART') { e.st = icsWhen(ls[j]); } else if (m[1] === 'DTEND') { e.en = icsWhen(ls[j]); }
+        else if (m[1] === 'RRULE') { e.rule = k; } else if (m[1] === 'UID') { e.uid = k; } else if (m[1] === 'STATUS') { e.off = k === 'CANCELLED'; }
+        else if (m[1] === 'RECURRENCE-ID') { e.rid = icsWhen(ls[j]); }
+        else if (m[1] === 'EXDATE') { var pre = ls[j].slice(0, ls[j].indexOf(':') + 1), xs = k.split(','); for (x = 0; x < xs.length; x++) { var w = icsWhen(pre + xs[x]); if (w) { e.ex[w.all ? 'd' + w.w.slice(0, 3).join('-') : 't' + wallToDate(w.w, w.tz).getTime()] = 1; } } }
+      }
+      if (!e.st) { continue; }
+      if (e.rid) { over[e.uid + '|' + (e.rid.all ? 'd' + e.rid.w.slice(0, 3).join('-') : 't' + wallToDate(e.rid.w, e.rid.tz).getTime())] = 1; }
+      evs.push(e);
+    }
+    for (i = 0; i < evs.length; i++) {
+      e = evs[i]; if (e.off || !e.t) { continue; }
+      var st = e.rule && !e.rid ? icsStarts(e, e.rule, to + 86400000) : [e.st.w];
+      var len = 0; if (e.st.all && e.en) { len = Math.round((Date.UTC(e.en.w[0], e.en.w[1] - 1, e.en.w[2]) - Date.UTC(e.st.w[0], e.st.w[1] - 1, e.st.w[2])) / 86400000) - 1; }
+      for (j = 0; j < st.length; j++) {
+        var d = e.st.all ? new Date(st[j][0], st[j][1] - 1, st[j][2]) : wallToDate(st[j], e.st.tz), key = e.st.all ? 'd' + st[j].slice(0, 3).join('-') : 't' + d.getTime();
+        if (!e.rid && (e.ex[key] || over[e.uid + '|' + key])) { continue; }
+        var day0 = startOfDay(d).getTime(), last = len > 0 ? addDays(startOfDay(d), len).getTime() : day0;
+        if (last < from || day0 > to) { continue; }
+        if (day0 < from) { d = new Date(from); }
+        x = { id: 'c' + name + key + e.uid.slice(0, 24) + e.t.length, title: e.t.slice(0, 120), type: 'appointment', date: ymd(d), feed: name };
+        if (!e.st.all) { x.time = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+        out.push(x);
+      }
+    }
+    out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : ((a.time || '') < (b.time || '') ? -1 : 1); });
+    return out.slice(0, 400);
+  }
+  function allEvents() { return events.concat(calEv); }
+  function calStore() { save('hub.cals', { a: cals }); save('hub.calev', { a: calEv }); renderEvents(); updateNextPill(); calRender(); }
+  function calSync(cb) {
+    if (!NATIVE || !NATIVE.fetchIcs || !cals.length) { if (cb) { cb(false); } return; }
+    var left = cals.length, all = true;
+    function one(c) {
+      var id = 'ics' + (++icsSeq);
+      httpCbs[id] = function (st, body) {
+        var got = null, i, keep = [];
+        if (st === 200 && /BEGIN:VCALENDAR/.test(body)) { try { got = icsExpand(body, c.n, new Date(), 60); } catch (e) { logProblem('Calendar: ' + e.message); } }
+        if (got) { for (i = 0; i < calEv.length; i++) { if (calEv[i].feed !== c.n) { keep.push(calEv[i]); } } calEv = keep.concat(got); c.at = new Date().getTime(); c.k = got.length; c.err = ''; }
+        else { all = false; c.err = st === 404 || st === 403 ? 'link not accepted' : st === 200 ? 'not a calendar' : 'could not connect'; }
+        left--; if (!left) { calStore(); if (cb) { cb(all); } }
+      };
+      NATIVE.fetchIcs(c.u, id);
+    }
+    for (var i = 0; i < cals.length; i++) { one(cals[i]); }
+  }
+  function calRender() {
+    var b = $('calrows'), i; if (!b) { return; } b.innerHTML = '';
+    for (i = 0; i < cals.length; i++) {
+      (function (c, k) {
+        var r = el('div', 'drow'), g = el('span', 'grow'), x = el('button', '', 'Remove'), d = new Date(c.at || 0); x.type = 'button';
+        g.appendChild(el('b', '', c.n)); g.appendChild(el('div', 'small muted', c.err ? 'Problem: ' + c.err : (c.at ? c.k + ' events in the next 60 days, updated ' + time12(pad(d.getHours()) + ':' + pad(d.getMinutes())) : 'Not synced yet')));
+        r.appendChild(g); r.appendChild(x); x.onclick = function () { cals.splice(k, 1); var keep = [], j; for (j = 0; j < calEv.length; j++) { if (calEv[j].feed !== c.n) { keep.push(calEv[j]); } } calEv = keep; calStore(); }; b.appendChild(r);
+      })(cals[i], i);
+    }
+  }
+  function calAdd(n, u) {
+    n = trim(n).slice(0, 24) || 'Calendar ' + (cals.length + 1); u = trim(u); var i;
+    if (!/^(?:https|webcal):\/\/\S+$/i.test(u)) { say('calmsg', 'Paste a calendar link that starts with https.', true); return false; }
+    for (i = 0; i < cals.length; i++) { if (cals[i].n === n || cals[i].u === u) { cals.splice(i, 1); break; } }
+    cals.push({ n: n, u: u, at: 0, k: 0, err: '' }); say('calmsg', 'Syncing...', ''); calRender();
+    calSync(function (ok) { say('calmsg', ok ? 'Synced.' : 'Saved, but one calendar could not be read.', ok ? 'ok' : true); }); return true;
+  }
+  (function () {
+    var p = $('p-events'); if (!p) { return; }
+    var c = document.createElement('section'); c.className = 'card'; c.id = 'calcard';
+    c.innerHTML = '<h2>Connected calendars</h2><p class="small muted">Google Calendar on a computer: Settings, choose your calendar, Integrate calendar, copy "Secret address in iCal format". Anyone with that link can read the calendar, so keep it private. Motu checks it every 30 minutes and cannot change it.</p><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input type="text" id="calname" placeholder="Name, e.g. Family" aria-label="Calendar name" style="flex:1 1 140px"><input type="password" id="calurl" placeholder="Secret calendar link" autocomplete="off" aria-label="Secret calendar link" style="flex:3 1 240px"><button type="button" class="primary" id="caladd">Connect</button></div><div class="msg" id="calmsg"></div><div id="calrows"></div><div class="row" style="margin-top:8px"><button type="button" id="calnow">Sync now</button></div>';
+    p.appendChild(c);
+    $('caladd').onclick = function () { if (calAdd($('calname').value, $('calurl').value)) { $('calname').value = ''; $('calurl').value = ''; } };
+    $('calnow').onclick = function () { say('calmsg', cals.length ? 'Syncing...' : 'Connect a calendar first.', ''); calSync(function (ok) { say('calmsg', ok ? 'Synced.' : 'One calendar could not be read.', ok ? 'ok' : true); }); };
+    calRender(); window.setTimeout(calSync, 9000); window.setInterval(calSync, 30 * 60000);
+  })();
+
+  /* ======================= phase 64: effects that adapt to the device ======================= */
+  if (!fxCfg.v) { fxCfg.v = 1; if (!fxCfg.lvl || fxCfg.lvl === 'full') { fxCfg.lvl = 'auto'; } fxCfg.al = 'full'; save('hub.fx', fxCfg); }
+  var fpsN = 0, fpsT = 0, fpsBad = 0, fpsNow = 0;
+  function fxLvl() { return fxCfg.lvl === 'auto' || !fxCfg.lvl ? (fxCfg.al || 'full') : fxCfg.lvl; }
+  function fxMeasure(ts, busy) {
+    if (busy) { fpsT = 0; fpsN = 0; return; }
+    if (!fpsT) { fpsT = ts; fpsN = 0; return; }
+    fpsN++; if (ts - fpsT < 4000) { return; }
+    fpsNow = Math.round(fpsN * 1000 / (ts - fpsT)); fpsT = ts; fpsN = 0;
+    if ($('fxfps')) { $('fxfps').textContent = 'Last measured: ' + fpsNow + ' frames a second. Using ' + { full: 'Full', lite: 'Lite', off: 'Off' }[fxLvl()] + '.'; }
+    if (fxCfg.lvl !== 'auto') { return; }
+    fpsBad = fpsNow < (fxLvl() === 'full' ? 28 : 18) ? fpsBad + 1 : 0;
+    if (fpsBad >= 4) { fpsBad = 0; fxCfg.al = fxLvl() === 'full' ? 'lite' : 'off'; save('hub.fx', fxCfg); fxApply(); }
+  }
+
+  /* ======================= phase 65: family board ======================= */
+  var fam = load('hub.family', { chores: [], done: {}, meals: {}, notes: [] });
+  fam.chores = fam.chores || []; fam.done = fam.done || {}; fam.meals = fam.meals || {}; fam.notes = fam.notes || [];
+  function famSave() {
+    var cut = ymd(addDays(new Date(), -21)), k; for (k in fam.done) { if (k < cut) { delete fam.done[k]; } } for (k in fam.meals) { if (k < cut) { delete fam.meals[k]; } }
+    save('hub.family', fam); famRender();
+  }
+  function choreDue(c, d) { var w = d.getDay(); if (c.rep === 'once') { return !c.fin || c.fin === ymd(d); } if (c.rep === 'weekdays') { return w > 0 && w < 6; } if (/^\d$/.test(c.rep)) { return +c.rep === w; } return true; }
+  function choresToday() { var d = new Date(), t = fam.done[ymd(d)] || {}, o = [], i; for (i = 0; i < fam.chores.length; i++) { if (choreDue(fam.chores[i], d)) { o.push({ c: fam.chores[i], ok: !!t[fam.chores[i].id] }); } } return o; }
+  function choreAdd(t, who, rep) { t = trim(t).slice(0, 60); if (!t) { return; } fam.chores.push({ id: 'k' + new Date().getTime() + Math.floor(Math.random() * 100), t: cap(t), who: cap(trim(who || '').slice(0, 20)), rep: rep || 'daily' }); famSave(); }
+  function choreTick(id, on) {
+    var k = ymd(new Date()), t = fam.done[k] || (fam.done[k] = {}), i; if (on === undefined) { on = !t[id]; }
+    if (on) { t[id] = 1; } else { delete t[id]; }
+    for (i = 0; i < fam.chores.length; i++) { if (fam.chores[i].id === id && fam.chores[i].rep === 'once') { fam.chores[i].fin = on ? k : ''; } }
+    famSave();
+  }
+  function choreDel(id) { var k = [], i; for (i = 0; i < fam.chores.length; i++) { if (fam.chores[i].id !== id) { k.push(fam.chores[i]); } } fam.chores = k; famSave(); }
+  function stars() { /* chores finished in the last 7 days, per person */
+    var o = {}, i, j, d, t; for (i = 0; i < 7; i++) { d = ymd(addDays(new Date(), -i)); t = fam.done[d] || {}; for (j = 0; j < fam.chores.length; j++) { if (t[fam.chores[j].id] && fam.chores[j].who) { o[fam.chores[j].who] = (o[fam.chores[j].who] || 0) + 1; } } } return o;
+  }
+  function mealSet(k, t) { t = trim(t).slice(0, 80); if (t) { fam.meals[k] = cap(t); } else { delete fam.meals[k]; } famSave(); }
+  function noteAdd(t, who) { t = trim(t).slice(0, 240); if (!t) { return; } fam.notes.unshift({ id: 'n' + new Date().getTime(), t: cap(t), who: cap(trim(who || '').slice(0, 20)), at: new Date().getTime() }); if (fam.notes.length > 40) { fam.notes.length = 40; } famSave(); }
+  function noteDel(id) { var k = [], i; for (i = 0; i < fam.notes.length; i++) { if (fam.notes[i].id !== id) { k.push(fam.notes[i]); } } fam.notes = k; famSave(); }
+
+  /* ======================= phase 66: kids corner ======================= */
+  var kid = load('hub.kids', { n: '', unit: 'oz', log: [] }); kid.log = kid.log || [];
+  var KID_T = { bottle: 'Bottle', nurse: 'Nursing', wet: 'Wet diaper', dirty: 'Dirty diaper', sleep: 'Fell asleep', wake: 'Woke up' };
+  function kidName() { return kid.n || 'Baby'; }
+  function kidLog(k, v, at) { kid.log.unshift({ k: k, v: v || '', at: at || new Date().getTime() }); kid.log.sort(function (a, b) { return b.at - a.at; }); if (kid.log.length > 600) { kid.log.length = 600; } kidSave(); }
+  function kidSave() { save('hub.kids', kid); kidRender(); }
+  function kidLast(re) { var i; for (i = 0; i < kid.log.length; i++) { if (re.test(kid.log[i].k)) { return kid.log[i]; } } return null; }
+  function ago(ms) { var m = Math.max(0, Math.round((new Date().getTime() - ms) / 60000)), h = Math.floor(m / 60); if (m < 1) { return 'just now'; } return (h ? h + ' hour' + (h > 1 ? 's' : '') : '') + (h && m % 60 ? ' ' : '') + (m % 60 || !h ? m % 60 + ' minute' + (m % 60 === 1 ? '' : 's') : '') + ' ago'; }
+  function kidAsleep() { var l = kidLast(/^(?:sleep|wake)$/); return l && l.k === 'sleep' ? l : null; }
+  function kidToday() {
+    var t0 = startOfDay(new Date()).getTime(), now = new Date().getTime(), o = { feeds: 0, amt: 0, diapers: 0, sleep: 0 }, i, x, end = kidAsleep() ? now : 0;
+    for (i = 0; i < kid.log.length; i++) {
+      x = kid.log[i];
+      if (x.k === 'wake') { end = x.at; } else if (x.k === 'sleep') { if (end > t0) { o.sleep += end - Math.max(x.at, t0); } end = 0; }
+      if (x.at < t0) { if (x.k === 'sleep' || i > 60) { break; } continue; }
+      if (x.k === 'bottle' || x.k === 'nurse') { o.feeds++; if (x.k === 'bottle') { o.amt += parseFloat(x.v) || 0; } } else if (x.k === 'wet' || x.k === 'dirty') { o.diapers++; }
+    }
+    o.sleep = Math.round(o.sleep / 60000); return o;
+  }
+  function kidSum() {
+    var o = kidToday(), f = kidLast(/^(?:bottle|nurse)$/), a = kidAsleep();
+    return kidName() + ' has had ' + o.feeds + ' feed' + (o.feeds === 1 ? '' : 's') + (o.amt ? ', ' + Math.round(o.amt * 10) / 10 + ' ' + (kid.unit === 'ml' ? 'millilitres' : 'ounces') + ' by bottle' : '') + ', ' + o.diapers + ' diaper' + (o.diapers === 1 ? '' : 's') + ' and ' + Math.floor(o.sleep / 60) + ' hours ' + o.sleep % 60 + ' minutes of sleep today. ' + (f ? 'The last feed was ' + ago(f.at) + '. ' : '') + (a ? 'Asleep since ' + time12(pad(new Date(a.at).getHours()) + ':' + pad(new Date(a.at).getMinutes())) + '.' : '');
+  }
+  /* original stories that work without internet or a key */
+  var STORIES = [
+    ['The cloud who forgot how to rain', 'High above a quiet town lived a little cloud named Pip. Pip was round and soft and very fluffy, but Pip had forgotten how to rain. The big clouds rumbled, just think of something heavy. So Pip thought of elephants. Nothing happened. Pip thought of mountains. Still nothing. Down below, a small garden waited, and a sleepy snail looked up and said, thank you for the shade, Pip. Nobody had ever thanked Pip before. Pip felt so warm and so happy that one tiny drop slipped out. Then another. Then a whole gentle shower, pitter, patter, pitter, patter. The flowers drank. The snail smiled and tucked into its shell. And Pip learned that rain does not come from thinking heavy thoughts. It comes from a full heart. Pip yawned, curled up beside the moon, and drifted off to sleep. Good night, Pip. And good night to you.'],
+    ['The littlest night train', 'When the last light goes out, the littlest night train wakes up. She is blue, with three small carriages and a whistle that sounds like a whisper. Whoo, she says, so softly that nobody stirs. First she stops at the pond, and the ducklings climb aboard in a line. Next she stops at the old oak tree, and a baby owl hops into the window seat. Then she rolls over the hill, slowly, slowly, clickety clack, clickety clack. In the last carriage there are blankets for everyone. The ducklings lean on each other. The little owl closes one eye, and then the other. The train goes past the sleeping shops, past the sleeping school, and right past your window. If you listen very carefully you may hear her. Whoo. She is carrying all the dreams home. There is one here for you. Close your eyes, and hop aboard. Good night.'],
+    ['Mango and the moon', 'Mango was a small orange kitten who wanted to give the moon a present. It looks lonely up there, said Mango. She climbed onto a chair, but the moon was too high. She climbed onto the wall, but the moon was still too high. She climbed the hill behind the house, and sat down, out of breath. Moon, she called, I cannot reach you, and I brought you half my biscuit. The moon shone a silver path across the grass, all the way to her paws. I am not lonely, said the moon. Every night I look for one kind friend, and tonight I found you. Mango ate the biscuit herself, because the moon said it was all right. Then she walked home along the silver path, turned around three times on her cushion, and purred herself to sleep. And the moon stayed at the window all night long, keeping watch. Good night, Mango. Good night, moon.']
+  ], storyI = -1, storyOn = 0;
+  function aiText(sys, q, max, cb) {
+    var u, h = { 'Content-Type': 'application/json' }, b;
+    if (ask.key) { u = 'https://api.anthropic.com/v1/messages'; h['x-api-key'] = ask.key; h['anthropic-version'] = '2023-06-01'; b = { model: 'claude-haiku-5-5', max_tokens: max, system: sys, messages: [{ role: 'user', content: q }] }; }
+    else if (scfg.groq || vcfg.key) { u = scfg.groq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions'; h.Authorization = 'Bearer ' + (scfg.groq || vcfg.key); b = { model: scfg.groq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini', max_tokens: max, temperature: 0.8, messages: [{ role: 'system', content: sys }, { role: 'user', content: q }] }; }
+    else { cb(''); return; }
+    httpReq('POST', u, h, JSON.stringify(b), function (st, t) { var o = ''; if (st === 200) { try { o = JSON.parse(t); o = o.content ? o.content[0].text : o.choices[0].message.content; } catch (e) { o = ''; } } cb(String(o || '').replace(/[*_#`]/g, '')); });
+  }
+  function storyShow(title, text) { if ($('kstext')) { $('kstext').textContent = text; $('kstitle').textContent = title; } }
+  function storySay(title, text) {
+    var my = ++storyOn, parts = text.match(/[^.!?]+[.!?]+/g) || [text], i = 0, chunk;
+    storyShow(title, text); if ($('kstop')) { $('kstop').style.display = ''; }
+    function step() {
+      if (my !== storyOn) { return; }
+      if (i >= parts.length) { storyPlay = false; setBot('idle'); if ($('kstop')) { $('kstop').style.display = 'none'; } return; }
+      chunk = ''; while (i < parts.length && chunk.length < 220) { chunk += parts[i++]; }
+      setBot('speaking'); lastTouch = new Date().getTime(); lastSaid = ''; voiceSay(trim(chunk), function () { window.setTimeout(step, 450); });
+    }
+    convEnd(); storyPlay = true; step();
+  }
+  function storyStop() { if (!storyPlay) { return; } storyPlay = false; storyOn++; try { window.speechSynthesis.cancel(); } catch (e) { } try { if (vau) { vau.pause(); } } catch (e2) { } vtoken++; setBot('idle'); if ($('kstop')) { $('kstop').style.display = 'none'; } }
+  function storyTell(topic) {
+    topic = trim(topic).slice(0, 80); openFam('kids');
+    function own() { storyI = (storyI + 1) % STORIES.length; storySay(STORIES[storyI][0], STORIES[storyI][1]); }
+    if (!topic || !askReady()) { own(); return; }
+    setBot('thinking'); storyShow('One moment...', 'Making up a story about ' + topic + '.');
+    aiText('You write original bedtime stories for a small child, read aloud on a home speaker. About 220 words, gentle and cosy, simple sentences, no scary moments, no brand or film characters, no markdown, no title. End with the main character falling asleep and a soft good night.', 'A bedtime story about ' + topic + (kid.n ? '. The listener is called ' + kid.n : '') + '.', 600, function (t) { if (t.length < 80) { own(); } else { storySay('A story about ' + topic, t); } });
+  }
+
+  /* ======================= phase 67: scenes ======================= */
+  var SC0 = [{ id: 'night', n: 'Good night', say: 'Good night. Sleep well.', music: 'stop', snd: 'last', mins: 30, vol: '', alarm: '', dim: true, ha: {} }, { id: 'movie', n: 'Movie night', say: 'Enjoy the movie.', music: 'stop', snd: '', mins: 30, vol: '', alarm: '', dim: true, ha: {} }, { id: 'leave', n: 'Leaving home', say: 'Have a good trip.', music: 'stop', snd: '', mins: 30, vol: '', alarm: '', dim: false, ha: {} }, { id: 'quiet', n: 'Nap time', say: 'Shh. Nap time.', music: 'stop', snd: 'white', mins: 60, vol: '25', alarm: '', dim: true, ha: {} }];
+  var scenes = load('hub.scenes', { a: null }).a || SC0, scEd = '', forceNight = false, dimmed = false, scUndoT = 0;
+  function scSave() { save('hub.scenes', { a: scenes }); scRender(); }
+  function scGet(id) { var i; for (i = 0; i < scenes.length; i++) { if (scenes[i].id === id) { return scenes[i]; } } return null; }
+  function bright(p) { try { if (NATIVE && NATIVE.setBrightness) { NATIVE.setBrightness(p); } } catch (e) { } }
+  function undim() { forceNight = false; if (dimmed) { dimmed = false; bright(-1); } }
+  document.addEventListener('touchstart', function () { if (dimmed && new Date().getTime() > scUndoT) { undim(); } }, true);
+  document.addEventListener('mousedown', function () { if (dimmed && new Date().getTime() > scUndoT) { undim(); } }, true);
+  function scRun(id) {
+    var s = scGet(id), i, k, have = false, on = [], off = []; if (!s) { return false; }
+    storyStop(); undim();
+    if (s.music === 'stop') { try { if (slOn) { sleepStop(); } if (radioOn) { radioStop(); } } catch (e) { } if (spot.tok && spPlayingNow()) { spTransport('pause'); } mp.by = ''; }
+    if (s.vol !== '' && s.vol !== undefined && NATIVE && NATIVE.setVolume) { NATIVE.setVolume(Math.max(0, Math.min(100, +s.vol))); }
+    if (haReady()) { for (k in s.ha) { if (s.ha.hasOwnProperty(k)) { for (i = 0; i < ha.ents.length; i++) { if (ha.ents[i].id === k) { (s.ha[k] === 'on' ? on : off).push(ha.ents[i]); } } } } if (on.length) { haRun(on, 'on', function () { }); } if (off.length) { haRun(off, 'off', function () { }); } }
+    if (s.alarm) { for (i = 0; i < alarms.length; i++) { if (alarms[i].t === s.alarm && alarms[i].on !== false) { have = true; } } if (!have) { addAlarm(s.alarm, s.n, [], { k: 'beep', q: '' }); } }
+    closeSheet(); convEnd();
+    reply((s.say || s.n + '.') + (s.alarm ? ' Your alarm is set for ' + time12(s.alarm) + '.' : ''), false);
+    window.setTimeout(function () {
+      if (s.snd) { var kd = s.snd === 'last' ? (slLast.k === 'spotify' ? 'white' : slLast.k || 'white') : s.snd; sleepStart(kd, +s.mins || 30); }
+      if (s.dim) { dimmed = true; scUndoT = new Date().getTime() + 800; bright(3); if (!s.snd) { forceNight = true; startSS(); } }
+    }, 4200);
+    return true;
+  }
+
+  /* ---- one sheet, three tabs ---- */
+  var famTab = 'board', REPN = { daily: 'Every day', weekdays: 'Weekdays', once: 'Once', 0: 'Sundays', 1: 'Mondays', 2: 'Tuesdays', 3: 'Wednesdays', 4: 'Thursdays', 5: 'Fridays', 6: 'Saturdays' };
+  function opt(v, t, cur) { return '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + t + '</option>'; }
+  function openFam(tab) { famTab = tab || famTab; openSheet('family'); famTabs(); }
+  function famTabs() { var i, a = ['board', 'kids', 'scenes'], b; for (i = 0; i < 3; i++) { $('fam-' + a[i]).style.display = a[i] === famTab ? '' : 'none'; } b = document.querySelectorAll('[data-ft]'); for (i = 0; i < b.length; i++) { b[i].className = b[i].getAttribute('data-ft') === famTab ? 'primary' : ''; } famRender(); kidRender(); scRender(); }
+  function famRender() {
+    var b = $('chl'), i, h = '', a = choresToday(), left = 0, s = stars(), k, d; if (!b) { return; }
+    for (i = 0; i < a.length; i++) { if (!a[i].ok) { left++; } h += '<div class="drow"><button type="button" class="tick' + (a[i].ok ? ' on' : '') + '" data-ck="' + a[i].c.id + '" aria-label="' + (a[i].ok ? 'Done: ' : 'Mark done: ') + escT(a[i].c.t) + '"></button><span class="grow' + (a[i].ok ? ' dn' : '') + '">' + escT(a[i].c.t) + '<small class="muted"> ' + escT((a[i].c.who ? a[i].c.who + ', ' : '') + REPN[a[i].c.rep].toLowerCase()) + '</small></span><button type="button" data-cx="' + a[i].c.id + '" aria-label="Remove ' + escT(a[i].c.t) + '">&times;</button></div>'; }
+    b.innerHTML = h || '<p class="small muted">No chores today. Say "add a chore, take out the trash, for Dad".</p>'; $('chn').textContent = a.length ? (left ? left + ' left' : 'All done') : '';
+    h = ''; for (k in s) { if (s.hasOwnProperty(k)) { h += '<span class="chip">' + escT(k) + ' ' + s[k] + '</span> '; } } $('chs').innerHTML = h ? '<p class="small muted" style="margin:8px 0 4px">Finished this week</p>' + h : '';
+    if (!$('mll').contains(document.activeElement)) { h = ''; for (i = 0; i < 7; i++) { d = addDays(new Date(), i); k = ymd(d); h += '<label class="mrow"><span>' + (i === 0 ? 'Today' : DAYS_LONG[d.getDay()]) + '</span><input type="text" data-ml="' + k + '" value="' + escT(fam.meals[k] || '') + '" placeholder="Dinner"></label>'; } $('mll').innerHTML = h; }
+    h = ''; for (i = 0; i < fam.notes.length; i++) { d = new Date(fam.notes[i].at); h += '<div class="drow"><span class="grow">' + escT(fam.notes[i].t) + '<br><small class="muted">' + escT((fam.notes[i].who ? 'For ' + fam.notes[i].who + ', ' : '') + MONTHS[d.getMonth()] + ' ' + d.getDate()) + '</small></span><button type="button" data-nx="' + fam.notes[i].id + '" aria-label="Remove note">&times;</button></div>'; }
+    $('ntl').innerHTML = h || '<p class="small muted">No notes. Say "leave a note, the plumber comes at 4".</p>';
+  }
+  function kidRender() {
+    if (!$('kl')) { return; } var o = kidToday(), a = kidAsleep(), h = '', i, x, d, f = kidLast(/^(?:bottle|nurse)$/);
+    $('kst').innerHTML = '<div class="k3"><b>' + o.feeds + '</b><span>feeds' + (o.amt ? ', ' + Math.round(o.amt * 10) / 10 + ' ' + kid.unit : '') + '</span></div><div class="k3"><b>' + o.diapers + '</b><span>diapers</span></div><div class="k3"><b>' + Math.floor(o.sleep / 60) + 'h ' + o.sleep % 60 + 'm</b><span>sleep</span></div>';
+    $('kln').textContent = (f ? 'Last feed ' + ago(f.at) + '. ' : '') + (a ? 'Asleep, started ' + ago(a.at) + '.' : ''); $('knap').textContent = a ? 'Woke up' : 'Fell asleep';
+    for (i = 0; i < kid.log.length && i < 14; i++) { x = kid.log[i]; d = new Date(x.at); h += '<div class="drow"><span class="grow">' + KID_T[x.k] + (x.v ? ' ' + escT(x.v) + ' ' + kid.unit : '') + '<small class="muted"> ' + (ymd(d) === ymd(new Date()) ? '' : MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ') + time12(pad(d.getHours()) + ':' + pad(d.getMinutes())) + '</small></span><button type="button" data-kx="' + i + '" aria-label="Remove entry">&times;</button></div>'; }
+    $('kl').innerHTML = h || '<p class="small muted">Nothing logged yet. Say "log a bottle, 4 ounces" or "baby fell asleep".</p>';
+  }
+  function scRender() {
+    var b = $('scl'), i, s, h = '', e, st; if (!b) { return; }
+    for (i = 0; i < scenes.length; i++) { s = scenes[i]; h += '<div class="drow"><span class="grow"><b>' + escT(s.n) + '</b><br><small class="muted">' + escT(scText(s)) + '</small></span><button type="button" class="primary" data-sr="' + s.id + '">Run</button><button type="button" data-se="' + s.id + '">Edit</button></div>'; }
+    b.innerHTML = h; s = scGet(scEd); $('sced').style.display = s ? '' : 'none'; if (!s) { return; }
+    h = '<h2>Edit ' + escT(s.n) + '</h2><label class="mrow"><span>Name</span><input type="text" data-sf="n" value="' + escT(s.n) + '"></label><label class="mrow"><span>Motu says</span><input type="text" data-sf="say" value="' + escT(s.say) + '"></label>' +
+      '<label class="mrow"><span>Sleep sound</span><select data-sf="snd">' + opt('', 'None', s.snd) + opt('last', 'Last one used', s.snd) + opt('white', 'White noise', s.snd) + opt('brown', 'Brown noise', s.snd) + opt('rain', 'Rain', s.snd) + opt('ocean', 'Ocean', s.snd) + opt('lullaby', 'Lullabies', s.snd) + '</select></label><label class="mrow"><span>For minutes</span><input type="number" min="5" max="600" data-sf="mins" value="' + s.mins + '"></label>' +
+      '<label class="mrow"><span>Set alarm</span><input type="time" data-sf="alarm" value="' + s.alarm + '"></label><label class="mrow"><span>Volume %</span><input type="number" min="0" max="100" data-sf="vol" value="' + s.vol + '" placeholder="No change"></label><label class="mrow"><span>Music</span><select data-sf="music">' + opt('stop', 'Stop', s.music) + opt('', 'Leave as it is', s.music) + '</select></label><label class="mrow"><span>Dim the screen</span><select data-sf="dim">' + opt('1', 'Yes', s.dim ? 1 : 0) + opt('0', 'No', s.dim ? 1 : 0) + '</select></label>';
+    if (haReady() && ha.ents.length) { for (i = 0; i < ha.ents.length; i++) { e = ha.ents[i]; st = s.ha[e.id] || ''; h += '<label class="mrow"><span>' + escT(e.name) + '</span><select data-sh="' + escT(e.id) + '">' + opt('', 'No change', st) + opt('on', 'Turn on', st) + opt('off', 'Turn off', st) + '</select></label>'; } }
+    else { h += '<p class="small muted">Connect Home Assistant in Smart home to control lights and plugs here.</p>'; }
+    if (!$('sced').contains(document.activeElement) || $('sced').getAttribute('data-for') !== s.id) { $('sced').innerHTML = h + '<div class="row" style="gap:8px;margin-top:10px"><button type="button" class="primary" data-sd="1">Done</button><button type="button" data-sx="' + s.id + '">Delete scene</button></div>'; $('sced').setAttribute('data-for', s.id); }
+  }
+  function scText(s) { var a = [], n = 0, k; if (s.music === 'stop') { a.push('stops music'); } if (s.snd) { a.push((s.snd === 'last' ? 'sleep sound' : s.snd === 'white' || s.snd === 'brown' ? s.snd + ' noise' : s.snd) + ' for ' + s.mins + ' min'); } if (s.alarm) { a.push('alarm at ' + time12(s.alarm)); } if (s.vol !== '') { a.push('volume ' + s.vol + '%'); } if (s.dim) { a.push('dims the screen'); } for (k in s.ha) { if (s.ha.hasOwnProperty(k) && s.ha[k]) { n++; } } if (n) { a.push(n + ' device' + (n > 1 ? 's' : '')); } return cap(a.join(', ')) || 'Only speaks'; }
+  (function () {
+    SHEETS.family = ['p-family', 'Family'];
+    var p = document.createElement('div'), i, d = ''; p.className = 'panel'; p.id = 'p-family'; for (i = 0; i < 7; i++) { d += opt(i, REPN[i]); }
+    p.innerHTML = '<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" data-ft="board">Board</button><button type="button" data-ft="kids">Kids corner</button><button type="button" data-ft="scenes">Scenes</button></div>' +
+      '<div id="fam-board"><div class="bgrid"><section class="card bn"><div class="bh"><b>Chores today</b><span class="grow"></span><span class="small muted" id="chn"></span></div><div id="chl"></div><div id="chs"></div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input type="text" id="cht" placeholder="Chore" aria-label="Chore" style="flex:2 1 140px"><input type="text" id="chw" placeholder="Who" aria-label="Who" style="flex:1 1 80px"><select id="chr" aria-label="How often" style="flex:1 1 110px">' + opt('daily', 'Every day') + opt('weekdays', 'Weekdays') + d + opt('once', 'Once') + '</select><button type="button" id="cha">Add</button></div></section>' +
+      '<section class="card bn"><div class="bh"><b>Meals this week</b></div><div id="mll"></div></section><section class="card bn"><div class="bh"><b>Notes</b></div><div id="ntl"></div><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="ntt" placeholder="Leave a note" aria-label="Note"><button type="button" id="nta">Add</button></div></section></div></div>' +
+      '<div id="fam-kids"><div class="bgrid"><section class="card bn"><div class="bh"><b>Today</b><span class="grow"></span></div><div class="row" id="kst" style="gap:18px"></div><p class="small muted" id="kln" style="margin:8px 0"></p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="kbot" class="primary">Bottle</button><input type="number" id="kamt" min="0" step="0.5" aria-label="Amount" style="width:84px;flex:none"><select id="kun" aria-label="Unit" style="width:76px;flex:none">' + opt('oz', 'oz', kid.unit) + opt('ml', 'ml', kid.unit) + '</select><button type="button" data-kl="nurse">Nursing</button><button type="button" data-kl="wet">Wet diaper</button><button type="button" data-kl="dirty">Dirty diaper</button><button type="button" id="knap"></button></div><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="kname" placeholder="Child\'s name" aria-label="Child\'s name"></div></section>' +
+      '<section class="card bn"><div class="bh"><b>Log</b></div><div id="kl"></div></section><section class="card bn"><div class="bh"><b>Bedtime story</b></div><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="primary" data-ks="">Tell me one</button><button type="button" data-ks="a friendly dinosaur who is afraid of the dark">Dinosaur</button><button type="button" data-ks="a little rocket visiting the stars">Space</button><button type="button" data-ks="a baby elephant and the river">Elephant</button><button type="button" id="kstop" style="display:none">Stop</button></div><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="kstop2" placeholder="A story about..." aria-label="Story topic"><button type="button" id="ksgo">Tell</button></div><p style="margin-top:12px"><b id="kstitle"></b></p><p id="kstext" class="small" style="line-height:1.7"></p></section></div></div>' +
+      '<div id="fam-scenes"><section class="card"><div class="bh"><b>Scenes</b></div><div id="scl"></div><div class="row" style="gap:8px;margin-top:10px"><button type="button" id="scn">New scene</button></div></section><section class="card" id="sced" style="display:none"></section></div>';
+    $('p-planner').parentNode.appendChild(p);
+    var nav = document.querySelector('.dock'), nb = document.createElement('button'); nb.type = 'button'; nb.setAttribute('data-sheet', 'family'); nb.setAttribute('aria-label', 'Family');
+    nb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3"/><circle cx="17" cy="10" r="2.2"/><path d="M3 19.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5M15.5 15c2.8-.4 5.2 1.400 5.500 4.200"/></svg><span>Family</span>';
+    nav.insertBefore(nb, nav.querySelector('[data-sheet=planner]')); nb.onclick = function () { openFam(); };
+    p.addEventListener('click', function (e) {
+      var n = e.target, a = function (x) { return n.getAttribute ? n.getAttribute(x) : null; }, v; while (n && n !== p && n.tagName !== 'BUTTON') { n = n.parentNode; } if (!n || n === p) { return; }
+      if ((v = a('data-ft'))) { famTab = v; famTabs(); } else if ((v = a('data-ck'))) { choreTick(v); } else if ((v = a('data-cx'))) { choreDel(v); } else if ((v = a('data-nx'))) { noteDel(v); }
+      else if ((v = a('data-kl'))) { kidLog(v); } else if ((v = a('data-kx')) !== null) { kid.log.splice(+v, 1); kidSave(); } else if ((v = a('data-ks')) !== null) { storyTell(v); }
+      else if ((v = a('data-sr'))) { scRun(v); } else if ((v = a('data-se'))) { scEd = v; $('sced').setAttribute('data-for', ''); scRender(); $('sced').scrollIntoView(); } else if (a('data-sd')) { scEd = ''; scRender(); } else if ((v = a('data-sx'))) { for (var j = 0; j < scenes.length; j++) { if (scenes[j].id === v) { scenes.splice(j, 1); break; } } scEd = ''; scSave(); }
+    });
+    p.addEventListener('change', function (e) {
+      var t = e.target, v, s = scGet(scEd); if ((v = t.getAttribute('data-ml'))) { mealSet(v, t.value); return; } if (!s) { return; }
+      if ((v = t.getAttribute('data-sf'))) { s[v] = v === 'dim' ? t.value === '1' : v === 'mins' ? Math.max(5, +t.value || 30) : v === 'n' ? (trim(t.value).slice(0, 30) || s.n) : t.value; scSave(); }
+      else if ((v = t.getAttribute('data-sh'))) { if (t.value) { s.ha[v] = t.value; } else { delete s.ha[v]; } scSave(); }
+    });
+    $('cha').onclick = function () { choreAdd($('cht').value, $('chw').value, $('chr').value); $('cht').value = ''; };
+    $('nta').onclick = function () { noteAdd($('ntt').value); $('ntt').value = ''; };
+    $('kbot').onclick = function () { kidLog('bottle', $('kamt').value); }; $('kun').onchange = function () { kid.unit = this.value; kidSave(); };
+    $('knap').onclick = function () { kidLog(kidAsleep() ? 'wake' : 'sleep'); }; $('kname').value = kid.n; $('kname').onchange = function () { kid.n = trim(this.value).slice(0, 24); kidSave(); };
+    $('ksgo').onclick = function () { storyTell($('kstop2').value); }; $('kstop').onclick = storyStop;
+    $('scn').onclick = function () { var id = 's' + new Date().getTime(); scenes.push({ id: id, n: 'New scene', say: '', music: '', snd: '', mins: 30, vol: '', alarm: '', dim: false, ha: {} }); scEd = id; $('sced').setAttribute('data-for', ''); scSave(); };
+    famTabs();
+    window.setInterval(function () { if (document.documentElement.getAttribute('data-open') === 'family') { kidRender(); } }, 30000);
+  })();
+
+  /* ---- voice ---- */
+  function dayWord(w) { var i, d = new Date(); if (!w || /^(?:today|tonight)$/.test(w)) { return ymd(d); } if (w === 'tomorrow') { return ymd(addDays(d, 1)); } for (i = 0; i < 7; i++) { if (DAYS_LONG[i].toLowerCase() === w) { return ymd(addDays(d, (i - d.getDay() + 7) % 7)); } } return ymd(d); }
+  var DW = '(today|tonight|tomorrow|sunday|monday|tuesday|wednesday|thursday|friday|saturday)';
+  function famCommand(raw) {
+    var t = normT(raw), m, i, a, o, x; if (/^(?:stop (?:the )?story)$/.test(t)) { storyStop(); reply('Okay.', false, true); return true; }
+    if (/^(?:open |show )?(?:the )?(?:family(?: board)?)$/.test(t)) { openFam('board'); return true; }
+    if (/^(?:open |show )?(?:the )?kids corner$/.test(t)) { openFam('kids'); return true; }
+    if (/^(?:open |show )?(?:the |my )?scenes$/.test(t)) { openFam('scenes'); return true; }
+    if ((m = /^add (?:a |the )?chore (?:to )?(.+?)(?: for ([a-z]+))?$/.exec(t))) { choreAdd(m[1], m[2], 'daily'); reply('Added the chore: ' + m[1] + (m[2] ? ', for ' + cap(m[2]) : '') + '.', false); return true; }
+    if (/^(?:what|which|read|show)(?: are| is)?(?: me)?(?: the| my| our)? chores?(?: are)?(?: left| today| for today)*$/.test(t)) { a = choresToday(); x = []; for (i = 0; i < a.length; i++) { if (!a[i].ok) { x.push(a[i].c.t + (a[i].c.who ? ' for ' + a[i].c.who : '')); } } reply(a.length ? (x.length ? 'Still to do: ' + x.join(', ') + '.' : 'All chores are done today.') : 'There are no chores today.', false); return true; }
+    if ((m = /^(?:mark |the )?(.+?) (?:is |are |as )?(?:done|finished)$/.exec(t))) { a = choresToday(); for (i = 0; i < a.length; i++) { o = normT(a[i].c.t); if (o === m[1] || (m[1].length > 4 && (o.indexOf(m[1]) >= 0 || m[1].indexOf(o) >= 0))) { choreTick(a[i].c.id, true); reply('Nice work. ' + a[i].c.t + ' is done.', false); return true; } } }
+    if ((m = new RegExp('^(?:what(?:s| is)|what are we having) (?:for )?(?:dinner|the menu)(?: on| for)?(?: ' + DW + ')?$').exec(t.replace(/'/g, '')))) { x = fam.meals[dayWord(m[1])]; reply(x ? (cap(m[1] || 'tonight') + ' it is ' + x + '.') : 'Nothing is planned' + (m[1] ? ' for ' + m[1] : ' for tonight') + ' yet.', false); return true; }
+    if ((m = new RegExp('^(?:set )?dinner (?:on |for )?' + DW + ' (?:is|to|will be) (.+)$').exec(t)) || (m = new RegExp('^plan (.+) for dinner(?: on| for)? ' + DW + '$').exec(t))) { if (/^plan/.test(t)) { m = [0, m[2], m[1]]; } mealSet(dayWord(m[1]), m[2]); reply('Dinner ' + (/^to/.test(m[1]) ? m[1] : 'on ' + cap(m[1])) + ' is ' + m[2] + '.', false); return true; }
+    if (/^(?:read|show)(?: me)?(?: the| my| our)?(?: family)? notes$|^any notes$/.test(t)) { x = []; for (i = 0; i < fam.notes.length && i < 4; i++) { x.push((fam.notes[i].who ? 'For ' + fam.notes[i].who + ': ' : '') + fam.notes[i].t); } reply(x.length ? x.join('. ') + '.' : 'There are no notes.', false); return true; }
+    if ((m = /^(?:leave|add|write|take) (?:a |an? new )?note(?: for ([a-z]+))?(?: saying| that says| that)? (.+)$/.exec(t))) { noteAdd(m[2], m[1]); reply('Noted.', false); return true; }
+    if ((m = /^(?:log |add |record )?(?:a |the )?(?:bottle|feed|feeding|milk)(?: of)?(?: (\d+(?:\.\d)?) ?(?:ounces?|oz|ml|millilit(?:er|re)s?))?$/.exec(t)) && /^(?:log|record|add|bottle|feed)/.test(t) && !/^add milk$/.test(t) || (m = /^(?:the )?baby (?:had|drank|took|finished) (\d+(?:\.\d)?) ?(?:ounces?|oz|ml|millilit(?:er|re)s?)$/.exec(t))) { if (/\bml\b|millil/.test(t)) { kid.unit = 'ml'; } else if (/ounce|oz/.test(t)) { kid.unit = 'oz'; } kidLog('bottle', m[1] || ''); reply('Logged a bottle' + (m[1] ? ', ' + m[1] + ' ' + (kid.unit === 'ml' ? 'millilitres' : 'ounces') : '') + '.', false); return true; }
+    if (/^(?:log |record )(?:a )?(?:nursing|breastfeed(?:ing)?)(?: session)?$/.test(t)) { kidLog('nurse'); reply('Logged.', false); return true; }
+    if ((m = /^(?:log |record |i |we )?(?:changed )?(?:a |the )?(wet|dirty|poopy|pee|poop)? ?(?:diaper|nappy)(?: change)?$/.exec(t)) && t !== 'diaper') { kidLog(/dirty|poop/.test(m[1] || '') && m[1] !== 'pee' ? 'dirty' : 'wet'); reply('Logged a ' + (/dirty|poop/.test(m[1] || '') ? 'dirty' : 'wet') + ' diaper.', false); return true; }
+    x = kid.n ? '|' + kid.n.toLowerCase().replace(/[^a-z ]/g, '') : '';
+    if (new RegExp('^(?:(?:the )?(?:baby' + x + ') (?:is |just )?(?:fell asleep|asleep|sleeping|went to sleep)|(?:start|log) (?:a |the )?nap|nap started)$').test(t)) { if (kidAsleep()) { reply('Already marked as asleep.', false); } else { kidLog('sleep'); reply('Sleep started.', false, true); } return true; }
+    if (new RegExp('^(?:(?:the )?(?:baby' + x + ') (?:is |just )?(?:woke up|awake|up)|(?:end|stop) (?:the )?nap|nap ended)$').test(t)) { a = kidAsleep(); kidLog('wake'); reply(a ? 'Good morning. That was ' + speakDur(Math.max(60, Math.round((new Date().getTime() - a.at) / 60000) * 60)) + ' of sleep.' : 'Logged.', false); return true; }
+    if (/^when (?:was|did) (?:the )?(?:last (?:feed|bottle|feeding)|(?:the )?baby (?:last )?(?:eat|feed|drink)(?: last)?)$/.test(t)) { a = kidLast(/^(?:bottle|nurse)$/); reply(a ? 'The last feed was ' + ago(a.at) + (a.v ? ', ' + a.v + ' ' + (kid.unit === 'ml' ? 'millilitres' : 'ounces') : '') + '.' : 'No feeds are logged yet.', false); return true; }
+    if (new RegExp('^(?:how is (?:the )?(?:baby' + x + ')(?: doing)?(?: today)?|baby (?:summary|report))$').test(t)) { reply(kidSum(), false); return true; }
+    if ((m = /^(?:tell|read) (?:me |us )?(?:a |another )?(?:bed ?time )story(?: about (.+))?$/.exec(t)) || (m = /^(?:bed ?time story|story time)$/.exec(t)) || (m = /^(?:tell|read) (?:me |us )?(?:a |another )?story about (.+)$/.exec(t))) { storyTell(m[1] || ''); return true; }
+    if (/^(?:good ?night|good night motu|night night|bedtime)$/.test(t) && scGet('night')) { return scRun('night'); }
+    if (/^(?:leaving home|(?:i am|im|we are|were) leaving(?: home| the house| now)?)$/.test(t.replace(/'/g, '')) && scGet('leave')) { return scRun('leave'); }
+    m = /^(?:start |run |activate |set |turn on )?(?:the )?(.+?)(?: (?:scene|mode))?$/.exec(t);
+    if (m) { for (i = 0; i < scenes.length; i++) { if (scenes[i].n !== 'New scene' && normT(scenes[i].n) === m[1]) { return scRun(scenes[i].id); } } }
+    return false;
+  }
+  var _p23f = phase23Command; phase23Command = function (raw) { if (alarmRing) { return _p23f(raw); } return famCommand(raw) || _p23f(raw); };
+  SKILLS.push(['Family', ["What's for dinner", 'What chores are left', 'Leave a note the plumber comes at 4', 'Read the notes']], ['Kids', ['Log a bottle 4 ounces', 'Baby fell asleep', 'When was the last feed', 'Tell me a bedtime story']], ['Scenes', ['Good night', 'Movie night', 'Nap time']]);
+
+  /* ---- phone remote additions ---- */
+  var lastField = null;
+  document.addEventListener('focusin', function (e) { var t = e.target; if (t && /^(?:INPUT|TEXTAREA)$/.test(t.tagName) && !/^(?:checkbox|radio|range|file|button)$/.test(t.type)) { lastField = t; } }, true);
+  function fieldName() { var f = lastField; if (!f || !f.offsetParent) { return ''; } return f.getAttribute('aria-label') || f.getAttribute('placeholder') || 'the selected box'; }
+  function rmExtra(st) {
+    var up = upcoming(), i, a = choresToday(), o = kidToday(); st.ev = []; for (i = 0; i < up.length && st.ev.length < 25 && up[i].diff < 30; i++) { st.ev.push({ id: String(up[i].ev.id), t: up[i].ev.title, w: whenWord(up[i].diff), h: up[i].ev.time ? time12(up[i].ev.time) : '', f: up[i].ev.feed || '' }); }
+    st.ch = []; for (i = 0; i < a.length; i++) { st.ch.push({ id: a[i].c.id, t: a[i].c.t, who: a[i].c.who, ok: a[i].ok }); }
+    st.ml = []; for (i = 0; i < 7; i++) { var d = addDays(new Date(), i); st.ml.push({ k: ymd(d), n: i ? DAYS_LONG[d.getDay()] : 'Today', t: fam.meals[ymd(d)] || '' }); }
+    st.nt = fam.notes.slice(0, 20); st.kid = { n: kid.n, unit: kid.unit, o: o, asleep: !!kidAsleep(), last: (kidLast(/^(?:bottle|nurse)$/) || {}).at || 0, log: kid.log.slice(0, 12) };
+    st.sc = []; for (i = 0; i < scenes.length; i++) { st.sc.push({ id: scenes[i].id, n: scenes[i].n }); } st.field = fieldName(); st.ph = ssPhotos.length; return st;
+  }
+  var _rmRun = rmRun; rmRun = function (c) {
+    var s = function (v, n) { return trim(v).slice(0, n); }, i, k;
+    if (c.t === 'event' && c.op === 'add' && s(c.text, 100) && /^\d{4}-\d{2}-\d{2}$/.test(c.date || '')) { var ev = { title: s(c.text, 100), type: 'appointment', date: c.date }; if (/^\d{2}:\d{2}$/.test(c.time || '')) { ev.time = c.time; } pushEvent(ev); renderEvents(); }
+    else if (c.t === 'event' && c.op === 'rm') { k = []; for (i = 0; i < events.length; i++) { if (String(events[i].id) !== String(c.id)) { k.push(events[i]); } } events = k; save('hub.events', events); renderEvents(); }
+    else if (c.t === 'chore') { if (c.op === 'add') { choreAdd(s(c.text, 60), s(c.who, 20), REPN[c.rep] ? String(c.rep) : 'daily'); } else if (c.op === 'tg') { choreTick(String(c.id)); } else if (c.op === 'rm') { choreDel(String(c.id)); } }
+    else if (c.t === 'meal' && /^\d{4}-\d{2}-\d{2}$/.test(c.date || '')) { mealSet(c.date, s(c.text, 80)); }
+    else if (c.t === 'note') { if (c.op === 'add') { noteAdd(s(c.text, 240), s(c.who, 20)); setBubble('New note on the family board.', false); bubShow(6000); } else if (c.op === 'rm') { noteDel(String(c.id)); } }
+    else if (c.t === 'kid' && KID_T[c.k]) { kidLog(c.k, /^\d+(?:\.\d+)?$/.test(String(c.v || '')) ? String(c.v) : ''); }
+    else if (c.t === 'story') { storyTell(s(c.text, 80)); }
+    else if (c.t === 'scene') { scRun(String(c.id)); }
+    else if (c.t === 'type' && lastField && lastField.offsetParent && c.text) { lastField.value = String(c.text).slice(0, 3000); lastField.dispatchEvent(new Event('input', { bubbles: true })); lastField.dispatchEvent(new Event('change', { bubbles: true })); }
+    else { _rmRun(c); }
+  };
+
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };

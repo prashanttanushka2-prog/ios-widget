@@ -110,6 +110,7 @@ public class MainActivity extends Activity {
                         } catch (Exception e) { return null; }
                     }
                 }).build();
+        initErrLog(); runInit = true;
         web = new WebView(this);
         root = new android.widget.FrameLayout(this);
         root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
@@ -122,6 +123,12 @@ public class MainActivity extends Activity {
         try { s.setUserAgentString(s.getUserAgentString().replace("; wv", "")); } catch (Exception e) { }
         try { android.webkit.CookieManager.getInstance().setAcceptCookie(true); android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(web, true); } catch (Exception e) { }
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                logErr(Build.VERSION.SDK_INT >= 26 && d != null && d.didCrash() ? "The screen engine crashed; Motu restarted itself" : "The screen engine ran out of memory; Motu restarted itself");
+                try { root.removeView(web); web.destroy(); } catch (Exception e) { } web = null;
+                recreate(); return true;
+            }
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 return loader.shouldInterceptRequest(r.getUrl());
@@ -202,6 +209,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (tts != null) { try { tts.shutdown(); } catch (Exception e) { } }
         killRecognizer();
+        if (remote != null) { remote.configure(false, ""); }
         super.onDestroy();
     }
 
@@ -428,7 +436,7 @@ public class MainActivity extends Activity {
             c.setRequestProperty("Authorization", "Bearer " + cloudKey);
             c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + bd);
             java.io.OutputStream o = c.getOutputStream();
-            String prompt = pr != null ? pr : "Motu, Spotify, YouTube, ghazal, bhajan, Bollywood, Punjabi, Arijit Singh, Jagjit Singh, Lata Mangeshkar, Kishore Kumar, Tanushka, Adishakti, Prashant.";
+            String prompt = pr != null ? pr : "Motu, Spotify, YouTube, ghazal, bhajan, Bollywood, Punjabi, Arijit Singh, Jagjit Singh, Lata Mangeshkar, Kishore Kumar" + (vocab.length() > 0 ? ", " + vocab : "") + ".";
             String[][] f = {{"model", gq ? "whisper-large-v3-turbo" : "whisper-1"}, {"response_format", "verbose_json"}, {"temperature", "0"}, {"prompt", prompt}};
             for (String[] kv : f) { o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"" + kv[0] + "\"\r\n\r\n" + kv[1] + "\r\n").getBytes("UTF-8")); }
             o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes());
@@ -520,7 +528,8 @@ public class MainActivity extends Activity {
     private WakeSpotter spotter = null;
     private volatile boolean spotBad = false, wakeMuted = false;
     private volatile long wakeMuteUntil = 0;
-    private volatile String wakeMode = "balanced";
+    private volatile String wakeMode = "balanced", famWords = "", vocab = "";
+    private WakeSpotter.Teacher teacher = null;
     private volatile double ambient = 0;
     private final java.util.ArrayDeque<Long> verifyTimes = new java.util.ArrayDeque<Long>();
 
@@ -554,6 +563,89 @@ public class MainActivity extends Activity {
         return b;
     }
 
+    /** Teach Motu: record one short clip on its own and learn how it was said. No audio is kept. */
+    private void doTeach(final String id) {
+        cloudRun = true; final int gen = ++cloudGen;
+        new Thread(new Runnable() { public void run() {
+            cloudTh = Thread.currentThread(); android.media.AudioRecord ar = null; String out = "{\"err\":\"Could not use the microphone.\"}";
+            try {
+                if (spotBad) { throw new RuntimeException("engine"); }
+                if (teacher == null) { teacher = new WakeSpotter.Teacher(getAssets()); }
+                waitMic();
+                int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
+                ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 32000));
+                if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) { throw new RuntimeException("audio"); }
+                ar.startRecording(); js("window.__motuTeach&&window.__motuTeach(" + JSONObject.quote(id) + ",{go:1});");
+                java.util.LinkedList<short[]> clip = new java.util.LinkedList<short[]>();
+                for (int i = 0; i < 28 && gen == cloudGen; i++) { short[] c = readChunk(ar); if (c != null) { clip.add(c); } }
+                ar.stop(); ar.release(); ar = null; micBusy = false;
+                if (gen != cloudGen) { return; }
+                String[] r = teacher.hear(pcmFloats(clip));
+                out = new JSONObject().put("text", r[0]).put("tokens", r[1]).toString();
+            } catch (Throwable e) { if (spotBad) { out = "{\"err\":\"The on-device wake word is not running on this device.\"}"; } }
+            try { if (ar != null) { ar.release(); } } catch (Exception e) { }
+            micBusy = false; cloudRun = false;
+            js("window.__motuTeach&&window.__motuTeach(" + JSONObject.quote(id) + "," + out + ");");
+        } }).start();
+    }
+
+    /* ===== problems log: survives a crash ===== */
+    private File errFile() { return new File(getFilesDir(), "motu-errors.txt"); }
+    private synchronized void logErr(String what) {
+        try {
+            String w = what.replaceAll("(?:sk|gsk|ghp|github_pat|AIza)[A-Za-z0-9_\\-]{8,}", "[key]").replaceAll("[\\r\\n]+", " | ");
+            if (w.length() > 900) { w = w.substring(0, 900); }
+            File f = errFile(); if (f.length() > 60000) { File o = new File(getFilesDir(), "motu-errors-old.txt"); o.delete(); f.renameTo(o); }
+            java.io.FileWriter fw = new java.io.FileWriter(f, true);
+            fw.write(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new java.util.Date()) + "  [" + versionCode() + "] " + w + "\n"); fw.close();
+        } catch (Throwable t) { }
+    }
+    private void initErrLog() {
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            public void uncaughtException(Thread t, Throwable e) { logErr("App crash: " + android.util.Log.getStackTraceString(e)); if (prev != null) { prev.uncaughtException(t, e); } }
+        });
+        /* native crashes and freezes leave no trace of their own, so note an unclean exit */
+        android.content.SharedPreferences sp = getSharedPreferences("motu_run", MODE_PRIVATE);
+        if (sp.getBoolean("front", false)) { logErr("Motu stopped unexpectedly last time (crash, freeze, power cut or update)"); }
+        sp.edit().putBoolean("front", true).apply();
+    }
+
+    /* ===== encrypted backup (PBKDF2 + AES-GCM) ===== */
+    private static javax.crypto.spec.SecretKeySpec backupKey(String pass, byte[] salt) throws Exception {
+        javax.crypto.SecretKeyFactory f = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
+        return new javax.crypto.spec.SecretKeySpec(f.generateSecret(new javax.crypto.spec.PBEKeySpec(pass.toCharArray(), salt, 210000, 256)).getEncoded(), "AES");
+    }
+    static String seal(String text, String pass) throws Exception {
+        byte[] salt = new byte[16], iv = new byte[12]; java.security.SecureRandom r = new java.security.SecureRandom(); r.nextBytes(salt); r.nextBytes(iv);
+        javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(javax.crypto.Cipher.ENCRYPT_MODE, backupKey(pass, salt), new javax.crypto.spec.GCMParameterSpec(128, iv));
+        byte[] ct = c.doFinal(text.getBytes("UTF-8"));
+        java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(28 + ct.length); b.put(salt).put(iv).put(ct);
+        return "MOTU1." + android.util.Base64.encodeToString(b.array(), android.util.Base64.NO_WRAP);
+    }
+    static String unseal(String blob, String pass) throws Exception {
+        blob = blob.trim(); if (!blob.startsWith("MOTU1.")) { throw new Exception("format"); }
+        byte[] a = android.util.Base64.decode(blob.substring(6), android.util.Base64.DEFAULT);
+        javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(javax.crypto.Cipher.DECRYPT_MODE, backupKey(pass, java.util.Arrays.copyOfRange(a, 0, 16)), new javax.crypto.spec.GCMParameterSpec(128, java.util.Arrays.copyOfRange(a, 16, 28)));
+        return new String(c.doFinal(a, 28, a.length - 28), "UTF-8");
+    }
+
+    /* ===== calendar feed: download and keep only what can still matter ===== */
+    private void doFetchIcs(String url, String id) {
+        int st = 0; String text = "";
+        try {
+            url = url.trim().replaceFirst("(?i)^webcal://", "https://");
+            if (!url.toLowerCase(Locale.US).startsWith("https://")) { throw new Exception("https"); }
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(12000); c.setReadTimeout(30000); c.setRequestProperty("User-Agent", "Motu");
+            st = c.getResponseCode();
+            if (st == 200) { text = IcsTrim.trim(new java.io.InputStreamReader(c.getInputStream(), "UTF-8"), System.currentTimeMillis()); }
+        } catch (Throwable e) { st = 0; text = ""; }
+        js("window.__motuHttp&&window.__motuHttp(" + JSONObject.quote(id) + "," + st + "," + JSONObject.quote(text) + ");");
+    }
+
     private void spotWake() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { listen(); return; }
         cloudRun = true;
@@ -575,7 +667,7 @@ public class MainActivity extends Activity {
                     try { WakeSpotter ws = new WakeSpotter(getAssets()); ws.feed(new float[16000]); ws.confirm(new float[16000]); spotter = ws; sp.edit().clear().commit(); }
                     catch (Throwable t) { spotBad = true; sp.edit().clear().commit(); wakeLog("engine", "On-device wake word could not start: " + t); throw new RuntimeException("spotter"); }
                 }
-                spotter.reset();
+                spotter.setWords(famWords); spotter.reset();
                 int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
                 /* 4 s buffer: nothing the person says is lost while a clip is being checked */
                 ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 128000));
@@ -1014,14 +1106,17 @@ public class MainActivity extends Activity {
 
     private void updateJs(String fn, String jsonArg) { js("window.__motuUpd&&window.__motuUpd." + fn + "(" + jsonArg + ");"); }
 
+    private String updTok() { return getSharedPreferences("motu_upd", MODE_PRIVATE).getString("t", ""); }
+
     private void doCheckUpdate() {
         try {
             HttpURLConnection c = (HttpURLConnection) new URL("https://api.github.com/repos/prashanttanushka2-prog/ios-widget/releases/tags/latest").openConnection();
             c.setConnectTimeout(10000); c.setReadTimeout(15000);
             c.setRequestProperty("Accept", "application/vnd.github+json");
             c.setRequestProperty("User-Agent", "Motu");
+            String tok = updTok(); if (tok.length() > 0) { c.setRequestProperty("Authorization", "Bearer " + tok); }
             int code = c.getResponseCode();
-            if (code != 200) { updateJs("error", JSONObject.quote("GitHub answered " + code)); return; }
+            if (code != 200) { updateJs("error", JSONObject.quote(code == 401 ? "The update token was rejected or has expired. Add a new one." : code == 404 ? (tok.length() > 0 ? "The update token cannot see the repository." : "The repository is private. Add an update token below.") : "GitHub answered " + code)); return; }
             JSONObject j = new JSONObject(readAll(c.getInputStream()));
             String body = j.optString("body", "");
             int latest = 0;
@@ -1029,7 +1124,7 @@ public class MainActivity extends Activity {
             if (m.find()) { latest = Integer.parseInt(m.group(1)); }
             String url = "";
             JSONArray as = j.optJSONArray("assets");
-            if (as != null) { for (int i = 0; i < as.length(); i++) { JSONObject a = as.getJSONObject(i); if (a.optString("name").endsWith(".apk")) { url = a.optString("browser_download_url"); } } }
+            if (as != null) { for (int i = 0; i < as.length(); i++) { JSONObject a = as.getJSONObject(i); if (a.optString("name").endsWith(".apk")) { url = tok.length() > 0 ? a.optString("url") : a.optString("browser_download_url"); } } }
             JSONObject out = new JSONObject();
             out.put("current", versionCode()); out.put("latest", latest); out.put("url", url);
             updateJs("info", out.toString());
@@ -1039,7 +1134,9 @@ public class MainActivity extends Activity {
     /* Install-screen launcher. Some devices (the Portal) silently drop the first request, so we watch for Motu losing focus and retry. */
     private volatile boolean upPaused = false;
     @Override protected void onPause() { upPaused = true; super.onPause(); }
-    @Override protected void onResume() { super.onResume(); }
+    @Override protected void onStop() { getSharedPreferences("motu_run", MODE_PRIVATE).edit().putBoolean("front", false).apply(); super.onStop(); }
+    @Override protected void onStart() { super.onStart(); if (runInit) { getSharedPreferences("motu_run", MODE_PRIVATE).edit().putBoolean("front", true).apply(); } }
+    private boolean runInit = false;
 
     private void launchInstall(final File apk, final int attempt) {
         try {
@@ -1074,6 +1171,13 @@ public class MainActivity extends Activity {
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
             c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
             c.setRequestProperty("User-Agent", "Motu");
+            if (url.startsWith("https://api.github.com/")) {
+                /* private repo: GitHub answers with a short-lived link; the token must not follow it there */
+                c.setInstanceFollowRedirects(false); c.setRequestProperty("Accept", "application/octet-stream");
+                String tok = updTok(); if (tok.length() > 0) { c.setRequestProperty("Authorization", "Bearer " + tok); }
+                int rc = c.getResponseCode();
+                if (rc >= 300 && rc < 400) { String to = c.getHeaderField("Location"); c.disconnect(); c = (HttpURLConnection) new URL(to).openConnection(); c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setRequestProperty("User-Agent", "Motu"); }
+            }
             if (c.getResponseCode() != 200) { updateJs("error", JSONObject.quote("Download failed (" + c.getResponseCode() + ")")); return; }
             long total = c.getContentLength(), got = 0; int lastPct = -1;
             InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(apk);
@@ -1175,7 +1279,8 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public void remoteConfig(boolean on, String pin) {
-            if (remote == null) { remote = new RemoteServer(MainActivity.this); }
+            if (remote == null) { remote = new RemoteServer(MainActivity.this, photoDir()); }
+            remote.setHost(new RemoteServer.Host() { public void event(String kind) { js("window.__motuRemote&&window.__motuRemote(" + JSONObject.quote(kind) + ");"); } });
             remote.configure(on, pin);
         }
         @JavascriptInterface
@@ -1484,6 +1589,45 @@ public class MainActivity extends Activity {
         public void wakeMute(boolean on) { wakeMuted = on; if (!on) { wakeMuteUntil = System.currentTimeMillis() + 500; } }
         @JavascriptInterface
         public String wakeEngine() { return pvMgr != null ? "picovoice" : (spotBad ? "fallback" : "device"); }
+        @JavascriptInterface
+        public void wakeWords(String lines) { famWords = lines == null ? "" : lines; }
+        @JavascriptInterface
+        public void setVocab(String v) { vocab = v == null ? "" : v.replaceAll("[^\\p{L}\\p{M} ,'\\-]", "").trim(); if (vocab.length() > 300) { vocab = vocab.substring(0, 300); } }
+        @JavascriptInterface
+        public void teach(final String id) { runOnUiThread(new Runnable() { public void run() { killRecognizer(); doTeach(id); } }); }
+        @JavascriptInterface
+        public void teachDone() { runOnUiThread(new Runnable() { public void run() { killRecognizer(); if (teacher != null && !micBusy) { try { teacher.close(); } catch (Throwable e) { } teacher = null; } } }); }
+        @JavascriptInterface
+        public void setUpdateToken(String t) { getSharedPreferences("motu_upd", MODE_PRIVATE).edit().putString("t", t == null ? "" : t.trim()).apply(); }
+        @JavascriptInterface
+        public boolean hasUpdateToken() { return updTok().length() > 0; }
+        @JavascriptInterface
+        public void logError(String t) { logErr("Page: " + (t == null ? "" : t)); }
+        @JavascriptInterface
+        public String errorLog() { try { FileInputStream in = new FileInputStream(errFile()); String t = readAll(in); in.close(); return t.length() > 12000 ? t.substring(t.length() - 12000) : t; } catch (Throwable e) { return ""; } }
+        @JavascriptInterface
+        public void clearErrors() { errFile().delete(); new File(getFilesDir(), "motu-errors-old.txt").delete(); }
+        @JavascriptInterface
+        public void backupMake(final String json, final String pass) {
+            new Thread(new Runnable() { public void run() {
+                boolean ok = false;
+                try { String b = seal(json, pass); if (remote == null) { remote = new RemoteServer(MainActivity.this, photoDir()); } remote.offerBackup(b); ok = true; } catch (Throwable e) { logErr("Backup failed: " + e); }
+                js("window.__motuBackup&&window.__motuBackup('made'," + ok + ");");
+            } }).start();
+        }
+        @JavascriptInterface
+        public void backupOpen(final String pass) {
+            new Thread(new Runnable() { public void run() {
+                String t = null; try { String b = remote == null ? null : remote.takenRestore(); if (b != null) { t = unseal(b, pass); } } catch (Throwable e) { }
+                js("window.__motuBackup&&window.__motuBackup('open'," + (t == null ? "null" : JSONObject.quote(t)) + ");");
+            } }).start();
+        }
+        @JavascriptInterface
+        public void fetchIcs(final String url, final String id) { new Thread(new Runnable() { public void run() { doFetchIcs(url, id); } }).start(); }
+        @JavascriptInterface
+        public void setBrightness(final int pct) {
+            runOnUiThread(new Runnable() { public void run() { android.view.WindowManager.LayoutParams a = getWindow().getAttributes(); a.screenBrightness = pct < 0 ? -1f : Math.max(1, Math.min(100, pct)) / 100f; getWindow().setAttributes(a); } });
+        }
         @JavascriptInterface
         public boolean hasWakeFile() { return hasPvFile(); }
         @JavascriptInterface

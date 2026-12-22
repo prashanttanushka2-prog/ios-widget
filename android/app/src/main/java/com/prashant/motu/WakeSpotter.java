@@ -4,6 +4,9 @@ import android.content.res.AssetManager;
 import com.k2fsa.sherpa.onnx.KeywordSpotter;
 import com.k2fsa.sherpa.onnx.KeywordSpotterConfig;
 import com.k2fsa.sherpa.onnx.OnlineModelConfig;
+import com.k2fsa.sherpa.onnx.OnlineRecognizer;
+import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig;
+import com.k2fsa.sherpa.onnx.OnlineRecognizerResult;
 import com.k2fsa.sherpa.onnx.OnlineStream;
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig;
 import java.util.regex.Pattern;
@@ -16,6 +19,20 @@ public class WakeSpotter {
     private static final String M = "-epoch-12-avg-2-chunk-16-left-64";
     private final KeywordSpotter loose, strict;
     private OnlineStream st;
+    private volatile String words = "";
+
+    /** Household pronunciations learned by Teach Motu: lines of model tokens. Applied on the next reset(). */
+    public void setWords(String lines) {
+        StringBuilder sb = new StringBuilder();
+        java.util.HashSet<String> seen = new java.util.HashSet<String>();
+        for (String l : (lines == null ? "" : lines).split("\n")) {
+            l = l.trim();
+            if (l.length() < 3 || l.length() > 60 || !l.matches("[\u2581A-Z' ]+") || !seen.add(l) || seen.size() > 40) { continue; }
+            if (sb.length() > 0) { sb.append('/'); }
+            sb.append(l).append(" @HI_FAMILY");
+        }
+        words = sb.toString();
+    }
 
     public WakeSpotter(AssetManager am) {
         loose = make(am, 4f, 0.03f, 8);
@@ -23,19 +40,24 @@ public class WakeSpotter {
         st = loose.createStream("");
     }
 
-    private static KeywordSpotter make(AssetManager am, float score, float thr, int paths) {
+    private static OnlineModelConfig model() {
         OnlineTransducerModelConfig t = new OnlineTransducerModelConfig();
         t.setEncoder("kws/encoder" + M + ".int8.onnx");
         t.setDecoder("kws/decoder" + M + ".onnx");
         t.setJoiner("kws/joiner" + M + ".int8.onnx");
         OnlineModelConfig m = new OnlineModelConfig();
         m.setTransducer(t); m.setTokens("kws/tokens.txt"); m.setNumThreads(1); m.setProvider("cpu"); m.setModelType("zipformer2");
+        return m;
+    }
+
+    private static KeywordSpotter make(AssetManager am, float score, float thr, int paths) {
+        OnlineModelConfig m = model();
         KeywordSpotterConfig c = new KeywordSpotterConfig();
         c.setModelConfig(m); c.setKeywordsFile("kws/keywords.txt"); c.setKeywordsScore(score); c.setKeywordsThreshold(thr); c.setMaxActivePaths(paths); c.setNumTrailingBlanks(1);
         return new KeywordSpotter(am, c);
     }
 
-    public void reset() { st.release(); st = loose.createStream(""); }
+    public void reset() { st.release(); st = loose.createStream(words); }
 
     /** Feed live audio; returns the matched phrase or "". */
     public String feed(float[] x) {
@@ -51,7 +73,7 @@ public class WakeSpotter {
 
     /** Second, stricter look at a short clip. */
     public boolean confirm(float[] clip) {
-        OnlineStream s = strict.createStream("");
+        OnlineStream s = strict.createStream(words);
         try {
             s.acceptWaveform(new float[4000], 16000); s.acceptWaveform(clip, 16000); s.acceptWaveform(new float[4800], 16000); s.inputFinished();
             while (strict.isReady(s)) {
@@ -63,7 +85,38 @@ public class WakeSpotter {
         } finally { s.release(); }
     }
 
-    private static final Pattern LIKE = Pattern.compile("(?:^| )(?:[hk]?[aeiy]{0,3})?m{1,2}(?:a|o|u|oo|ow|oe|oh|ah|aw)h? ?(?:t|tt|d|ch|tch|rt)(?:u|o|oo|i|y|ou|us|wo|ue)(?= |$)");
+    /** Hears how one person says the wake phrase. Loaded only while teaching. */
+    public static class Teacher {
+        private final OnlineRecognizer r;
+        public Teacher(AssetManager am) {
+            OnlineRecognizerConfig c = new OnlineRecognizerConfig();
+            c.setModelConfig(model()); c.setDecodingMethod("greedy_search");
+            r = new OnlineRecognizer(am, c);
+        }
+        /** returns {text, tokens}; tokens is "" when it does not sound like a greeting plus Motu */
+        public String[] hear(float[] clip) {
+            OnlineStream s = r.createStream("");
+            try {
+                s.acceptWaveform(new float[4000], 16000); s.acceptWaveform(clip, 16000); s.acceptWaveform(new float[8000], 16000); s.inputFinished();
+                while (r.isReady(s)) { r.decode(s); }
+                OnlineRecognizerResult o = r.getResult(s);
+                StringBuilder tk = new StringBuilder();
+                for (String t : o.getTokens()) { if (tk.length() > 0) { tk.append(' '); } tk.append(t.trim().length() == 0 ? "\u2581" : t.replace(' ', '\u2581')); }
+                String text = o.getText().trim();
+                boolean ok = usable(text);
+                return new String[]{text, ok ? tk.toString() : ""};
+            } finally { s.release(); }
+        }
+        public void close() { r.release(); }
+    }
+
+    static boolean usable(String text) {
+        String t = text.toLowerCase(java.util.Locale.US).trim();
+        int n = t.split(" ").length;
+        return t.matches("(?:h[a-z]*|okay|good (?:morning|evening|afternoon)) .+") && n >= 2 && n <= 5 && soundsLikeMotu(t);
+    }
+
+    private static final Pattern LIKE = Pattern.compile("(?:^| )(?:[hk]?[aeiy]{0,3})?m{1,2}(?:a|o|u|oo|ow|oe|oh|ah|aw)h?r? ?(?:t|tt|d|ch|tch)(?:u|o|oo|i|y|ou|us|wo|ue)(?= |$)");
     private static final Pattern NOT = Pattern.compile("\\b(?:matthew|mother|motor|more|mom|most|move|mow|moe|motion|mode|modi)\\b");
 
     /** Whisper rarely spells Motu correctly (Matu, Mochu, Mati), so accept what it sounds like. */
