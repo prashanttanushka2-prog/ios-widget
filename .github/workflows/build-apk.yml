@@ -2,6 +2,7 @@ name: Build Motu APK
 on:
   push:
     branches: [main]
+    paths-ignore: ['board/**', '.github/workflows/**']
   workflow_dispatch:
 permissions:
   contents: write

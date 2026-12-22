@@ -1,0 +1,66 @@
+# Motu Board: the light board edition. Same code as Motu, separate app, separate release.
+name: Build Motu Board APK
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.github/workflows/build-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Set up Motu Board as its own app
+        run: python3 board/assemble.py android
+      - name: Fetch offline speech model
+        run: |
+          # Indian-English model first (better for Indian/Hindi accents); fall back to US model
+          if curl -fsSL -o model.zip https://alphacephei.com/vosk/models/vosk-model-small-en-in-0.4.zip && unzip -q model.zip; then
+            mv vosk-model-small-en-in-0.4 android/app/src/main/assets/model-en-us
+          else
+            rm -rf model.zip vosk-model-small-en-in-0.4
+            curl -fsSL -o model.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+            unzip -q model.zip
+            mv vosk-model-small-en-us-0.15 android/app/src/main/assets/model-en-us
+          fi
+          uuidgen > android/app/src/main/assets/model-en-us/uuid
+      - name: Fetch on-device wake word engine
+        run: |
+          set -e
+          B=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          mkdir -p android/app/libs
+          curl -fsSL --retry 3 -o android/app/libs/sherpa-onnx.aar $B/v1.12.40/sherpa-onnx-1.12.40.aar
+          curl -fsSL --retry 3 -o kws.tar.bz2 $B/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2
+          echo "a7699d6a2e638a38791b2459cb0099c7577e6e5fca6b8ae916742c872a618b82  android/app/libs/sherpa-onnx.aar" | sha256sum -c
+          echo "f170013b4716e41b62b9bfd809687c207cef798ef9bc6534d524e17af9b6561a  kws.tar.bz2" | sha256sum -c
+          tar xjf kws.tar.bz2
+          D=sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
+          M=epoch-12-avg-2-chunk-16-left-64
+          cp $D/encoder-$M.int8.onnx $D/decoder-$M.onnx $D/joiner-$M.int8.onnx $D/tokens.txt android/app/src/main/assets/kws/
+      - name: Restore signing key
+        env:
+          KS: ${{ secrets.MOTU_KEYSTORE_B64 }}
+        run: if [ -n "$KS" ]; then echo "$KS" | base64 -d > android/motu.jks; fi
+      - name: Build APK
+        working-directory: android
+        env:
+          MOTU_KS_PASS: ${{ secrets.MOTU_KS_PASS }}
+        run: gradle --no-daemon assembleRelease -PbuildNum=${{ github.run_number }}
+      - name: Name the APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk MotuBoard.apk
+          $ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging MotuBoard.apk | grep -E "^package|application-label:"
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: board
+          name: Motu Board APK
+          make_latest: false
+          body: Build ${{ github.run_number }}
+          files: MotuBoard.apk
