@@ -1623,13 +1623,174 @@ html[data-ui=aurora] .dock button svg{fill:none}
  html[data-ui=aurora] .glance .tile,html[data-ui=aurora] .glance .tile.spw,html[data-ui=aurora] .glance .tile.wxtile,html[data-ui=aurora] .glance .tile.shp{flex:none!important;height:24vh!important;min-height:24vh!important;max-height:24vh!important}
  html[data-ui=aurora][data-sp] .glance .tile.spw:not(.spq){flex:none!important;height:24vh!important;min-height:24vh!important;max-height:24vh!important}
 }
+
+/* phase 59a: Nebula (copy of Aurora structure) look (matches the approved Muse sample). Tokens first so the theme is one block. */
+html[data-ui=nebula]{--au-bg:#190f2e;--au-ink:#fff;--au-mut:rgba(255,255,255,.72);--au-card:rgba(30,20,58,.72);--au-g1:#ffb08c;--au-g2:#ff7aa8;--au-g3:#9b6bff;--au-g4:#3fd1c4;--au-grad:linear-gradient(120deg,#ffb08c,#ff7aa8 55%,#a06bff);--au-line:linear-gradient(120deg,#ffb08c,#b07cff 55%,#3fd1c4);color-scheme:dark}
+html[data-ui=nebula],html[data-ui=nebula] body{background:radial-gradient(60vw 55vh at 2% 6%,rgba(176,122,110,.8),transparent 70%),radial-gradient(55vw 60vh at 98% 0%,rgba(84,58,200,.85),transparent 70%),radial-gradient(50vw 40vh at 55% 104%,rgba(214,92,150,.6),transparent 70%),radial-gradient(40vw 40vh at 102% 98%,rgba(30,170,158,.75),transparent 70%),var(--au-bg)!important}
+html[data-ui=nebula] .app{background:transparent!important}
+html[data-ui=nebula] .ribbons,html[data-ui=nebula] .halo,html[data-ui=nebula] #aurora,html[data-ui=nebula] .aurora,html[data-ui=nebula] #gscene,html[data-ui=nebula] .ripple,html[data-ui=nebula] .orb,html[data-ui=nebula] .bg,html[data-ui=nebula] .bgfx{display:none!important}
+html[data-ui=nebula] #uisw{display:none!important}
+html[data-ui=nebula] .clock{text-align:center;width:100%}
+html[data-ui=nebula] #time{font-size:min(14vh,128px);font-weight:800;letter-spacing:-.04em;line-height:1;background:var(--au-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-ui=nebula] #ampm{font-size:min(14vh,128px);font-weight:800;letter-spacing:-.04em;margin-left:.18em;background:var(--au-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-ui=nebula] #date,html[data-ui=nebula] #wxline{display:inline;font-size:max(18px,2.7vh);font-weight:400;color:var(--au-mut)!important;letter-spacing:0}
+html[data-ui=nebula] #wxline:not(:empty)::before{content:"\00A0\00B7\00A0"}
+html[data-ui=nebula] .tile,html[data-ui=nebula] .glance .tile{background:linear-gradient(var(--au-card),var(--au-card)) padding-box,var(--au-line) border-box!important;border:2px solid transparent!important;border-radius:28px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--au-ink)}
+html[data-ui=nebula] .tile .tl,html[data-ui=nebula] .glance .tl{font-size:12.5px!important;font-weight:600!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:var(--au-mut)!important}
+html[data-ui=nebula] #gwx{font-size:min(8vh,64px);font-weight:500;color:#fff}
+html[data-ui=nebula] #gwxc{font-size:max(20px,2.8vh);font-weight:700;color:#fff}
+html[data-ui=nebula] #gwxh,html[data-ui=nebula] #gdays,html[data-ui=nebula] #gdays *{color:var(--au-mut)!important}
+html[data-ui=nebula] #gdays b,html[data-ui=nebula] #gdays .d{color:#fff!important}
+html[data-ui=nebula] #bubble,html[data-ui=nebula] body #bubble{background:linear-gradient(rgba(34,22,64,.82),rgba(34,22,64,.82)) padding-box,var(--au-line) border-box!important;border:2px solid transparent!important;border-radius:26px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=nebula] #bubble #reply,html[data-ui=nebula] body #reply{color:#fff!important;font-weight:700;font-size:max(20px,2.9vh)}
+html[data-ui=nebula] #bubble::before,html[data-ui=nebula] #bubble::after{display:none!important}
+html[data-ui=nebula] .botwrap{filter:none!important}
+html[data-ui=nebula] .btn.primary,html[data-ui=nebula] button.primary,html[data-ui=nebula] #spwplay,html[data-ui=nebula] .tile .go{background:var(--au-grad)!important;color:#fff!important;border:0!important;font-weight:700;border-radius:999px!important}
+html[data-ui=nebula] .tile input{background:rgba(255,255,255,.08)!important;border:0!important;border-radius:999px!important;color:#fff!important}
+html[data-ui=nebula] #pillrow>*,html[data-ui=nebula] .netpill{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;color:#fff!important}
+html[data-ui=nebula] .dock{display:flex;gap:4px;padding:8px 10px;border-radius:999px;max-width:min(94vw,1100px);overflow-x:auto;scrollbar-width:none;background:rgba(26,18,52,.86)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=nebula] .dock::-webkit-scrollbar{display:none}
+html[data-ui=nebula] .dock button{flex:0 0 auto;width:auto;min-height:44px;padding:0 20px;flex-direction:row;border-radius:999px;font-size:17px;font-weight:700;color:#fff;background:transparent!important}
+html[data-ui=nebula] .dock button svg{display:none}
+html[data-ui=nebula] .dock button:active{opacity:.75}
+html[data-ui=nebula]:not([data-open]) .dock .dkhome,html[data-ui=nebula][data-open=weather] .dock [data-sheet=weather],html[data-ui=nebula][data-open=events] .dock [data-sheet=events],html[data-ui=nebula][data-open=timers] .dock [data-sheet=timers],html[data-ui=nebula][data-open=news] .dock [data-sheet=news],html[data-ui=nebula][data-open=food] .dock [data-sheet=food],html[data-ui=nebula][data-open=stocks] .dock [data-sheet=stocks],html[data-ui=nebula][data-open=spot] .dock [data-sheet=spot],html[data-ui=nebula][data-open=apps] .dock [data-sheet=apps],html[data-ui=nebula][data-open=radio] .dock [data-sheet=radio],html[data-ui=nebula][data-open=commute] .dock [data-sheet=commute],html[data-ui=nebula][data-open=alarms] .dock [data-sheet=alarms],html[data-ui=nebula][data-open=planner] .dock [data-sheet=planner],html[data-ui=nebula][data-open=music] .dock [data-sheet=music],html[data-ui=nebula][data-open=lists] .dock [data-sheet=lists],html[data-ui=nebula][data-open=home] .dock [data-sheet=home],html[data-ui=nebula][data-open=settings] .dock [data-sheet=settings]{background:var(--au-grad)!important}
+html[data-ui=nebula] #gohome{display:none!important}
+html[data-ui=nebula] .sheet,html[data-ui=nebula] #sheet{background:rgba(24,16,46,.96)!important;border:2px solid transparent!important;background-image:linear-gradient(rgba(24,16,46,.97),rgba(24,16,46,.97)),var(--au-line)!important;background-origin:border-box;background-clip:padding-box,border-box!important;border-radius:28px!important}
+html[data-ui=nebula] .sheet h2{font-weight:700}
+html[data-ui=nebula] .chip.on,html[data-ui=nebula] .chip[aria-pressed=true]{background:var(--au-grad)!important;color:#fff!important;border-color:transparent!important}
+html[data-ui=nebula] .dkhome{display:inline-flex}
+.dkhome{display:none}
+#wxline{display:none}
+html[data-ui=nebula] #wxline,html[data-ui=plain] #wxline{display:inline}
+html[data-ui=plain] #wxline:not(:empty)::before{content:"\00A0\00B7\00A0"}
+html[data-ui=plain] #date,html[data-ui=plain] #wxline{color:var(--pl-mut)}
+@media (prefers-reduced-motion:reduce){html[data-ui=nebula] *{animation:none!important;transition:none!important}}
+
+html[data-ui=nebula] body::before{inset:0!important;animation:none!important;background:radial-gradient(60vw 55vh at 2% 6%,rgba(176,122,110,.8),transparent 70%),radial-gradient(55vw 60vh at 98% 0%,rgba(84,58,200,.85),transparent 70%),radial-gradient(50vw 40vh at 55% 104%,rgba(214,92,150,.6),transparent 70%),radial-gradient(40vw 40vh at 102% 98%,rgba(30,170,158,.75),transparent 70%),var(--au-bg)!important}
+html[data-ui=nebula] body::after{display:none!important}
+html[data-ui=nebula] #time,html[data-ui=nebula] #ampm{font-weight:800!important;font-family:inherit!important}
+html[data-ui=nebula] #heard{display:none!important}
+html[data-ui=nebula] .tile,html[data-ui=nebula] .glance .tile,html[data-ui=nebula] .glance .tile.spw,html[data-ui=nebula] .glance .tile.shp,html[data-ui=nebula] .glance .tile.wxtile{background:linear-gradient(rgba(30,20,58,.9),rgba(26,18,52,.9)) padding-box,var(--au-line) border-box!important}
+@media (min-width:700px){
+ html[data-ui=nebula] .glance{margin-top:1vh!important}
+ html[data-ui=nebula] .glance .tile,html[data-ui=nebula] .glance .tile.spw,html[data-ui=nebula] .glance .tile.wxtile,html[data-ui=nebula] .glance .tile.shp{height:21vh!important;min-height:21vh!important;max-height:21vh!important;padding:2vh 2vw!important;overflow:hidden}
+ html[data-ui=nebula] .app{padding:1.5vh 3vw 15vh!important}
+ html[data-ui=nebula] .botwrap{width:min(21vw,27vh)!important}
+ html[data-ui=nebula] #spwidget .tl{margin-bottom:.6vh}
+ html[data-ui=nebula] #spwidget .hint,html[data-ui=nebula] #spwidget .small.muted{display:none!important}
+ html[data-ui=nebula] #spwidget .sprow,html[data-ui=nebula] #spwidget .row{margin-top:0}
+}
+
+@media (min-width:700px){html[data-ui=nebula] .glance{width:calc(100vw - 6vw - 96px)!important;max-width:1120px!important}}
+@media (min-width:700px) and (max-height:720px){html[data-ui=nebula] #spwidget .tl{display:none}html[data-ui=nebula] .glance .tile{padding:1.6vh 1.6vw!important}html[data-ui=nebula] #time,html[data-ui=nebula] #ampm{font-size:12vh!important}}
+html[data-ui=nebula] .glance .tile.spw[data-x]{}
+
+/* phase 59b: Nebula landscape layout v2: clock + avatar left, widgets stacked right, bubble only on tap, glass icon dock */
+html[data-ui=nebula] .dock{align-items:stretch;gap:6px;padding:8px;border-radius:26px;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 30px rgba(8,4,24,.35)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+html[data-ui=nebula] .dock button{flex-direction:column;gap:5px;width:74px;min-height:62px;padding:8px 4px 6px;border-radius:18px;font-size:11.5px;font-weight:600;letter-spacing:.01em;color:rgba(255,255,255,.82);background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+html[data-ui=nebula] .dock button svg{display:block!important;width:26px;height:26px;margin:0;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html[data-ui=nebula] .dock button span{display:block;line-height:1}
+html[data-ui=nebula]:not([data-open]) .dock .dkhome,html[data-ui=nebula][data-open] .dock button.on{color:#fff}
+@media (min-width:900px){
+ html[data-ui=nebula] .app{display:grid!important;grid-template-columns:minmax(0,1fr) min(36vw,480px);grid-template-rows:auto minmax(0,1fr);column-gap:3vw;row-gap:0;padding:2.5vh 3.5vw 16vh!important;align-items:start;height:100vh}
+ html[data-ui=nebula] .top{grid-column:1;grid-row:1;display:block;margin:0;padding:4vh 0 0}
+ html[data-ui=nebula] .main{display:contents!important}
+ html[data-ui=nebula] .stage{grid-column:1;grid-row:2;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;width:100%;max-width:none;min-height:0}
+ html[data-ui=nebula] .glance{grid-column:2;grid-row:1/3;display:flex!important;flex-direction:column!important;gap:2vh!important;width:100%!important;max-width:none!important;margin:0!important;height:100%;min-height:0;align-self:stretch;justify-content:flex-start}
+ html[data-ui=nebula] .glance .tile,html[data-ui=nebula] .glance .tile.spw,html[data-ui=nebula] .glance .tile.wxtile,html[data-ui=nebula] .glance .tile.shp{width:100%!important;max-width:none!important;flex:1 1 0;height:auto!important;min-height:0!important;max-height:none!important;padding:2vh 1.6vw!important}
+ html[data-ui=nebula][data-sp] .glance .tile.spw:not(.spq){flex:1.7 1 0;height:auto!important;min-height:0!important;max-height:none!important}
+ html[data-ui=nebula][data-sp] .glance .tile.shp{height:auto!important;min-height:0!important;max-height:none!important;padding:2vh 1.6vw!important}
+ html[data-ui=nebula] .clock,html[data-ui=nebula] .clock>div{text-align:left!important;width:auto}
+ html[data-ui=nebula] #time,html[data-ui=nebula] #ampm{font-size:min(17vh,150px)!important}
+ html[data-ui=nebula] #date,html[data-ui=nebula] #wxline{display:block!important;font-size:max(20px,3vh)}
+ html[data-ui=nebula] #wxline:not(:empty)::before{content:none}
+ html[data-ui=nebula] .botwrap{width:min(28vw,44vh)!important}
+ html[data-ui=nebula] #bubble{position:absolute;left:0;right:0;bottom:1vh;margin:0 auto;width:min(92%,520px)!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease}
+ html[data-ui=nebula][data-bub] #bubble{opacity:1;visibility:visible}
+ html[data-ui=nebula] #bubble #reply{font-size:max(18px,2.6vh)}
+ html[data-ui=nebula][data-sp] .tile.spw:not(.spq) .spwart{width:min(11vh,100%);height:min(11vh,100%)}
+ html[data-ui=nebula][data-sp] .tile.spw:not(.spq) #spwnow{gap:1.2vh;height:calc(100% - 3.6vh)}
+ html[data-ui=nebula][data-sp] .tile.spw:not(.spq) #spwnow > .row:last-child button{min-height:4.6vh;padding:0 .8vw!important;font-size:max(14px,2.1vh)!important;min-width:0}
+ html[data-ui=nebula][data-sp=play] .tile.spw:not(.spq) .tl::after{animation:none}
+}
+@media (min-width:900px) and (max-height:720px){
+ html[data-ui=nebula] #time,html[data-ui=nebula] #ampm{font-size:15vh!important}
+ html[data-ui=nebula] .glance{gap:1.4vh}
+ html[data-ui=nebula] .glance .tile{padding:1.4vh 1.4vw!important}
+ html[data-ui=nebula] #spwidget .tl{display:none}
+ html[data-ui=nebula] .dock button{min-height:54px;width:66px}
+ html[data-ui=nebula] .dock button svg{width:22px;height:22px}
+}
+html[data-ui=nebula] .dock button svg{fill:none}
+
+
+/* phase 59: smaller clock, widgets lower, shopping hidden when empty */
+@media (min-width:900px){
+ html[data-ui=nebula] #time,html[data-ui=nebula] #ampm{font-size:min(11vh,96px)!important}
+ html[data-ui=nebula] .glance{margin-top:6vh!important;height:calc(100% - 6vh)}
+ html[data-ui=nebula] .glance .tile.shp.shopempty{display:none!important}
+}
+
+/* phase 60: widgets keep earlier fixed size (no stretch when shopping hidden) */
+@media (min-width:900px){
+ html[data-ui=nebula] .glance{justify-content:flex-start!important}
+ html[data-ui=nebula] .glance .tile,html[data-ui=nebula] .glance .tile.spw,html[data-ui=nebula] .glance .tile.wxtile,html[data-ui=nebula] .glance .tile.shp{flex:none!important;height:24vh!important;min-height:24vh!important;max-height:24vh!important}
+ html[data-ui=nebula][data-sp] .glance .tile.spw:not(.spq){flex:none!important;height:24vh!important;min-height:24vh!important;max-height:24vh!important}
+}
+/* phase 59d: Nebula visual overrides (futuristic: starfield, live orb, brackets, mono labels, capsule rail menu) */
+html[data-ui=nebula]{--au-bg:#04050d;--au-ink:#e8f3ff;--au-mut:#9fb4d8;--au-card:rgba(22,32,78,.46);--au-grad:linear-gradient(120deg,#35d6ff,#8b6bff);--au-line:linear-gradient(160deg,rgba(150,210,255,.5),rgba(150,210,255,.14))}
+html[data-ui=nebula]{background:#04050d!important}html[data-ui=nebula] body{background:transparent!important}
+html[data-ui=nebula] body::before{background:radial-gradient(55vw 55vh at 8% 92%,rgba(90,50,200,.34),transparent 70%),radial-gradient(60vw 60vh at 100% 0%,rgba(30,110,230,.28),transparent 70%),radial-gradient(45vw 40vh at 55% 105%,rgba(0,170,190,.2),transparent 70%),#04050d!important}
+#nbStars{position:fixed;left:-40px;top:-40px;width:calc(100vw + 80px);height:calc(100vh + 80px);z-index:-1;pointer-events:none;display:none}
+html[data-ui=nebula] #nbStars{display:block}
+html[data-ui=nebula][data-fx=full] #nbStars{animation:nbdrift 120s ease-in-out infinite alternate}
+@keyframes nbdrift{to{transform:translate3d(-34px,-22px,0)}}
+#nbOrb{display:none}
+html[data-ui=nebula] #nbOrb{display:block;position:absolute;width:190%;height:190%;left:-45%;top:-45%;pointer-events:none}
+html[data-ui=nebula] #bot{opacity:0}
+html[data-ui=nebula] .botwrap{overflow:visible}
+html[data-ui=nebula] #time,html[data-ui=nebula] #ampm{font-weight:200!important;letter-spacing:-.03em!important;background:linear-gradient(180deg,#fff 20%,#8fdcff 70%,#9d7bff)!important;-webkit-background-clip:text!important;background-clip:text!important}
+html[data-ui=nebula] #ampm{font-size:max(26px,5vh)!important;font-weight:300!important;margin-left:.25em}
+html[data-ui=nebula] #date{font-size:max(15px,2.2vh)!important;color:#7fd8ff!important;font-family:"DejaVu Sans Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+html[data-ui=nebula] #wxline{color:#b8c8e6!important}
+html[data-ui=nebula] .top{padding-top:7vh!important}
+html[data-ui=nebula] .tile,html[data-ui=nebula] .glance .tile{position:relative;background:linear-gradient(160deg,rgba(40,60,120,.30),rgba(14,18,44,.58)) padding-box,var(--au-line) border-box!important;border:1px solid transparent!important;border-radius:20px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 40px rgba(80,140,255,.10)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ui=nebula] .glance .tile::before,html[data-ui=nebula] .glance .tile::after{content:"";position:absolute;width:18px;height:18px;border:2px solid #5fd4ff;pointer-events:none;opacity:.9}
+html[data-ui=nebula] .glance .tile::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-radius:20px 0 0 0}
+html[data-ui=nebula] .glance .tile::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-radius:0 0 20px 0;background:none;animation:none}
+html[data-ui=nebula] .tile .tl,html[data-ui=nebula] .glance .tl{font-family:"DejaVu Sans Mono",ui-monospace,monospace;color:#7fd8ff!important;font-size:12px!important;letter-spacing:.16em!important}
+html[data-ui=nebula] #gwx{font-weight:200}
+html[data-ui=nebula] #bubble,html[data-ui=nebula] body #bubble{background:rgba(20,30,70,.6)!important;border:1px solid rgba(140,220,255,.4)!important;box-shadow:0 0 30px rgba(80,200,255,.2)!important;border-radius:18px!important}
+html[data-ui=nebula] .btn.primary,html[data-ui=nebula] button.primary,html[data-ui=nebula] #spwplay{background:linear-gradient(120deg,#35d6ff,#8b6bff)!important;color:#04101c!important}
+html[data-ui=nebula] .sheet,html[data-ui=nebula] #sheet{background-image:linear-gradient(rgba(10,14,36,.97),rgba(10,14,36,.97)),linear-gradient(160deg,rgba(150,210,255,.55),rgba(150,210,255,.15))!important;border-radius:22px!important}
+html[data-ui=nebula] .chip.on{background:linear-gradient(120deg,#35d6ff,#8b6bff)!important;color:#04101c!important}
+html[data-ui=nebula] #pillrow>*,html[data-ui=nebula] .netpill{background:rgba(120,180,255,.08)!important;border:1px solid rgba(140,200,255,.28)!important}
+/* capsule rail menu */
+html[data-ui=nebula] .dock{gap:8px;padding:10px 14px;border-radius:999px;align-items:center;background:linear-gradient(180deg,rgba(40,56,120,.35),rgba(12,16,44,.6))!important;border:1px solid rgba(150,205,255,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 40px rgba(60,100,255,.18)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+html[data-ui=nebula] .dock button{width:auto!important;min-height:48px!important;height:48px;padding:0 13px!important;flex-direction:row!important;gap:9px!important;border-radius:999px!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:15px!important;font-weight:700!important;color:#c8d6f0}
+html[data-ui=nebula] .dock button span{display:none!important}
+html[data-ui=nebula] .dock button svg{background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;width:24px!important;height:24px!important;margin:0!important;color:var(--nc,#7fe9ff)!important;stroke:var(--nc,#7fe9ff)!important;stroke-width:1.7;filter:drop-shadow(0 0 5px var(--nc,#7fe9ff))}
+html[data-ui=nebula] .dock button[data-sheet] svg *{stroke:var(--nc,#7fe9ff)!important}
+html[data-ui=nebula] .dock .dkhome{--nc:#8be0ff}
+html[data-ui=nebula] .dock [data-sheet=weather]{--nc:#ffc46b}html[data-ui=nebula] .dock [data-sheet=events]{--nc:#ff7aa8}html[data-ui=nebula] .dock [data-sheet=timers]{--nc:#6fd0ff}html[data-ui=nebula] .dock [data-sheet=news]{--nc:#a78bff}html[data-ui=nebula] .dock [data-sheet=food]{--nc:#ff9a6b}html[data-ui=nebula] .dock [data-sheet=stocks]{--nc:#5dffb0}html[data-ui=nebula] .dock [data-sheet=spot]{--nc:#5dffb0}html[data-ui=nebula] .dock [data-sheet=apps]{--nc:#c3b4ff}html[data-ui=nebula] .dock [data-sheet=radio]{--nc:#ff8a6b}html[data-ui=nebula] .dock [data-sheet=commute]{--nc:#4fe3d6}html[data-ui=nebula] .dock [data-sheet=alarms]{--nc:#7fb0ff}html[data-ui=nebula] .dock [data-sheet=planner]{--nc:#ffc46b}html[data-ui=nebula] .dock [data-sheet=music]{--nc:#ff7aa8}html[data-ui=nebula] .dock [data-sheet=lists]{--nc:#7fe9ff}html[data-ui=nebula] .dock [data-sheet=home]{--nc:#8be0ff}html[data-ui=nebula] .dock [data-sheet=settings]{--nc:#c3b4ff}html[data-ui=nebula] .dock [data-sheet=yt]{--nc:#ff6fb5}
+html[data-ui=nebula]:not([data-open]) .dock .dkhome,html[data-ui=nebula][data-open=weather] .dock [data-sheet=weather],html[data-ui=nebula][data-open=events] .dock [data-sheet=events],html[data-ui=nebula][data-open=timers] .dock [data-sheet=timers],html[data-ui=nebula][data-open=news] .dock [data-sheet=news],html[data-ui=nebula][data-open=food] .dock [data-sheet=food],html[data-ui=nebula][data-open=stocks] .dock [data-sheet=stocks],html[data-ui=nebula][data-open=spot] .dock [data-sheet=spot],html[data-ui=nebula][data-open=apps] .dock [data-sheet=apps],html[data-ui=nebula][data-open=radio] .dock [data-sheet=radio],html[data-ui=nebula][data-open=commute] .dock [data-sheet=commute],html[data-ui=nebula][data-open=alarms] .dock [data-sheet=alarms],html[data-ui=nebula][data-open=planner] .dock [data-sheet=planner],html[data-ui=nebula][data-open=music] .dock [data-sheet=music],html[data-ui=nebula][data-open=lists] .dock [data-sheet=lists],html[data-ui=nebula][data-open=home] .dock [data-sheet=home],html[data-ui=nebula][data-open=settings] .dock [data-sheet=settings]{background:linear-gradient(120deg,var(--nc),#8b6bff)!important;color:#05101c!important;padding:0 20px!important;box-shadow:0 0 28px rgba(80,200,255,.4)!important}
+html[data-ui=nebula]:not([data-open]) .dock .dkhome span,html[data-ui=nebula][data-open] .dock button[data-sheet] span{display:none!important}
+html[data-ui=nebula]:not([data-open]) .dock .dkhome span{display:inline!important}
+html[data-ui=nebula]:not([data-open]) .dock .dkhome svg,html[data-ui=nebula] .dock button.act svg,html[data-ui=nebula] .dock button.act svg *{stroke:#05101c!important;color:#05101c!important;filter:none}
+@media (prefers-reduced-motion:reduce){html[data-ui=nebula] #nbStars{animation:none!important}}
+
+html[data-ui=nebula] .dock button.act{background:linear-gradient(120deg,var(--nc,#7fe9ff),#8b6bff)!important;color:#05101c!important;padding:0 20px!important;box-shadow:0 0 28px rgba(80,200,255,.4)!important}
+html[data-ui=nebula] .dock button.act[data-sheet] span,html[data-ui=nebula] .dock button.act.dkhome span{display:inline!important}
+html[data-ui=nebula] .dock button.act svg,html[data-ui=nebula] .dock button.act svg *{stroke:#05101c!important;color:#05101c!important;filter:none!important}
+html[data-ui=nebula] .dock button{font-size:0!important}
+html[data-ui=nebula] .dock button.act{font-size:15px!important}
 </style>
 </head>
 <body>
 <div id="nowcard" class="nowcard" style="display:none" aria-label="Now playing"><div id="nowbody" class="nowbody" role="button" tabindex="0"><img id="nowart" alt=""><div class="nowtxt"><span class="nowlab">NOW PLAYING</span><b id="nowt"></b><span id="nowa"></span></div></div><button type="button" id="nowpp" class="primary">Pause</button><button type="button" id="nownext">Next</button></div>
 <div id="alarmov" style="display:none"><div class="alb"><div class="small muted" id="alarmlabel"></div><div id="alarmtime"></div><div class="row" style="gap:14px;justify-content:center;margin-top:22px"><button type="button" id="alarmsnooze" class="ghost big">Snooze 9 min</button><button type="button" id="alarmstop" class="primary big">Stop</button></div></div></div>
 <div id="sleepov" style="display:none"><div id="slclock"></div><button type="button" id="sleepstop" class="ghost">Tap to stop</button></div>
-<div class="aurora" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div>
+<canvas id="nbStars" aria-hidden="true"></canvas><div class="aurora" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div>
 <svg class="ribbons" viewBox="0 0 2400 800" preserveAspectRatio="none"><defs><linearGradient id="rg1" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff" stop-opacity="0"/><stop offset=".5" stop-color="#7c5cff" stop-opacity=".55"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient><linearGradient id="rg2" x1="0" x2="1"><stop offset="0" stop-color="#ff4d9d" stop-opacity="0"/><stop offset=".5" stop-color="#ff7ac8" stop-opacity=".4"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></linearGradient></defs>
 <g class="rb r1"><path d="M0 420 C200 300 400 540 600 420 S1000 300 1200 420 S1600 540 1800 420 S2200 300 2400 420" fill="none" stroke="url(#rg1)" stroke-width="3"/><path d="M0 460 C200 340 400 580 600 460 S1000 340 1200 460 S1600 580 1800 460 S2200 340 2400 460" fill="none" stroke="url(#rg1)" stroke-width="2"/><path d="M0 500 C200 380 400 620 600 500 S1000 380 1200 500 S1600 620 1800 500 S2200 380 2400 500" fill="none" stroke="url(#rg2)" stroke-width="2"/></g>
 <g class="rb r2"><path d="M0 250 C300 150 500 360 800 250 S1300 140 1600 250 S2100 360 2400 250" fill="none" stroke="url(#rg2)" stroke-width="2.5"/><path d="M0 290 C300 190 500 400 800 290 S1300 180 1600 290 S2100 400 2400 290" fill="none" stroke="url(#rg1)" stroke-width="1.5"/></g></svg></div>
@@ -1643,7 +1804,7 @@ html[data-ui=aurora] .dock button svg{fill:none}
  <div class="main">
   <section class="stage" id="stage" data-state="idle" data-sleep="0" aria-label="Assistant">
    <div class="botwrap">
-     <div class="halo"></div><div class="scene" id="scene"></div><div class="ripple r1"></div><div class="ripple r2"></div>
+     <canvas id="nbOrb" width="380" height="380" aria-hidden="true"></canvas><div class="halo"></div><div class="scene" id="scene"></div><div class="ripple r1"></div><div class="ripple r2"></div>
      <button class="bot" id="bot" type="button" aria-label="Tap to talk to Motu">
       <svg viewBox="0 0 240 250" aria-hidden="true">
        <defs>
@@ -3442,10 +3603,11 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     for (var i = 0; i < panels.length; i++) { panels[i].style.display = panels[i].id === def[0] ? 'block' : 'none'; }
     $('sheettitle').textContent = def[1];
     $('sheet').className = 'sheet open'; $('scrim').className = 'scrim open';
-    sheetOpen = true; $('sheetbody').scrollTop = 0; document.documentElement.setAttribute('data-open', name);
+    sheetOpen = true; $('sheetbody').scrollTop = 0; document.documentElement.setAttribute('data-open', name); dockAct();
     if (name === 'net') { netWifi(); netPaint(); netSpark(); } if (name === 'home') { haRender(); haRefresh(); } else if (name === 'settings') { devRefresh(); }
   }
-  function closeSheet() { $('sheet').className = 'sheet'; $('scrim').className = 'scrim'; sheetOpen = false; document.documentElement.removeAttribute('data-open'); }
+  function dockAct() { var n = document.documentElement.getAttribute('data-open') || '', bs = document.querySelectorAll('.dock button'), i, on, b; for (i = 0; i < bs.length; i++) { b = bs[i]; on = n ? b.getAttribute('data-sheet') === n : b.id === 'dkhome'; if (on) { b.classList.add('act'); } else { b.classList.remove('act'); } } }
+  function closeSheet() { $('sheet').className = 'sheet'; $('scrim').className = 'scrim'; sheetOpen = false; document.documentElement.removeAttribute('data-open'); dockAct(); }
   function look(x, y) {
     var r = $('bot').getBoundingClientRect();
     var dx = (x - (r.left + r.width / 2)) / Math.max(220, window.innerWidth / 2);
@@ -4872,7 +5034,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     return false;
   }
   function initHome() {
-    var gh = $('gohome'); if (gh) { gh.onclick = goHome; } var dkh = $('dkhome'); if (dkh) { dkh.onclick = function () { if (sheetOpen) { closeSheet(); } else { goHome(); } }; }
+    var gh = $('gohome'); if (gh) { gh.onclick = goHome; } dockAct(); var dkh = $('dkhome'); if (dkh) { dkh.onclick = function () { if (sheetOpen) { closeSheet(); } else { goHome(); } }; }
     document.addEventListener('pointerdown', function () { lastTouch = new Date().getTime(); }, true);
     document.addEventListener('touchstart', function () { lastTouch = new Date().getTime(); }, true);
     $('sheet').addEventListener('pointerdown', function () { if (touring) { endTour(); setBot('idle'); } }, false);
@@ -6139,10 +6301,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   /* ======================= phase 30: soft neumorphic UI ======================= */
   var uiCfg = load('hub.ui', { on: true, mode: '' });
-  function uiLook() { return uiCfg.look || 'aurora'; }
+  function uiLook() { return uiCfg.look || 'nebula'; }
   function uiApply() {
     var de = document.documentElement, lk = uiLook();
-    var mode = lk === 'aurora' ? 'dark' : (uiCfg.mode || ((new Date().getHours() >= 7 && new Date().getHours() < 18) ? 'light' : 'dark'));
+    var mode = (lk === 'aurora' || lk === 'nebula') ? 'dark' : (uiCfg.mode || ((new Date().getHours() >= 7 && new Date().getHours() < 18) ? 'light' : 'dark'));
     if (lk === 'glass') { de.removeAttribute('data-ui'); } else { de.setAttribute('data-ui', lk); }
     de.setAttribute('data-uim', mode);
     var sw = $('uisw'); if (sw) { sw.style.display = (lk === 'soft' || lk === 'plain') ? 'block' : 'none'; sw.setAttribute('data-m', uiCfg.mode || 'auto'); sw.setAttribute('aria-label', 'Appearance: ' + (uiCfg.mode || 'automatic')); }
@@ -6152,16 +6314,17 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     for (i = 0; i < ch.length; i++) { ch[i].className = (ch[i].getAttribute('data-tp') === String(uiCfg.tp || '') ? 'chip on' : 'chip'); }
     var tr = $('lookTime'); if (tr) { tr.style.display = lk === 'garden' ? 'flex' : 'none'; }
     if (typeof gardenUpdate === 'function') { gardenUpdate(); }
+    if (typeof fxApply === 'function' && fxCfg) { fxApply(); }
   }
   function initSoftUi() {
-    if (!uiCfg.v3) { uiCfg.look = 'aurora'; uiCfg.mode = ''; uiCfg.v2 = 1; uiCfg.v3 = 1; save('hub.ui', uiCfg); }
+    if (!uiCfg.v4) { uiCfg.look = 'nebula'; uiCfg.mode = ''; uiCfg.v2 = 1; uiCfg.v3 = 1; uiCfg.v4 = 1; save('hub.ui', uiCfg); }
     var sw = document.createElement('button'); sw.id = 'uisw'; sw.setAttribute('aria-label', 'Light or dark');
     sw.innerHTML = '<i><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></i>';
     document.body.appendChild(sw);
     sw.onclick = function () { if (uiLook() === 'plain') { uiCfg.mode = uiCfg.mode === '' || !uiCfg.mode ? 'light' : (uiCfg.mode === 'light' ? 'dark' : ''); } else { uiCfg.mode = document.documentElement.getAttribute('data-uim') === 'dark' ? 'light' : 'dark'; } save('hub.ui', uiCfg); uiApply(); };
     var ps = $('p-settings');
     if (ps) {
-      var t = document.createElement('div'); t.className = 'card'; t.id = 'lookrow'; t.innerHTML = '<div class="row" style="flex-wrap:wrap;gap:6px"><span class="grow">App look</span><button type="button" class="chip" data-look="aurora">Aurora</button><button type="button" class="chip" data-look="plain">Plain</button><button type="button" class="chip" data-look="soft">Soft</button><button type="button" class="chip" data-look="refined">Refined</button><button type="button" class="chip" data-look="garden">Garden</button><button type="button" class="chip" data-look="glass">Classic glass</button></div><div class="row" id="lookTime" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span class="grow small muted">Garden sky</span><button type="button" class="chip" data-tp="">Live</button><button type="button" class="chip" data-tp="6.5">Dawn</button><button type="button" class="chip" data-tp="12.5">Noon</button><button type="button" class="chip" data-tp="18.5">Dusk</button><button type="button" class="chip" data-tp="22">Night</button></div>';
+      var t = document.createElement('div'); t.className = 'card'; t.id = 'lookrow'; t.innerHTML = '<div class="row" style="flex-wrap:wrap;gap:6px"><span class="grow">App look</span><button type="button" class="chip" data-look="nebula">Nebula</button><button type="button" class="chip" data-look="aurora">Aurora</button><button type="button" class="chip" data-look="plain">Plain</button><button type="button" class="chip" data-look="soft">Soft</button><button type="button" class="chip" data-look="refined">Refined</button><button type="button" class="chip" data-look="garden">Garden</button><button type="button" class="chip" data-look="glass">Classic glass</button></div><div class="row" id="lookTime" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span class="grow small muted">Garden sky</span><button type="button" class="chip" data-tp="">Live</button><button type="button" class="chip" data-tp="6.5">Dawn</button><button type="button" class="chip" data-tp="12.5">Noon</button><button type="button" class="chip" data-tp="18.5">Dusk</button><button type="button" class="chip" data-tp="22">Night</button></div>';
       ps.insertBefore(t, ps.firstChild);
       t.onclick = function (e) { var n = e.target, lk = n.getAttribute && n.getAttribute('data-look'), tp = n.getAttribute && n.getAttribute('data-tp'); if (lk) { uiCfg.look = lk; if (lk === 'refined' && (settings.char || 'girl') !== 'orb') { settings.char = 'orb'; save('hub.settings', settings); try { $('setchar').value = 'orb'; setChar('orb'); } catch (e2) { } } } else if (tp !== null && tp !== undefined) { uiCfg.tp = tp ? parseFloat(tp) : ''; } else { return; } save('hub.ui', uiCfg); uiApply(); };
     }
@@ -6738,6 +6901,105 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     }
     motionStagger(); motionApply();
   }
+
+  /* ======================= phase 59: Nebula engine (starfield + live orb) ======================= */
+  var fxCfg = load('hub.fx', { lvl: 'full' });
+  var nbT = 0, nbLast = 0, nbRun = false, nbSphere = null, nbSphereKey = '', nbPts = [], nbBgDone = '';
+  var NB_PAL = {
+    idle: ['#8ff3ff', '#6a5cff', '#d04dff', 'rgba(120,110,255,.45)'],
+    listening: ['#7dffd0', '#22b8ff', '#7a6bff', 'rgba(60,230,200,.45)'],
+    thinking: ['#e0b8ff', '#9a6bff', '#ff6fb5', 'rgba(190,120,255,.45)'],
+    speaking: ['#ffd29a', '#ff7aa8', '#9b6bff', 'rgba(255,150,120,.45)'],
+    alert: ['#ffe27a', '#ff9a4d', '#ff5d6c', 'rgba(255,180,80,.45)']
+  };
+  function nbRand(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function nbStars() {
+    var cv = $('nbStars'); if (!cv) { return; }
+    var w = Math.round(window.innerWidth * 0.75) + 60, h = Math.round(window.innerHeight * 0.75) + 60, key = w + 'x' + h;
+    if (nbBgDone === key) { return; }
+    nbBgDone = key; cv.width = w; cv.height = h;
+    var x = cv.getContext('2d'), i, g;
+    x.clearRect(0, 0, w, h);
+    for (i = 0; i < Math.round(w * h / 1800); i++) {
+      var px = nbRand(i * 3 + 1) * w, py = nbRand(i * 3 + 2) * h, r = 0.3 + nbRand(i * 3 + 3) * 1.2, a = 0.2 + nbRand(i + 900) * 0.7;
+      x.fillStyle = 'rgba(200,225,255,' + a + ')'; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+    }
+  }
+  function nbMakeSphere(pal) {
+    var c = document.createElement('canvas'); c.width = 380; c.height = 380;
+    var x = c.getContext('2d'), cx = 190, cy = 190, R = 70, g;
+    g = x.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 2.5); g.addColorStop(0, pal[3]); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 380, 380);
+    g = x.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.05, cx, cy, R); g.addColorStop(0, '#e8fbff'); g.addColorStop(0.25, pal[0]); g.addColorStop(0.62, pal[1]); g.addColorStop(1, 'rgba(20,10,80,.9)');
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 6.283); x.fill();
+    return c;
+  }
+  function nbFrame(ts) {
+    if (!nbRun) { return; }
+    window.requestAnimationFrame(nbFrame);
+    var lvl = fxCfg.lvl || 'full', gap = lvl === 'lite' ? 66 : 33;
+    if (ts - nbLast < gap) { return; }
+    nbLast = ts;
+    if (document.hidden || document.documentElement.getAttribute('data-open') || ($('ss') && $('ss').style.display !== 'none')) { return; }
+    nbDraw(ts / 1000);
+  }
+  function nbDraw(t) {
+    var cv = $('nbOrb'); if (!cv) { return; }
+    var x = cv.getContext('2d'), st = ($('stage') && $('stage').getAttribute('data-state')) || 'idle', pal = NB_PAL[st] || NB_PAL.idle, i, a, g;
+    if (nbSphereKey !== st) { nbSphereKey = st; nbSphere = nbMakeSphere(pal); }
+    var cx = 190, cy = 190, R = 70, act = (st === 'listening' || st === 'speaking') ? 1 : (st === 'thinking' ? 0.6 : 0.25);
+    var br = 1 + 0.025 * Math.sin(t * 1.6) + (act > 0.5 ? 0.02 * Math.sin(t * 7) : 0);
+    x.clearRect(0, 0, 380, 380);
+    x.save(); x.translate(cx, cy); x.scale(br, br); x.translate(-cx, -cy);
+    x.drawImage(nbSphere, 0, 0);
+    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 6.283); x.clip(); x.globalCompositeOperation = 'lighter';
+    for (i = 0; i < 26; i++) {
+      a = nbRand(i + 5) * 6.283 + t * (0.15 + nbRand(i + 40) * 0.25) * (i % 2 ? 1 : -1);
+      x.strokeStyle = 'rgba(' + (i % 2 ? '255,255,255' : '160,230,255') + ',' + (0.05 + nbRand(i + 70) * 0.12) + ')'; x.lineWidth = 0.7 + nbRand(i + 90) * 1.6;
+      x.beginPath(); x.ellipse(cx + Math.sin(t * 0.4 + i) * 10, cy + Math.cos(t * 0.5 + i) * 10, R * (0.25 + nbRand(i + 11) * 0.7), R * (0.2 + nbRand(i + 22) * 0.4), nbRand(i + 33) * 3.1 + t * 0.1, a, a + 1 + nbRand(i + 55) * 2); x.stroke();
+    }
+    g = x.createRadialGradient(cx, cy, 0, cx, cy, R * 0.45); g.addColorStop(0, 'rgba(255,255,255,' + (0.4 + 0.15 * Math.sin(t * 2.2)) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 380, 380);
+    x.restore();
+    x.globalCompositeOperation = 'lighter';
+    var rings = [[R * 1.55, R * 0.45, -0.35, 'rgba(120,220,255,.75)', 1.5, 0.5, 4], [R * 1.85, R * 0.6, 0.5, 'rgba(170,130,255,.6)', 1.2, -0.35, 3]], r, rg;
+    for (r = 0; r < rings.length; r++) {
+      rg = rings[r]; x.save(); x.translate(cx, cy); x.rotate(rg[2]); x.strokeStyle = rg[3]; x.lineWidth = rg[4]; x.beginPath(); x.ellipse(0, 0, rg[0], rg[1], 0, 0, 6.283); x.stroke();
+      for (i = 0; i < rg[6]; i++) { a = t * rg[5] + i * 6.283 / rg[6]; x.fillStyle = '#fff'; x.beginPath(); x.arc(rg[0] * Math.cos(a), rg[1] * Math.sin(a), 2.6, 0, 6.283); x.fill(); }
+      x.restore();
+    }
+    x.save(); x.translate(cx, cy); x.rotate(t * 0.04);
+    for (i = 0; i < 90; i++) { a = i / 90 * 6.283; var r1 = R * 1.42, r2 = r1 + (i % 5 ? 5 : 11); x.strokeStyle = 'rgba(140,220,255,' + (i % 5 ? 0.22 : 0.55) + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(r1 * Math.cos(a), r1 * Math.sin(a)); x.lineTo(r2 * Math.cos(a), r2 * Math.sin(a)); x.stroke(); }
+    x.restore();
+    if (act > 0.5 || st === 'thinking') {
+      x.save(); x.translate(cx, cy); x.strokeStyle = pal[0]; x.lineWidth = 2.2; x.beginPath();
+      for (i = 0; i <= 180; i++) { a = i / 180 * 6.283; var rr = R * 1.18 + act * (Math.sin(a * 9 + t * 6) * 6 + Math.sin(a * 23 - t * 9) * 3 + Math.sin(t * 5) * 2); if (i) { x.lineTo(rr * Math.cos(a), rr * Math.sin(a)); } else { x.moveTo(rr * Math.cos(a), rr * Math.sin(a)); } }
+      x.closePath(); x.stroke(); x.restore();
+    }
+    for (i = 0; i < 46; i++) { a = nbRand(i + 200) * 6.283 + t * (0.06 + nbRand(i + 300) * 0.1); var pr = R * (1.1 + nbRand(i + 400) * 1.1); x.fillStyle = 'rgba(180,230,255,' + (0.25 + nbRand(i + 500) * 0.55) + ')'; x.beginPath(); x.arc(cx + pr * Math.cos(a), cy + pr * Math.sin(a) * 0.8, 0.6 + nbRand(i + 600) * 1.2, 0, 6.283); x.fill(); }
+    x.restore(); x.globalCompositeOperation = 'source-over';
+  }
+  function fxApply() {
+    var h = document.documentElement, on = h.getAttribute('data-ui') === 'nebula', lvl = fxCfg.lvl || 'full';
+    h.setAttribute('data-fx', lvl);
+    if (!on) { nbRun = false; return; }
+    nbStars();
+    if (lvl === 'off') { nbRun = false; nbSphereKey = ''; nbDraw(2); return; }
+    if (!nbRun) { nbRun = true; window.requestAnimationFrame(nbFrame); }
+  }
+  window.addEventListener('resize', function () { nbBgDone = ''; fxApply(); });
+  window.setInterval(fxApply, 4000);
+  (function () {
+    var ps = $('p-settings');
+    if (ps && !$('fxrow')) {
+      var c = document.createElement('section'); c.className = 'card'; c.id = 'fxrow'; c.setAttribute('data-cat', 'theme');
+      c.innerHTML = '<h2>Nebula effects</h2><p class="small muted">Live orb and moving stars. Use Lite or Off if the screen ever stutters.</p><div class="row" style="gap:8px"><button type="button" data-fx="full">Full</button><button type="button" data-fx="lite">Lite</button><button type="button" data-fx="off">Off</button></div>';
+      ps.appendChild(c);
+      var bs = c.querySelectorAll('[data-fx]'), k;
+      var mk = function () { var j; for (j = 0; j < bs.length; j++) { bs[j].className = bs[j].getAttribute('data-fx') === (fxCfg.lvl || 'full') ? 'primary' : ''; } };
+      for (k = 0; k < bs.length; k++) { bs[k].onclick = function () { fxCfg.lvl = this.getAttribute('data-fx'); save('hub.fx', fxCfg); fxApply(); mk(); }; }
+      mk();
+    }
+  })();
+  setTimeout(fxApply, 600);
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
