@@ -7000,6 +7000,64 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     }
   })();
   setTimeout(fxApply, 600);
+
+  /* ======================= phase 60: phone remote (LAN, PIN) ======================= */
+  var rmCfg = load('hub.remote', { on: false, pin: '' });
+  function rmNewPin() { var p = '', i; for (i = 0; i < 6; i++) { p += Math.floor(Math.random() * 10); } return p; }
+  if (!rmCfg.pin) { rmCfg.pin = rmNewPin(); save('hub.remote', rmCfg); }
+  function rmApply() { if (NATIVE && NATIVE.remoteConfig) { try { NATIVE.remoteConfig(!!rmCfg.on, rmCfg.pin || ''); } catch (e) { } } }
+  function rmListOut(k) { var a = lists[k] || [], o = [], i; for (i = 0; i < a.length && i < 200; i++) { o.push({ t: a[i].t, done: !!a[i].done }); } return o; }
+  function rmState() {
+    if (!NATIVE || !NATIVE.remoteState) { return; }
+    var tt = $('spwt'), ta = $('spwa') || $('spwartist');
+    var st = { lists: { shopping: rmListOut('shopping'), todo: rmListOut('todo') }, now: { title: (document.documentElement.getAttribute('data-sp') && tt) ? tt.textContent : '', artist: (document.documentElement.getAttribute('data-sp') && ta) ? ta.textContent : '', playing: document.documentElement.getAttribute('data-sp') === 'play' }, look: uiLook() };
+    try { NATIVE.remoteState(JSON.stringify(st)); } catch (e) { }
+  }
+  function rmRun(c) {
+    var k = c.list === 'todo' ? 'todo' : 'shopping', u;
+    if (c.t === 'list') {
+      if (c.op === 'add' && c.text) { listAdd(k, String(c.text).slice(0, 80)); }
+      else if (c.op === 'rm' && lists[k][c.i]) { lists[k].splice(c.i, 1); }
+      else if (c.op === 'tg' && lists[k][c.i]) { lists[k][c.i].done = !lists[k][c.i].done; }
+      else if (c.op === 'clear') { lists[k] = []; }
+      save('hub.lists', lists); renderList(); renderShopTile();
+    } else if (c.t === 'say' && c.text) { reply(String(c.text).slice(0, 200), false, false); }
+    else if (c.t === 'cmd' && c.text) { runCommand(String(c.text).slice(0, 200)); }
+    else if (c.t === 'open' && /^https?:\/\//i.test(c.url || '')) { if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl(String(c.url).slice(0, 600)); } }
+    else if (c.t === 'map' && c.q) {
+      u = c.mode === 'dir' ? 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + enc(String(c.q).slice(0, 200)) : 'https://www.google.com/maps/search/?api=1&query=' + enc(String(c.q).slice(0, 200));
+      if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl(u); }
+    } else if (c.t === 'music') {
+      if (c.op === 'search' && c.q) { spSearchPlay(String(c.q).slice(0, 120)); }
+      else if (c.op === 'pause' || c.op === 'play' || c.op === 'next' || c.op === 'prev') { spTransport(c.op); }
+    } else if (c.t === 'vol' && NATIVE && NATIVE.setVolume) { NATIVE.setVolume(Math.max(0, Math.min(100, c.pct | 0))); }
+    else if (c.t === 'timer' && c.min > 0 && c.min <= 600) { startTimer(Math.round(c.min * 60)); reply('Timer set for ' + c.min + ' minutes.', false, true); }
+    else if (c.t === 'look' && /^(nebula|aurora|plain)$/.test(c.look || '')) { uiCfg.look = c.look; save('hub.ui', uiCfg); uiApply(); }
+  }
+  function rmTick() {
+    if (!rmCfg.on || !NATIVE || !NATIVE.remotePoll) { return; }
+    var j = [], i;
+    try { j = JSON.parse(NATIVE.remotePoll() || '[]'); } catch (e) { j = []; }
+    for (i = 0; i < j.length; i++) { try { rmRun(j[i]); } catch (e2) { } }
+  }
+  var rmN = 0;
+  window.setInterval(function () { rmTick(); rmN++; if (rmCfg.on && rmN % 2 === 0) { rmState(); } }, 1000);
+  setTimeout(rmApply, 1500);
+  (function () {
+    var ps = $('p-settings');
+    if (!ps || $('rmrow')) { return; }
+    var c = document.createElement('section'); c.className = 'card'; c.id = 'rmrow'; c.setAttribute('data-cat', 'device');
+    c.innerHTML = '<h2>Phone remote</h2><p class="small muted">Control lists, music, links and maps from a phone on this Wi-Fi. Off by default.</p><div class="row" style="gap:8px"><button type="button" id="rmon">Turn on</button><button type="button" id="rmpin">New PIN</button></div><div class="small" id="rminfo" style="margin-top:10px;line-height:1.7"></div>';
+    ps.appendChild(c);
+    function show() {
+      $('rmon').textContent = rmCfg.on ? 'Turn off' : 'Turn on'; $('rmon').className = rmCfg.on ? 'primary' : '';
+      var inf = {}; try { inf = JSON.parse(NATIVE.remoteInfo()); } catch (e) { }
+      $('rminfo').innerHTML = rmCfg.on ? ('Open on your phone: <b>http://' + (inf.ip || '(not on Wi-Fi)') + ':' + (inf.port || 8765) + '</b><br>PIN: <b>' + rmCfg.pin + '</b><br>Tip: in the phone browser choose Add to Home screen.') : 'Remote is off.';
+    }
+    $('rmon').onclick = function () { rmCfg.on = !rmCfg.on; save('hub.remote', rmCfg); rmApply(); window.setTimeout(show, 400); };
+    $('rmpin').onclick = function () { rmCfg.pin = rmNewPin(); save('hub.remote', rmCfg); rmApply(); show(); };
+    show(); window.setInterval(function () { if ($('rmrow') && rmCfg.on) { show(); } }, 6000);
+  })();
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };

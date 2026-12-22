@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04050d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><title>Motu Remote</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:radial-gradient(70vw 40vh at 0% 100%,rgba(90,50,200,.35),transparent 70%),radial-gradient(70vw 40vh at 100% 0%,rgba(30,110,230,.28),transparent 70%),#04050d;color:#e8f3ff;font:16px/1.4 system-ui,sans-serif;padding:16px 16px 96px}
+h1{font-size:20px;font-weight:600;margin:6px 0 2px}.m{color:#9fb4d8;font-size:14px}
+.mono{font:12px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#7fd8ff}
+.card{margin-top:14px;padding:16px;border-radius:18px;background:linear-gradient(160deg,rgba(40,60,120,.30),rgba(14,18,44,.6));border:1px solid rgba(150,205,255,.22)}
+input,select{width:100%;height:46px;border-radius:12px;border:1px solid rgba(150,205,255,.25);background:rgba(120,160,255,.08);color:#fff;padding:0 14px;font-size:16px}
+button{height:46px;border-radius:12px;border:1px solid rgba(150,205,255,.28);background:rgba(120,160,255,.1);color:#e8f3ff;font-size:15px;font-weight:600;padding:0 16px}
+button.p{background:linear-gradient(120deg,#35d6ff,#8b6bff);color:#04101c;border:0}
+.row{display:flex;gap:10px;align-items:center}.row>input{flex:1}.g{flex-wrap:wrap}
+.it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(150,205,255,.12)}
+.it:last-child{border:0}.it .t{flex:1}.it.d .t{text-decoration:line-through;color:#7388ad}
+.x{width:38px;height:38px;padding:0;border-radius:50%}
+nav{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:6px;padding:8px;border-radius:999px;background:rgba(14,20,52,.85);border:1px solid rgba(150,205,255,.28);backdrop-filter:blur(12px)}
+nav button{flex:1;border:0;background:transparent;height:44px;border-radius:999px;color:#c8d6f0}
+nav button.on{background:linear-gradient(120deg,#35d6ff,#8b6bff);color:#04101c}
+.hide{display:none}.err{color:#ff8a8a;font-size:14px;margin-top:8px}.ok{color:#5dffb0;font-size:14px;margin-top:8px}
+.np{font-size:20px;font-weight:600}
+input[type=range]{height:30px;padding:0}
+</style></head><body>
+<div id="login"><h1>Motu Remote</h1><div class="m">Enter the PIN shown on the Portal (Settings, Device and updates, Phone remote).</div>
+<div class="card"><input id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN"><div class="row" style="margin-top:12px"><button class="p" id="go" style="flex:1">Connect</button></div><div id="lerr" class="err"></div></div></div>
+<div id="app" class="hide">
+<div class="mono">Motu Remote</div><h1 id="title">List</h1><div class="m" id="sub"></div>
+<section id="p-list"><div class="card"><div class="row g"><button id="ls" class="p" data-l="shopping">Shopping</button><button id="lt" data-l="todo">To-do</button></div>
+<div class="row" style="margin-top:12px"><input id="add" placeholder="Add an item"><button class="p" id="addb">Add</button></div><div id="items" style="margin-top:6px"></div>
+<div class="row" style="margin-top:10px"><button id="clr">Clear all</button></div></div></section>
+<section id="p-music" class="hide"><div class="card"><div class="mono">Now playing</div><div class="np" id="np">Nothing playing</div><div class="m" id="npa"></div>
+<div class="row" style="margin-top:12px"><button data-m="prev" style="flex:1">Prev</button><button class="p" id="pp" data-m="pause" style="flex:1.4">Pause</button><button data-m="next" style="flex:1">Next</button></div></div>
+<div class="card"><div class="row"><input id="q" placeholder="Song, artist or playlist"><button class="p" id="play">Play</button></div>
+<div class="mono" style="margin-top:16px">Volume</div><input type="range" id="vol" min="0" max="100" value="50"></div></section>
+<section id="p-send" class="hide"><div class="card"><div class="mono">Open a link on the Portal</div><div class="row" style="margin-top:10px"><input id="url" inputmode="url" placeholder="https://..."><button class="p" id="openb">Open</button></div>
+<div class="row g" style="margin-top:10px"><button data-u="https://www.doordash.com">DoorDash</button><button data-u="https://www.ubereats.com">Uber Eats</button><button data-u="https://www.youtube.com">YouTube</button></div></div>
+<div class="card"><div class="mono">Map</div><div class="row" style="margin-top:10px"><input id="place" placeholder="Place or address"></div>
+<div class="row g" style="margin-top:10px"><button class="p" id="dir">Directions</button><button id="show">Show on map</button></div></div></section>
+<section id="p-say" class="hide"><div class="card"><div class="mono">Say on the Portal</div><div class="row" style="margin-top:10px"><input id="say" placeholder="Dinner is ready"><button class="p" id="sayb">Speak</button></div></div>
+<div class="card"><div class="mono">Timer</div><div class="row g" style="margin-top:10px"><button data-t="5">5 min</button><button data-t="10">10 min</button><button data-t="20">20 min</button><button data-t="45">45 min</button></div></div>
+<div class="card"><div class="mono">Look</div><div class="row g" style="margin-top:10px"><button data-lk="nebula">Nebula</button><button data-lk="aurora">Aurora</button><button data-lk="plain">Plain</button></div></div>
+<div class="card"><div class="mono">Ask Motu</div><div class="row" style="margin-top:10px"><input id="cmd" placeholder="What's the weather"><button class="p" id="cmdb">Send</button></div></div></section>
+<div id="msg" class="ok"></div>
+<nav><button data-p="list" class="on">List</button><button data-p="music">Music</button><button data-p="send">Send</button><button data-p="say">Say</button></nav></div>
+<script>
+var $=function(i){return document.getElementById(i)},PIN='',st={},cur='shopping',tab='list';
+try{PIN=localStorage.getItem('motu.pin')||''}catch(e){}
+function api(m,p,b,cb){var x=new XMLHttpRequest();x.open(m,p);x.setRequestHeader('X-Pin',PIN);x.timeout=5000;x.onload=function(){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}cb(x.status,j)};x.onerror=x.ontimeout=function(){cb(0,null)};x.send(b?JSON.stringify(b):null)}
+function say(t,bad){var m=$('msg');m.className=bad?'err':'ok';m.textContent=t;clearTimeout(say.t);say.t=setTimeout(function(){m.textContent=''},3500)}
+function cmd(o,t){api('POST','/api/cmd',o,function(s){if(s===200){say(t||'Sent');setTimeout(poll,600)}else if(s===401||s===429){login()}else{say('Portal not reachable',1)}})}
+function login(msg){$('app').className='hide';$('login').className='';$('lerr').textContent=msg||''}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function render(){var L=(st.lists||{})[cur]||[],h='',i;for(i=0;i<L.length;i++){h+='<div class="it'+(L[i].done?' d':'')+'"><button class="x" data-i="'+i+'" data-a="tg">'+(L[i].done?'\u2713':'\u25CB')+'</button><div class="t">'+esc(L[i].t)+'</div><button class="x" data-i="'+i+'" data-a="rm">\u2715</button></div>'}$('items').innerHTML=h||'<div class="m" style="padding:12px 0">Empty</div>';
+$('ls').className=cur==='shopping'?'p':'';$('lt').className=cur==='todo'?'p':'';
+var n=st.now||{};$('np').textContent=n.title||'Nothing playing';$('npa').textContent=n.artist||'';$('pp').textContent=n.playing?'Pause':'Play';$('pp').setAttribute('data-m',n.playing?'pause':'play');
+$('sub').textContent=st.look?('Look: '+st.look):''}
+function poll(){api('GET','/api/state',null,function(s,j){if(s===200){st=j||{};$('login').className='hide';$('app').className='';render()}else if(s===401){login('Wrong PIN')}else if(s===429){login('Too many tries. Wait a minute.')}})}
+$('go').onclick=function(){PIN=$('pin').value.trim();try{localStorage.setItem('motu.pin',PIN)}catch(e){}poll()};
+function tabTo(p){tab=p;['list','music','send','say'].forEach(function(k){$('p-'+k).className=k===p?'':'hide'});var n=document.querySelectorAll('nav button');for(var i=0;i<n.length;i++)n[i].className=n[i].getAttribute('data-p')===p?'on':'';$('title').textContent={list:'Lists',music:'Music',send:'Send to Portal',say:'Say and set'}[p]}
+document.querySelector('nav').onclick=function(e){var p=e.target.getAttribute('data-p');if(p)tabTo(p)};
+$('ls').onclick=$('lt').onclick=function(){cur=this.getAttribute('data-l');render()};
+function addItem(){var v=$('add').value.trim();if(!v)return;cmd({t:'list',op:'add',list:cur,text:v},'Added');$('add').value=''}
+$('addb').onclick=addItem;$('add').onkeydown=function(e){if(e.key==='Enter')addItem()};
+$('items').onclick=function(e){var a=e.target.getAttribute('data-a'),i=e.target.getAttribute('data-i');if(a)cmd({t:'list',op:a,list:cur,i:+i},a==='rm'?'Removed':'Updated')};
+$('clr').onclick=function(){if(confirm('Clear this whole list?'))cmd({t:'list',op:'clear',list:cur},'Cleared')};
+document.querySelector('#p-music').onclick=function(e){var m=e.target.getAttribute('data-m');if(m)cmd({t:'music',op:m},m==='play'?'Playing':'OK')};
+$('play').onclick=function(){var v=$('q').value.trim();if(v)cmd({t:'music',op:'search',q:v},'Playing '+v)};
+$('vol').onchange=function(){cmd({t:'vol',pct:+$('vol').value},'Volume '+$('vol').value+'%')};
+function url(u){if(!/^https?:\/\//i.test(u)){u='https://'+u}cmd({t:'open',url:u},'Opening on Portal')}
+$('openb').onclick=function(){var v=$('url').value.trim();if(v)url(v)};
+document.querySelector('#p-send').onclick=function(e){var u=e.target.getAttribute('data-u');if(u)url(u)};
+$('dir').onclick=function(){var v=$('place').value.trim();if(v)cmd({t:'map',mode:'dir',q:v},'Directions sent')};
+$('show').onclick=function(){var v=$('place').value.trim();if(v)cmd({t:'map',mode:'show',q:v},'Map sent')};
+$('sayb').onclick=function(){var v=$('say').value.trim();if(v){cmd({t:'say',text:v},'Spoken');$('say').value=''}};
+$('cmdb').onclick=function(){var v=$('cmd').value.trim();if(v){cmd({t:'cmd',text:v},'Sent');$('cmd').value=''}};
+document.querySelector('#p-say').onclick=function(e){var t=e.target.getAttribute('data-t'),l=e.target.getAttribute('data-lk');if(t)cmd({t:'timer',min:+t},'Timer started');if(l)cmd({t:'look',look:l},'Look changed')};
+if(PIN){poll()}else{login()}
+setInterval(function(){if(PIN&&!document.hidden&&$('login').className)poll()},3000);
+</script></body></html>

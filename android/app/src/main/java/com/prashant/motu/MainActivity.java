@@ -996,7 +996,35 @@ public class MainActivity extends Activity {
         root.addView(viewerBox, new android.widget.FrameLayout.LayoutParams(-1, -1));
         viewer.loadUrl(url);
     }
+    private RemoteServer remote;
+    private String localIp() {
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> en = java.net.NetworkInterface.getNetworkInterfaces();
+            while (en.hasMoreElements()) {
+                java.util.Enumeration<java.net.InetAddress> ad = en.nextElement().getInetAddresses();
+                while (ad.hasMoreElements()) {
+                    java.net.InetAddress a = ad.nextElement();
+                    if (!a.isLoopbackAddress() && a instanceof java.net.Inet4Address && a.isSiteLocalAddress()) { return a.getHostAddress(); }
+                }
+            }
+        } catch (Exception e) { }
+        return "";
+    }
+
     private class Bridge {
+        @JavascriptInterface
+        public void remoteConfig(boolean on, String pin) {
+            if (remote == null) { remote = new RemoteServer(MainActivity.this); }
+            remote.configure(on, pin);
+        }
+        @JavascriptInterface
+        public void remoteState(String json) { if (remote != null) { remote.setState(json); } }
+        @JavascriptInterface
+        public String remotePoll() { return remote == null ? "[]" : remote.poll(); }
+        @JavascriptInterface
+        public String remoteInfo() {
+            return "{\"ip\":\"" + localIp() + "\",\"port\":" + RemoteServer.PORT + ",\"running\":" + (remote != null && remote.running()) + "}";
+        }
         @JavascriptInterface
         public int setVolume(int pct) {
             AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
