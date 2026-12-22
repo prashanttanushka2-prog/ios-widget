@@ -7186,19 +7186,19 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function nbRand(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   function nbStars() {
     var cv = $('nbStars'); if (!cv) { return; }
-    var w = Math.round(window.innerWidth * 0.75) + 60, h = Math.round(window.innerHeight * 0.75) + 60, key = w + 'x' + h;
+    var w = Math.round(window.innerWidth * 0.75) + 60, h = Math.round(window.innerHeight * 0.75) + 60, q = Math.min(2, window.devicePixelRatio || 1) / 0.75, key = w + 'x' + h + 'x' + q;
     if (nbBgDone === key) { return; }
-    nbBgDone = key; cv.width = w; cv.height = h;
+    nbBgDone = key; cv.width = Math.round(w * q); cv.height = Math.round(h * q);
     var x = cv.getContext('2d'), i, g;
-    x.clearRect(0, 0, w, h);
+    x.setTransform(q, 0, 0, q, 0, 0); x.clearRect(0, 0, w, h);
     for (i = 0; i < Math.round(w * h / 1800); i++) {
       var px = nbRand(i * 3 + 1) * w, py = nbRand(i * 3 + 2) * h, r = 0.3 + nbRand(i * 3 + 3) * 1.2, a = 0.2 + nbRand(i + 900) * 0.7;
       x.fillStyle = 'rgba(200,225,255,' + a + ')'; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
     }
   }
-  function nbMakeSphere(pal, col) {
-    var c = document.createElement('canvas'); c.width = 380; c.height = 380;
-    var x = c.getContext('2d'), cx = 190, cy = 190, R = 70, g;
+  function nbMakeSphere(S, pal, col) {
+    var c = document.createElement('canvas'); c.width = c.height = S;
+    var x = c.getContext('2d'), cx = 190, cy = 190, R = 70, g; x.scale(S / 380, S / 380);
     g = x.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 2.5); g.addColorStop(0, pal[3]); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 380, 380);
     g = x.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.05, cx, cy, R); g.addColorStop(0, col.h); g.addColorStop(0.25, pal[0]); g.addColorStop(0.62, pal[1]); g.addColorStop(1, col.e);
     x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 6.283); x.fill();
@@ -7214,15 +7214,19 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (document.hidden || document.documentElement.getAttribute('data-open') || document.documentElement.getAttribute('data-day') || ($('ss') && $('ss').style.display !== 'none')) { return; }
     nbDraw(ts / 1000);
   }
+  function nbRes() { /* the orb's real size in screen pixels; the older, softer size only when the device struggles */
+    var w = window.innerWidth, h = window.innerHeight, pt = h > w * 1.1, k = Math.min(w / (pt ? 800 : 1280), h / (pt ? 1280 : 800)), n = Math.round((pt ? 480 : 680) * k * (window.devicePixelRatio || 1)); n = Math.max(380, Math.min(1200, n));
+    return fxLvl() === 'lite' || (fxCfg.lo && fxCfg.lvl !== 'full') ? Math.min(560, n) : n;
+  }
   function nbDraw(t) {
-    var big = nbOn(), cv = $(big ? 'nbBig' : 'nbOrb'); if (!cv) { return; }
+    var big = nbOn(), cv = $(big ? 'nbBig' : 'nbOrb'), S = big ? nbRes() : 380; if (!cv) { return; } if (cv.width !== S) { cv.width = cv.height = S; }
     var x = cv.getContext('2d'), st = ($('stage') && $('stage').getAttribute('data-state')) || 'idle', col = NB_COL[nbColNow()], pal = st === 'idle' && col.p ? col.p : (NB_PAL[st] || NB_PAL.idle), i, a, g;
-    if (nbSphereKey !== st + col.n) { nbSphereKey = st + col.n; nbSphere = nbMakeSphere(pal, st === 'idle' ? col : NB_COL.midnight); }
+    if (nbSphereKey !== st + col.n + S) { nbSphereKey = st + col.n + S; nbSphere = nbMakeSphere(S, pal, st === 'idle' ? col : NB_COL.midnight); }
     var cx = 190, cy = 190, R = 70, act = (st === 'listening' || st === 'speaking') ? 1 : (st === 'thinking' ? 0.6 : 0.25);
     var br = 1 + 0.025 * Math.sin(t * 1.6) + (act > 0.5 ? 0.02 * Math.sin(t * 7) : 0);
-    x.setTransform(big ? 560 / 380 : 1, 0, 0, big ? 560 / 380 : 1, 0, 0); x.clearRect(0, 0, 380, 380);
+    x.setTransform(S / 380, 0, 0, S / 380, 0, 0); x.clearRect(0, 0, 380, 380);
     x.save(); x.translate(cx, cy); x.scale(br, br); x.translate(-cx, -cy);
-    x.drawImage(nbSphere, 0, 0);
+    x.drawImage(nbSphere, 0, 0, 380, 380);
     x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 6.283); x.clip(); x.globalCompositeOperation = 'lighter';
     for (i = 0; i < 26; i++) {
       a = nbRand(i + 5) * 6.283 + t * (0.15 + nbRand(i + 40) * 0.25) * (i % 2 ? 1 : -1);
@@ -7272,7 +7276,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       ps.appendChild(c);
       var bs = c.querySelectorAll('[data-fx]'), k;
       var mk = function () { var j; for (j = 0; j < bs.length; j++) { bs[j].className = bs[j].getAttribute('data-fx') === (fxCfg.lvl || 'auto') ? 'primary' : ''; } };
-      for (k = 0; k < bs.length; k++) { bs[k].onclick = function () { fxCfg.lvl = this.getAttribute('data-fx'); fxCfg.v = 1; fxCfg.al = 'full'; save('hub.fx', fxCfg); fxApply(); mk(); }; }
+      for (k = 0; k < bs.length; k++) { bs[k].onclick = function () { fxCfg.lvl = this.getAttribute('data-fx'); fxCfg.v = 1; fxCfg.al = 'full'; fxCfg.lo = 0; save('hub.fx', fxCfg); fxApply(); mk(); }; }
       mk();
     }
   })();
@@ -7639,9 +7643,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (!fpsT) { fpsT = ts; fpsN = 0; return; }
     fpsN++; if (ts - fpsT < 4000) { return; }
     fpsNow = Math.round(fpsN * 1000 / (ts - fpsT)); fpsT = ts; fpsN = 0;
-    if ($('fxfps')) { $('fxfps').textContent = 'Last measured: ' + fpsNow + ' frames a second. Using ' + { full: 'Full', lite: 'Lite', off: 'Off' }[fxLvl()] + '.'; }
+    if ($('fxfps')) { $('fxfps').textContent = 'Last measured: ' + fpsNow + ' frames a second. Using ' + { full: 'Full', lite: 'Lite', off: 'Off' }[fxLvl()] + '. Screen ' + Math.round(window.innerWidth * (window.devicePixelRatio || 1)) + ' by ' + Math.round(window.innerHeight * (window.devicePixelRatio || 1)) + ' pixels, orb ' + nbRes() + '.'; }
     if (fxCfg.lvl !== 'auto') { return; }
     fpsBad = fpsNow < (fxLvl() === 'full' ? 28 : 18) ? fpsBad + 1 : 0;
+    if (fpsBad >= 4 && fxLvl() === 'full' && !fxCfg.lo && nbRes() > 560) { fpsBad = 0; fxCfg.lo = 1; save('hub.fx', fxCfg); return; }
     if (fpsBad >= 4) { fpsBad = 0; fxCfg.al = fxLvl() === 'full' ? 'lite' : 'off'; save('hub.fx', fxCfg); fxApply(); }
   }
 
