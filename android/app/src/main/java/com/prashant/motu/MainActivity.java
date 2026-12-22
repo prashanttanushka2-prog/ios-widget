@@ -1215,7 +1215,7 @@ public class MainActivity extends Activity {
         try {
             if (customView != null) { root.removeView(customView); customView = null; if (customCb != null) { customCb.onCustomViewHidden(); } }
             if (viewerBox != null) { root.removeView(viewerBox); viewerBox = null; }
-            if (viewer != null) { viewer.loadUrl("about:blank"); viewer.destroy(); viewer = null; }
+            if (viewer != null) { viewer.loadUrl("about:blank"); viewer.destroy(); viewer = null; js("window.__motuViewer&&window.__motuViewer(false);"); }
             android.webkit.CookieManager.getInstance().flush();
         } catch (Exception e) { }
     }
@@ -1245,7 +1245,20 @@ public class MainActivity extends Activity {
         ws.setUserAgentString("Mozilla/5.0 (Linux; Android 10; Portal) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
         android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
         cm.setAcceptCookie(true); cm.setAcceptThirdPartyCookies(viewer, true);
-        viewer.setWebViewClient(new WebViewClient());
+        viewer.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                String u = r.getUrl().toString();
+                if (u.startsWith("https://") || u.startsWith("http://")) { return false; }
+                /* "open the app" links: use the web page they carry, never leave a broken-link error on screen */
+                if (u.startsWith("intent:")) { try { String f = Intent.parseUri(u, Intent.URI_INTENT_SCHEME).getStringExtra("browser_fallback_url"); if (f != null && f.startsWith("https://")) { v.loadUrl(f); } } catch (Exception e) { } }
+                return true;
+            }
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                viewer = null; if (viewerBox != null) { root.removeView(viewerBox); viewerBox = null; }
+                try { v.destroy(); } catch (Exception e) { }
+                js("window.__motuViewer&&window.__motuViewer(false);"); return true;
+            }
+        });
         viewer.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest req) { runOnUiThread(new Runnable() { public void run() { try { req.grant(req.getResources()); } catch (Exception e) { } } }); }
             @Override public void onShowCustomView(View v, CustomViewCallback cb) {
@@ -1259,6 +1272,7 @@ public class MainActivity extends Activity {
         });
         viewerBox.addView(viewer, new android.widget.LinearLayout.LayoutParams(-1, 0, 1f));
         root.addView(viewerBox, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        js("window.__motuViewer&&window.__motuViewer(true);");
         viewer.loadUrl(url);
     }
     private RemoteServer remote;

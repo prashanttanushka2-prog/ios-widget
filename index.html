@@ -2001,6 +2001,11 @@ html[data-col=ember]{--n-ink:#fff3ea;--n-mut:#dcbcab;--n-dt:#f0d5c6;--n-c:51,32,
 html[data-col=monsoon]{--n-ink:#eafff9;--n-mut:#9fcdc7;--n-dt:#c8e8e2;--n-c:14,50,54;--n-cs:#113b3f;--n-bt:#1c5053;--n-dk:#0a272a;--n-on:#04211f;--n-in:#061b1e;--n-sc:#0d3034;--n-sb:#1b4c50;--n-bd:#27646a;--n-tl:120,200,190;--n-bg:#030b0c;--n-g1:16,170,140,.22;--n-g2:24,96,170,.22;--n-obg:#030b0c;background:#030b0c!important}
 html[data-col=rose]{--n-ink:#fff0f8;--n-mut:#dfb9d8;--n-dt:#f0d3ea;--n-c:58,28,60;--n-cs:#402043;--n-bt:#5a2f5d;--n-dk:#2c152f;--n-on:#2b0a2a;--n-in:#1e0d21;--n-sc:#331837;--n-sb:#562c59;--n-bd:#6d3c70;--n-tl:220,140,210;--n-bg:#0b050d;--n-g1:226,64,150,.22;--n-g2:110,56,220,.24;--n-obg:#0b050d;background:#0b050d!important}
 html[data-col=graphite]{--n-ink:#f4f6f9;--n-mut:#b0b8c4;--n-dt:#d5dae2;--n-c:33,37,44;--n-cs:#262b33;--n-bt:#383f4a;--n-dk:#191c22;--n-on:#0d1014;--n-in:#121519;--n-sc:#1f2329;--n-sb:#343b45;--n-bd:#4a525e;--n-tl:160,175,195;--n-bg:#050608;--n-g1:120,150,190,.13;--n-g2:90,110,150,.14;--n-obg:#050608;background:#050608!important}
+/* phase 74: Google Maps */
+#p-maps .gmb{flex-wrap:wrap;gap:8px}#p-maps .gmb button{flex:1 1 120px;min-height:50px;font-size:17px}#gmq,#gmn{width:100%;min-height:52px;font-size:19px;box-sizing:border-box;margin-bottom:10px}#gmsv{gap:8px;margin-top:10px}#gmsv #gmn{flex:1;margin:0;width:auto}#gmsv button{min-height:50px;padding:0 24px}#gmmsg:empty{display:none}#p-maps #gmmsg{font-size:16px}.gmg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gmg button{min-height:50px;font-size:17px}
+.gmr{display:flex;align-items:center;gap:10px;min-height:62px}.gmr span{flex:1;min-width:0}.gmr b{display:block;font-size:18px;font-weight:600}.gmr small{display:block;font-size:16px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gmr button{flex:none;min-height:48px;padding:0 20px;font-size:16px}.gmr .gmx{padding:0;width:48px;font-size:22px}
+@media (min-width:700px){html[data-open=maps] #sheet{width:min(720px,94vw)!important;max-width:none!important}}
+html[data-mo] .dock button:not(.act):not(#_){padding:0 11.500px!important}@media (max-width:1150px){html[data-mo][data-dockm] .dock button:not(.act):not(#_){padding:0 5px!important}}html[data-home=neb][data-dockm] .dock{gap:2px!important}html[data-home=neb][data-ui][data-dockm]:not([data-mo]) .dock button:not(.act){padding:0 9px!important}
 </style>
 </head>
 <body>
@@ -3478,7 +3483,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (mp.by && /\b(play|stop|pause|next|skip|radio|spotify|youtube|mute|silence|good night|sleep)\b/i.test(text)) { mp.by = ''; }
     if (sttTest) { sttTest = false; reply('I heard: ' + text + '. Smart listening works (' + sttName() + ').', false); say('voicemsg', 'Heard: ' + text, 'ok'); return; }
     text = fixTimes(text);
-    if (/^(?:show|open)(?: me)?(?: the)? (?:commute|traffic)(?: map)?$|^(?:commute|traffic) map$/.test(normT(text))) { cmOpen(cmDir()); return; }
+    if (/^(?:show|open)(?: me)?(?: the)? (?:commute|traffic)(?: map)?$|^(?:commute|traffic) map$/.test(normT(text)) && cm.key) { cmOpen(cmDir()); return; }
     if (phase23Command(text)) { lastTouch = new Date().getTime(); return; }
     if (convBye(text)) { lastTouch = new Date().getTime(); return; }
     convVoice = convNextVoice; convNextVoice = false;
@@ -4057,7 +4062,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (lastTouch > lastAct) { lastAct = lastTouch; if (ssOn) { stopSS(); } }
     if (ssOn) { renderSS(d); return; }
     var now = new Date().getTime();
-    if (!ssCfg.on || sheetOpen || botState !== 'idle' || pending || $('banner').style.display === 'block') { lastAct = now; return; }
+    if (!ssCfg.on || sheetOpen || viewerOn || botState !== 'idle' || pending || $('banner').style.display === 'block') { lastAct = now; return; }
     if (now - lastAct > ssCfg.mins * 60000) { startSS(); }
   }
 
@@ -5131,7 +5136,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function appCommand(raw) {
     var t = raw.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
-    if (/^(?:close|exit|stop|quit)(?: the)? (?:video|netflix|youtube|you tube|prime video|prime|viewer|app|tv)$/.test(t)) { if (NATIVE && NATIVE.closeViewer) { NATIVE.closeViewer(); } reply('Closed.', false, true); return true; }
+    if (/^(?:close|exit|stop|quit)(?: the)? (?:video|netflix|youtube|you tube|prime video|prime|viewer|app|tv|maps?|google maps?|directions)$/.test(t)) { if (NATIVE && NATIVE.closeViewer) { NATIVE.closeViewer(); } reply('Closed.', false, true); return true; }
     var ym = /^(?:(?:open|launch|start|play|put on)\s+)?(?:(.+?)\s+(?:on|in|using)\s+)?(?:youtube music|you tube music|yt music|youtube musique)(?:\s+(.+))?$/.exec(t);
     if (ym) { var yq = (ym[1] || ym[2] || '').replace(/^\s+|\s+$/g, ''); ytmGo(yq); return true; }
     var m = /^(?:open|launch|start|watch|play|put on|go to)(?: me)? (?:some )?(netflix|youtube|you tube|prime video|prime|amazon prime|amazon video)(?: app)?$/.exec(t);
@@ -6941,7 +6946,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     paint();
   }
   /* ---- skills sheet ---- */
-  var SKILLS = [['Everyday', ['What is the weather', 'Read the news', 'Good morning', 'What time is it', 'Tell me a joke']], ['Music', ['Play ghazal on Spotify', 'Play bhajan radio', 'Pause the music', 'Next song', 'Play Arijit Singh']], ['Reminders and events', ['Remind me to call mom at five thirty', 'What is coming up', 'Open the calendar']], ['Alarms and timers', ['Set a timer for 10 minutes', 'Wake me up at 6:30', 'How much time is left', 'Good night']], ['Lists and habits', ['Add milk to the shopping list', 'Read my shopping list', 'I drank water', 'I read 10 pages', 'Open planner']], ['Home and travel', ['How is traffic to the office', 'Show the commute map', 'Open stocks']], ['Nova', ['Look happy', 'Look sleepy', 'Show me what you can do']]];
+  var SKILLS = [['Everyday', ['What is the weather', 'Read the news', 'Good morning', 'What time is it', 'Tell me a joke']], ['Music', ['Play ghazal on Spotify', 'Play bhajan radio', 'Pause the music', 'Next song', 'Play Arijit Singh']], ['Reminders and events', ['Remind me to call mom at five thirty', 'What is coming up', 'Open the calendar']], ['Alarms and timers', ['Set a timer for 10 minutes', 'Wake me up at 6:30', 'How much time is left', 'Good night']], ['Lists and habits', ['Add milk to the shopping list', 'Read my shopping list', 'I drank water', 'I read 10 pages', 'Open planner']], ['Home and travel', ['How is traffic to the office', 'Show the commute map', 'Directions to San Jose airport', 'Show pharmacies near me', 'Open Google Maps', 'Open stocks']], ['Nova', ['Look happy', 'Look sleepy', 'Show me what you can do']]];
   var IDEAS = ['Focus timer with breaks (Pomodoro) and a quiet "do not disturb" screen', 'Family board: shared notes, chores and a weekly meal plan', 'Kids corner: nap and feeding log, bedtime story and chore stars', 'Morning routine with checklist, weather and traffic read aloud', 'Photo of the day and "on this day" memories from your cloud photos', 'Breathing and meditation timer with calming sky', 'Smart home scenes: Movie night, Good night, Leaving home', 'Bills and subscriptions reminders'];
   function initSkills() {
     var panel = document.createElement('div'); panel.className = 'panel'; panel.id = 'p-skills';
@@ -7207,7 +7212,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function nbFrame(ts) {
     if (!nbRun) { return; }
     window.requestAnimationFrame(nbFrame);
-    fxMeasure(ts, document.hidden || sheetOpen || ssOn);
+    fxMeasure(ts, document.hidden || sheetOpen || ssOn || viewerOn); if (viewerOn) { return; }
     var lvl = fxLvl(), gap = lvl === 'lite' ? 66 : 33;
     if (ts - nbLast < gap) { return; }
     nbLast = ts;
@@ -7307,8 +7312,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     else if (c.t === 'cmd' && c.text) { runCommand(String(c.text).slice(0, 200)); }
     else if (c.t === 'open' && /^https?:\/\//i.test(c.url || '')) { if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl(String(c.url).slice(0, 600)); } }
     else if (c.t === 'map' && c.q) {
-      u = c.mode === 'dir' ? 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + enc(String(c.q).slice(0, 200)) : 'https://www.google.com/maps/search/?api=1&query=' + enc(String(c.q).slice(0, 200));
-      if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl(u); }
+      if (c.mode === 'dir') { gmDir(String(c.q).slice(0, 200)); } else { gmFind(String(c.q).slice(0, 200)); }
     } else if (c.t === 'music') {
       if (c.op === 'search' && c.q) { spSearchPlay(String(c.q).slice(0, 120)); }
       else if (c.op === 'pause' || c.op === 'play' || c.op === 'next' || c.op === 'prev') { spTransport(c.op); }
@@ -8319,6 +8323,63 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     r.addEventListener('click', function (e) { var n = e.target, v; while (n && n !== r && n.tagName !== 'BUTTON') { n = n.parentNode; } if (!n || n === r) { return; } if ((v = n.getAttribute('data-cd'))) { uiCfg.day = v; } else if ((v = n.getAttribute('data-ce'))) { uiCfg.eve = v; } save('hub.ui', uiCfg); nbColApply(); sVals(); });
   }
 
+
+  /* ======================= phase 74: Google Maps ======================= */
+  var gm = load('hub.maps', { saved: [] }), viewerOn = false, GM_NEAR = ['Groceries', 'Restaurants', 'Gas', 'Pharmacy', 'Parks', 'Hospital'], GM = 'https://www.google.com/maps/';
+  window.__motuViewer = function (on) { viewerOn = !!on; lastAct = new Date().getTime(); lastTouch = lastAct; };
+  function gmGo(u) {
+    if (window.navigator.onLine === false) { say('gmmsg', 'No internet right now, so the map cannot open.', true); reply('There is no internet right now.', true, true); return; }
+    if (sheetOpen) { closeSheet(); } if (NATIVE && NATIVE.openViewer) { NATIVE.openViewer(u); } else if (NATIVE && NATIVE.openUrl) { NATIVE.openUrl(u); } else { window.open(u, '_blank'); }
+  }
+  function gmAddr(n) { /* a saved name becomes its address */
+    var t = trim(String(n)).toLowerCase().replace(/^(?:my|the) /, ''), i; if (/^(?:home|house)$/.test(t)) { return cm.home || null; } if (/^(?:work|office)$/.test(t)) { return cm.work || null; }
+    for (i = 0; i < gm.saved.length; i++) { if (gm.saved[i].n.toLowerCase() === t) { return gm.saved[i].a; } } return n;
+  }
+  function gmDir(q) {
+    var a = gmAddr(q), from; if (!a) { reply('Add that address first, in Settings under Commute.', true, true); return false; } from = a === cm.home ? cm.work : cm.home;
+    gmGo(GM + 'dir/?api=1&travelmode=driving' + (from ? '&origin=' + enc(from) : '') + '&destination=' + enc(a)); return true;
+  }
+  function gmFind(q) { gmGo(GM + 'search/?api=1&query=' + enc(gmAddr(q) || q)); }
+  function gmNear(k) { gmGo(GM + 'search/?api=1&query=' + enc((k === 'Gas' ? 'Gas stations' : k) + ' near ' + (cm.home || place.name))); }
+  function gmTraffic() { var c = cm.hl || place; gmGo(GM + '@?api=1&map_action=map&center=' + c.lat + ',' + c.lon + '&zoom=12&layer=traffic'); }
+  function gmPaint() {
+    var h = '', i, L = [{ n: 'Home', a: cm.home, k: 'home' }, { n: 'Office', a: cm.work, k: 'office' }]; if (!$('gmlist')) { return; }
+    for (i = 0; i < gm.saved.length; i++) { L.push({ n: gm.saved[i].n, a: gm.saved[i].a, i: i }); }
+    for (i = 0; i < L.length; i++) { h += '<div class="gmr"><span><b>' + escT(L[i].n) + '</b><small>' + (L[i].a ? escT(L[i].a) : 'No address yet') + '</small></span>' + (L[i].a ? '<button type="button" data-gd="' + escT(L[i].k || L[i].n) + '">Directions</button>' : '<button type="button" data-gs="1">Add address</button>') + (L[i].i === undefined ? '' : '<button type="button" class="gmx" data-gx="' + L[i].i + '" aria-label="Remove ' + escT(L[i].n) + '">&times;</button>') + '</div>'; }
+    $('gmlist').innerHTML = h;
+  }
+  function gmCommand(raw) {
+    var t = trim(normT(raw)), m; if (!t) { return false; }
+    if (/^(?:open|show|launch)(?: me)?(?: the| my)? ?(?:google )?maps?$|^google maps?$/.test(t)) { reply('Opening Google Maps.', false, true); gmTraffic(); return true; }
+    if (/^(?:show|open)(?: me)?(?: the)? (?:traffic|live traffic)(?: map)?$|^traffic map$|^(?:show |open )?google traffic$/.test(t)) { reply('Here is the traffic.', false, true); gmTraffic(); return true; }
+    m = /^(?:(?:show|find|give|get)(?: me)? )?(?:the )?(?:directions?|route) (?:to|for) (.+)$/.exec(t) || /^(?:navigate|take me|drive) (?:to )?(home|(?:the )?office)$/.exec(t) || /^(?:navigate|take me|drive) to (.+)$/.exec(t) || /^how (?:do|can) (?:i|we) (?:get|go|drive) to (.+)$/.exec(t);
+    if (m && !/^(?:sleep|bed|know|be|make|do|settings|spotify)\b/.test(m[1])) { m = m[1].replace(/ (?:on|in|with) (?:google )?maps?$/, ''); if (gmDir(m)) { reply('Directions to ' + m + '.', false, true); } return true; }
+    m = /^(?:(?:show|find|search|search for|look for|where is|where are)(?: me)?(?: the| a| some| any)? )?(.+?) (?:near me|nearby|near by|near us|around here|close by)$/.exec(t);
+    if (m && !/^(?:what|how|is|are|will|when|who|why|does|do|play|add|remind|set|tell)\b|weather|news|traffic/.test(m[1])) { m = m[1].replace(/^(?:nearest|closest) /, ''); reply('Looking for ' + m + ' nearby.', false, true); gmNear(m); return true; }
+    m = /^(?:show|find|search|search for|look up)(?: me)? (.+?) (?:on|in) (?:the |google )?maps?$/.exec(t); if (m) { reply('Showing ' + m[1] + ' on the map.', false, true); gmFind(m[1]); return true; } return false;
+  }
+  (function () {
+    var p = document.createElement('div'), i, d = '', nav = document.querySelector('.dock'), b = document.createElement('button'); p.className = 'panel'; p.id = 'p-maps';
+    for (i = 0; i < GM_NEAR.length; i++) { d += '<button type="button" data-gn="' + GM_NEAR[i] + '">' + GM_NEAR[i] + '</button>'; }
+    p.innerHTML = '<section class="card" aria-label="Search Google Maps"><input type="text" id="gmq" placeholder="Place or address" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Place or address"><div class="row gmb"><button type="button" class="primary" data-ga="dir">Directions</button><button type="button" data-ga="find">Show on map</button><button type="button" data-ga="save">Save place</button><button type="button" data-ga="traffic">Live traffic</button></div><div id="gmsv" style="display:none"><input type="text" id="gmn" placeholder="Name, e.g. School" autocorrect="off" spellcheck="false" aria-label="Name for this place"><button type="button" class="primary" data-ga="savego">Save</button></div><p id="gmmsg" class="small muted"></p></section><section class="card" aria-label="My places"><h2>My places</h2><div id="gmlist"></div></section><section class="card" aria-label="Nearby"><h2>Nearby</h2><div class="gmg">' + d + '</div></section>';
+    $('p-planner').parentNode.appendChild(p); SHEETS.maps = ['p-maps', 'Google Maps'];
+    b.type = 'button'; b.setAttribute('data-sheet', 'maps'); b.setAttribute('aria-label', 'Maps'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.500s7-6.200 7-11.500a7 7 0 0 0-14 0c0 5.300 7 11.500 7 11.500z"/><circle cx="12" cy="10" r="2.500"/></svg><span>Maps</span>';
+    nav.insertBefore(b, nav.querySelector('[data-sheet=commute]').nextSibling); b.onclick = function () { openSheet('maps'); };
+    var _os = openSheet; openSheet = function (n) { if (n === 'maps') { gmPaint(); say('gmmsg', '', ''); $('gmsv').style.display = 'none'; } _os(n); };
+    p.addEventListener('click', function (e) {
+      var n = e.target, v, q = trim($('gmq').value); while (n && n !== p && n.tagName !== 'BUTTON') { n = n.parentNode; } if (!n || n === p) { return; }
+      if ((v = n.getAttribute('data-gn'))) { gmNear(v); } else if ((v = n.getAttribute('data-gd'))) { gmDir(v); } else if (n.getAttribute('data-gs')) { openSheet('settings'); setShow('places'); }
+      else if ((v = n.getAttribute('data-gx')) !== null) { gm.saved.splice(+v, 1); save('hub.maps', gm); gmPaint(); }
+      else if ((v = n.getAttribute('data-ga'))) {
+        if (v === 'traffic') { gmTraffic(); return; } if (!q) { say('gmmsg', 'Type a place or address first.', true); $('gmq').focus(); return; } say('gmmsg', '', '');
+        if (v === 'dir') { gmDir(q); } else if (v === 'find') { gmFind(q); } else if (v === 'save') { $('gmsv').style.display = 'flex'; $('gmn').focus(); }
+        else if (v === 'savego') { var nm = trim($('gmn').value).slice(0, 30); if (!nm) { say('gmmsg', 'Give it a name.', true); return; } gm.saved.push({ n: nm, a: q.slice(0, 160) }); save('hub.maps', gm); $('gmn').value = ''; $('gmq').value = ''; $('gmsv').style.display = 'none'; say('gmmsg', nm + ' saved.', 'ok'); gmPaint(); }
+      }
+    });
+    $('gmq').onkeydown = function (e) { if (e.keyCode === 13 && trim(this.value)) { this.blur(); gmFind(trim(this.value)); } };
+    var _pm = phase23Command; phase23Command = function (t) { return (!alarmRing && gmCommand(t)) || _pm(t); };
+  })();
+
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };
@@ -8449,7 +8510,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* Brain: structured tool choice from whichever key is on the device.
      Anthropic keeps its existing path; Groq/OpenAI keys now also work as
      the brain, so a Groq-only setup can answer and act. */
-  var BRAIN_SYS = 'You are Motu, a friendly assistant on a family home display. Reply with ONLY a JSON object, no markdown: {"say":"one or two short spoken sentences","command":""}. If the person wants an action, set command to exactly one of: "play <query> on spotify", "play <query> radio", "pause the music", "next song", "stop", "set a timer for <N> minutes", "wake me at <H:MM am>", "add <item> to the shopping list", "what is on my shopping list", "how is traffic to work", "how is traffic to home", "show the news", "what is the weather", "good night", "play rain sounds", "photo frame", "open settings". Fix speech-recognition mistakes (gazal means ghazal, bhajan, Arijit Singh). For questions, command is "" and say is the answer. Keep it kid-friendly. If unsure, say so briefly.';
+  var BRAIN_SYS = 'You are Motu, a friendly assistant on a family home display. Reply with ONLY a JSON object, no markdown: {"say":"one or two short spoken sentences","command":""}. If the person wants an action, set command to exactly one of: "play <query> on spotify", "play <query> radio", "pause the music", "next song", "stop", "set a timer for <N> minutes", "wake me at <H:MM am>", "add <item> to the shopping list", "what is on my shopping list", "how is traffic to work", "how is traffic to home", "show the news", "what is the weather", "good night", "play rain sounds", "photo frame", "open settings", "directions to <place>", "show <kind of place> near me". Fix speech-recognition mistakes (gazal means ghazal, bhajan, Arijit Singh). For questions, command is "" and say is the answer. Keep it kid-friendly. If unsure, say so briefly.';
   var _askNova0 = askNova, _askReady0 = askReady;
   askReady = function () { return !!ask.key || !!(scfg && scfg.groq) || !!(vcfg && vcfg.key); };
   askNova = function (q) {
@@ -8469,7 +8530,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       }
       var cmd = String(out.command || '').replace(/^\s+|\s+$/g, '');
       reply(String(out.say).replace(/[*_#`]/g, ''), false, !!cmd);
-      if (cmd && /^(play .+|pause the music|next song|stop|set a timer for \d+ minutes|wake me at .+|add .+ to the shopping list|what is on my shopping list|how is traffic to (work|home)|show the news|what is the weather|good night|play rain sounds|photo frame|open settings)$/i.test(cmd)) {
+      if (cmd && /^(play .+|pause the music|next song|stop|set a timer for \d+ minutes|wake me at .+|add .+ to the shopping list|what is on my shopping list|how is traffic to (work|home)|show the news|what is the weather|good night|play rain sounds|photo frame|open settings|directions to .+|show .+ near me)$/i.test(cmd)) {
         window.setTimeout(function () { runCommand(cmd); }, 600);
       }
     });
