@@ -1787,6 +1787,13 @@ html[data-ui=nebula] .dock button.act{font-size:15px!important}
 html[data-dockm=always] #dockhandle,html[data-dockm=hidden] #dockhandle{display:none!important}
 html[data-dockm=always] .dock{transform:translateX(-50%)!important;opacity:1!important;pointer-events:auto!important}
 @media (min-width:700px){html[data-dockm=always] .app{padding-bottom:17vh!important}}
+html[data-dockm=always] #volfab{bottom:calc(104px + env(safe-area-inset-bottom))!important}
+html[data-dockm=always][data-ui=nebula] .dock button{padding:0 10px!important}
+html[data-dockm=always][data-ui=nebula] .dock button.act{padding:0 18px!important}
+html[data-dockm=always] .dock{max-width:calc(100vw - 24px)!important;overflow-x:auto}
+
+@media (max-width:1150px){html[data-dockm=always][data-ui=nebula] .dock{gap:3px!important;padding:8px 10px!important}html[data-dockm=always][data-ui=nebula] .dock button{padding:0 7px!important}html[data-dockm=always][data-ui=nebula] .dock button.act{padding:0 14px!important}}
+
 </style>
 </head>
 <body>
