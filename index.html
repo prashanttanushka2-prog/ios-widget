@@ -1784,6 +1784,9 @@ html[data-ui=nebula] .dock button.act[data-sheet] span,html[data-ui=nebula] .doc
 html[data-ui=nebula] .dock button.act svg,html[data-ui=nebula] .dock button.act svg *{stroke:#05101c!important;color:#05101c!important;filter:none!important}
 html[data-ui=nebula] .dock button{font-size:0!important}
 html[data-ui=nebula] .dock button.act{font-size:15px!important}
+html[data-dockm=always] #dockhandle,html[data-dockm=hidden] #dockhandle{display:none!important}
+html[data-dockm=always] .dock{transform:translateX(-50%)!important;opacity:1!important;pointer-events:auto!important}
+@media (min-width:700px){html[data-dockm=always] .app{padding-bottom:17vh!important}}
 </style>
 </head>
 <body>
@@ -6220,13 +6223,24 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   /* ======================= phase 28: dock autohide, music pause, groq-only ======================= */
   var dockT = 0, dockUp = true;
+  var dmCfg = load('hub.dockmode', { m: 'auto' });
+  function dockMode() { return dmCfg.m === 'always' || dmCfg.m === 'hidden' ? dmCfg.m : 'auto'; }
+  function dockModeApply() {
+    var h = document.documentElement, m = dockMode();
+    h.setAttribute('data-dockm', m);
+    if (dockT) { window.clearTimeout(dockT); dockT = 0; }
+    if (m === 'always') { h.classList.remove('dockhide'); dockUp = true; }
+    else if (m === 'hidden') { h.classList.add('dockhide'); dockUp = false; }
+    else { dockShow(); }
+  }
   function dockShow(keep) {
     var d = document.querySelector('.dock'); if (!d) { return; }
     document.documentElement.classList.remove('dockhide'); dockUp = true;
     if (dockT) { window.clearTimeout(dockT); dockT = 0; }
-    if (!keep) { dockT = window.setTimeout(dockHide, 5000); }
+    if (!keep && dockMode() !== 'always') { dockT = window.setTimeout(dockHide, 5000); }
   }
   function dockHide() {
+    if (dockMode() === 'always') { return; }
     if (sheetOpen) { dockT = window.setTimeout(dockHide, 3000); return; }
     document.documentElement.classList.add('dockhide'); dockUp = false;
   }
@@ -6241,7 +6255,18 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     document.addEventListener('mousedown', st, true); document.addEventListener('mousemove', function (e) { if (e.buttons) { mv(e); } }, true);
     d.addEventListener('click', function () { if (dockT) { window.clearTimeout(dockT); } dockT = window.setTimeout(dockHide, 5000); });
     d.addEventListener('touchstart', function () { if (dockT) { window.clearTimeout(dockT); dockT = 0; } }, true);
-    window.setTimeout(dockHide, 6000);
+    window.setTimeout(function () { if (dockMode() === 'always') { dockModeApply(); } else if (dockMode() === 'hidden') { dockModeApply(); } else { dockHide(); } }, 6000);
+    dockModeApply();
+    var ps = $('p-settings');
+    if (ps && !$('dmrow')) {
+      var c = document.createElement('section'); c.className = 'card'; c.id = 'dmrow'; c.setAttribute('data-cat', 'dock');
+      c.innerHTML = '<h2>Menu bar on the home screen</h2><p class="small muted">Always show keeps the menu visible. Auto-hide tucks it away after a few seconds. Hidden shows it only when you swipe up from the bottom.</p><div class="row" style="gap:8px"><button type="button" data-dm="always">Always show</button><button type="button" data-dm="auto">Auto-hide</button><button type="button" data-dm="hidden">Hidden</button></div>';
+      ps.appendChild(c);
+      var bs = c.querySelectorAll('[data-dm]'), k;
+      var mk = function () { var j; for (j = 0; j < bs.length; j++) { bs[j].className = bs[j].getAttribute('data-dm') === dockMode() ? 'primary' : ''; } };
+      for (k = 0; k < bs.length; k++) { bs[k].onclick = function () { dmCfg.m = this.getAttribute('data-dm'); save('hub.dockmode', dmCfg); dockModeApply(); mk(); }; }
+      mk();
+    }
   }
   /* ---- pause music during a Nova session ---- */
   var mp = { by: '', at: 0 };
