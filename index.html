@@ -3328,7 +3328,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         return;
       }
       case 'error': reply(c.message, true); return;
-      default: if (askReady()) { askNova(text); } else { reply('Sorry, I did not understand that. Say "ask Nova" with a question after adding an Anthropic key in Settings, or open "What can I say?".', true); }
+      default: if (convFollow) { convEnd(); setBot('idle'); setBubble('Okay.', false); } else if (askReady()) { askNova(text); } else { reply('Sorry, I did not understand that. Say "ask Nova" with a question after adding an Anthropic key in Settings, or open "What can I say?".', true); }
     }
   }
 
@@ -3367,11 +3367,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         var txt = e.results[i][0].transcript, fin = !!e.results[i].isFinal;
         if (!WAKE_STRICT(txt)) { continue; }
         if (botState === 'speaking' || botState === 'alert' || new Date().getTime() < quietUntil ) { continue; }
-        if (fin) { fireWake(txt); } else {
-          wakeBuf = txt;
-          if (wakeDeb) { window.clearTimeout(wakeDeb); }
-          wakeDeb = window.setTimeout(function () { if (wakeBuf) { fireWake(wakeBuf); } }, 1300);
-        }
+        if (fin) { fireWake(txt); } /* never act on half-heard text */
       }
     };
     r.onerror = function (e) {
@@ -3403,7 +3399,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     try { window.speechSynthesis.cancel(); } catch (e0) { }
     rec = new SR();
     rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    var finalText = '', handled = false;
+    var finalText = '', handled = false, auto = autoMic; autoMic = false;
     rec.onstart = function () { setListening(true); $('heard').textContent = 'Listening...'; $('heard').className = 'muted'; setBubble('I am listening...', false); };
     rec.onresult = function (e) {
       var txt = '', fin = false;
@@ -3421,13 +3417,13 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         'audio-capture': 'No microphone found.',
         'network': 'Voice needs an internet connection.'
       };
-      if (e.error === 'no-speech' && wasConv) { setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); }
+      if (e.error === 'no-speech' && (wasConv || auto)) { setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); }
       else if (e.error !== 'aborted') { reply((msgs[e.error] || 'Voice input failed (' + e.error + '). You can type the command instead.') + ((e.error === 'service-not-allowed' && window.MotuNative && window.MotuNative.info) ? ' [' + window.MotuNative.info() + ']' : ''), true, true); }
     };
     rec.onend = function () {
       setListening(false);
       if (settings.wake) { window.setTimeout(startWake, 700); }
-      if (finalText && !handled) { handled = true; convNextVoice = true; runCommand(finalText); }
+      if (finalText && !handled) { handled = true; convNextVoice = true; convFollow = auto && lisCfg.follow === 'always' && convTurns > 0; runCommand(finalText); convFollow = false; }
       else if (!handled && !finalText) { convEnd(); $('heard').textContent = 'Tap the mic and say a command.'; $('heard').className = 'muted'; }
     };
     try { rec.start(); } catch (e3) { setListening(false); reply('Could not start the microphone. Try again.', true, true); }
@@ -3485,9 +3481,16 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (botState === 'thinking') { x = 9; y = -8; }
     $('eyes').setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
   }
+  var wakeMutedNow = false;
+  function wakeMuteSync(state) {
+    var on = state === 'speaking' || state === 'alert';
+    if (on === wakeMutedNow) { return; }
+    wakeMutedNow = on;
+    try { if (window.MotuNative && window.MotuNative.wakeMute) { window.MotuNative.wakeMute(on); } } catch (e) { }
+  }
   function setBot(state) {
     if ((botState === 'speaking' || botState === 'alert') && state !== botState) { quietUntil = new Date().getTime() + 1800; }
-    botState = state;
+    botState = state; wakeMuteSync(state);
     $('stage').setAttribute('data-state', state); if (state === 'listening' || state === 'thinking' || state === 'speaking' || state === 'alert') { bubShow(10000); }
     if (mouthTimer) { window.clearInterval(mouthTimer); mouthTimer = null; }
     if (state === 'speaking' || state === 'alert') {
@@ -4978,7 +4981,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     function alive(my) { return touring && my === tourGen && tk === speechToken; }
     function finish() {
       touring = false; tourSkipFn = null; stopScroll(); setBot('idle'); lastTouch = new Date().getTime();
-      if (!only) { spotAskUntil = new Date().getTime() + 120000; window.setTimeout(function () { if (screenMode === 'hub') { startListening(); } }, 500); }
+      if (!only) { spotAskUntil = new Date().getTime() + 120000; if (lisCfg.follow !== 'off') { window.setTimeout(function () { if (screenMode === 'hub') { autoMic = true; startListening(); } }, 500); } }
     }
     function tourNews(st, my) {
       setBubble('Getting the headlines...', false); setBot('thinking');
@@ -5392,20 +5395,36 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   var convUntil = 0, convTurns = 0, convVoice = false, convNextVoice = false, convEndedAt = 0;
   var GREETS = ['Yes? I am listening.', 'Hi there! What can I do for you?', 'I am all ears. What do you need?', 'Hello! How can I help?'], greetIdx = 0;
   var ONE_WORD_OK = /^(?:stop|pause|next|previous|play|resume|yes|no|okay|ok|louder|quieter|skip|cancel|help|weather|news|time|music|radio|thanks|bye|goodbye|briefing|spotify|youtube|netflix)$/;
-  function convActive() { return convVoice && new Date().getTime() < convUntil && convTurns < 6; }
+  var lisCfg = load('hub.listen', { mode: 'balanced', follow: 'ask' }), lastSaid = '', autoMic = false, convFollow = false;
+  function followOk() { return lisCfg.follow === 'always' || (lisCfg.follow !== 'off' && /\?\s*$/.test(lastSaid)); }
+  function convActive() { return convVoice && new Date().getTime() < convUntil && convTurns < 4; }
   function convOn() { convUntil = new Date().getTime() + 12000; }
   function convEnd() { convUntil = 0; convTurns = 0; convVoice = false; convEndedAt = new Date().getTime(); if (!listening && !touring && botState === 'listening') { setBot('idle'); } }
-  function convGreet() { convTurns = 0; convVoice = true; convOn(); greetIdx = (greetIdx + 1) % GREETS.length; reply(GREETS[greetIdx], false, false); }
-  function afterSpeech() {
-    if (convActive() && !touring && !listening && !!SR) { window.setTimeout(function () { if (convActive() && !touring && !listening && botState !== 'speaking') { startListening(); } }, 800); }
+  /* a short tone and an open mic: quicker than a spoken greeting, and quiet if it was a mistake */
+  function convGreet() { convTurns = 0; convVoice = true; convOn(); setBubble('Yes?', false); softTone(); window.setTimeout(function () { if (!listening) { autoMic = true; startListening(); } }, 260); }
+  function softTone() {
+    if (!actx) { return; }
+    try {
+      var t = actx.currentTime, k, o, g, f = [660, 880];
+      for (k = 0; k < 2; k++) {
+        o = actx.createOscillator(); g = actx.createGain(); o.type = 'sine'; o.frequency.value = f[k];
+        g.gain.setValueAtTime(0.0001, t + k * 0.08); g.gain.linearRampToValueAtTime(0.09, t + k * 0.08 + 0.015); g.gain.linearRampToValueAtTime(0.0001, t + k * 0.08 + 0.1);
+        o.connect(g); g.connect(actx.destination); o.start(t + k * 0.08); o.stop(t + k * 0.08 + 0.12);
+      }
+    } catch (e) { }
   }
-  speak = function (text) { voiceSay(text, function () { if (botState === 'speaking') { setBot('idle'); } afterSpeech(); }); };
+  function afterSpeech() {
+    if (!followOk()) { if (convVoice && !listening) { convEnd(); } return; }
+    if (convVoice) { convOn(); }
+    if (convActive() && !touring && !listening && !!SR) { window.setTimeout(function () { if (convActive() && !touring && !listening && botState !== 'speaking') { autoMic = true; startListening(); } }, 800); }
+  }
+  speak = function (text) { lastSaid = String(text || ''); voiceSay(text, function () { if (botState === 'speaking') { setBot('idle'); } afterSpeech(); }); };
   var BYE_RE = /^(?:thanks|thank you|thank you motu|thanks motu|that is all|thats all|bye|bye bye|goodbye|never mind|nevermind|nothing|no thanks|no thank you|ok thanks|okay thanks|okay bye|ok bye|stop listening)$/;
   function convBye(raw) {
     var t = normT(raw).replace(/'/g, '');
     if (!BYE_RE.test(t)) { return false; }
     convEnd();
-    reply('You are welcome. Just say Hi Motu when you need me.', false, false);
+    reply('You are welcome.', false, false);
     return true;
   }
 
@@ -5449,7 +5468,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
 
   /* ======================= phase 19: listening watchdog, events pill ======================= */
-  var listenSince = 0;
+  var listenSince = 0, wkHold = 0;
   var setListening19 = setListening;
   setListening = function (on) {
     setListening19(on);
@@ -5466,7 +5485,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       listening = false; convEnd(); setBot('idle');
       var rp = $('reply'); if (rp && /listening/i.test(rp.textContent)) { setBubble('Say \u201CHi Motu\u201D when you need me.', false); }
       if (settings.wake) { window.setTimeout(startWake, 700); }
-    } else if (!listening && botState === 'listening') { setBot('idle'); }
+    } else if (!listening && botState === 'listening' && now > wkHold) { setBot('idle'); }
   }, 1500);
   updateNextPill = function () {
     var p = $('nextpill'); if (!p) { return; }
@@ -7090,6 +7109,46 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('rmpin').onclick = function () { rmCfg.pin = rmNewPin(); save('hub.remote', rmCfg); rmApply(); show(); };
     show(); window.setInterval(function () { if ($('rmrow') && rmCfg.on) { show(); } }, 6000);
   })();
+
+  /* ======================= phase 61: listening controls + wake log ======================= */
+  var wkLog = load('hub.wakelog', { a: [] }).a || [], wkEngine = '';
+  function wkSave() { save('hub.wakelog', { a: wkLog }); }
+  function lisApply() { try { if (window.MotuNative && window.MotuNative.wakeMode) { window.MotuNative.wakeMode(lisCfg.mode || 'balanced'); } } catch (e) { } }
+  window.__motuWakeHit = function () { wakeSS(); lastTouch = new Date().getTime(); musicPause(); if (botState !== 'speaking') { wkHold = new Date().getTime() + 9000; setBot('listening'); } };
+  window.__motuWakeLog = function (kind, text) {
+    if (kind === 'engine') { wkEngine = text; lisShow(); return; }
+    wkLog.unshift({ at: new Date().getTime(), k: kind, t: String(text).slice(0, 80) });
+    if (wkLog.length > 25) { wkLog.length = 25; }
+    wkSave(); lisShow();
+  };
+  function lisShow() {
+    var box = $('wklog'), st = $('wkstat'), i, d, x, row, eng = 'fallback'; if (!box) { return; }
+    try { eng = window.MotuNative && window.MotuNative.wakeEngine ? window.MotuNative.wakeEngine() : 'none'; } catch (e) { }
+    st.textContent = eng === 'device' ? 'The wake word runs on this device.' : eng === 'picovoice' ? 'The wake word runs on this device (Picovoice).' : eng === 'none' ? 'Update the Motu app to get the on-device wake word.' : 'Using the older listener. ' + (wkEngine && wkEngine !== 'ok' ? wkEngine : '');
+    box.innerHTML = '';
+    if (!wkLog.length) { box.textContent = 'Nothing yet. Each time Motu wakes, or decides not to, it is noted here.'; return; }
+    for (i = 0; i < wkLog.length && i < 12; i++) {
+      x = wkLog[i]; d = new Date(x.at); row = document.createElement('div');
+      row.textContent = time12(pad(d.getHours()) + ':' + pad(d.getMinutes())) + '  ' + (x.k === 'woke' ? 'Woke up' + (x.t === 'clear' ? ' (clear match)' : x.t === 'checked' ? ' (after a second check)' : ' (easy mode)') : 'Ignored: ' + x.t);
+      box.appendChild(row);
+    }
+  }
+  function lisInit() {
+    var ps = $('p-settings'); if (!ps || $('lisrow')) { return; }
+    var c = document.createElement('section'); c.className = 'card'; c.id = 'lisrow'; c.setAttribute('data-cat', 'voice');
+    c.innerHTML = '<h2>Listening</h2><p class="small muted" id="wkstat"></p>' +
+      '<p class="small" style="margin-top:12px">How easily Motu wakes</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lm="strict">Strict</button><button type="button" data-lm="balanced">Balanced</button><button type="button" data-lm="easy">Easy</button></div>' +
+      '<p class="small muted" style="margin-top:6px">Strict: fewest false wakes. Balanced: unclear calls get a second check, which sends about 3 seconds of audio to your speech service. Easy: wakes on anything close.</p>' +
+      '<p class="small" style="margin-top:12px">Keep listening after a reply</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lf="off">Never</button><button type="button" data-lf="ask">Only if Motu asks</button><button type="button" data-lf="always">Always</button></div>' +
+      '<p class="small" style="margin-top:12px">Recent wake-ups</p><div class="small muted" id="wklog" style="line-height:1.8"></div><div class="row" style="margin-top:8px"><button type="button" id="wkclr">Clear</button></div>';
+    ps.insertBefore(c, ps.firstChild);
+    var bs = c.querySelectorAll('[data-lm],[data-lf]'), k;
+    function mk() { var j, b; for (j = 0; j < bs.length; j++) { b = bs[j]; b.className = b.getAttribute('data-lm') === lisCfg.mode || b.getAttribute('data-lf') === lisCfg.follow ? 'primary' : ''; } }
+    for (k = 0; k < bs.length; k++) { bs[k].onclick = function () { if (this.getAttribute('data-lm')) { lisCfg.mode = this.getAttribute('data-lm'); } else { lisCfg.follow = this.getAttribute('data-lf'); } save('hub.listen', lisCfg); lisApply(); mk(); }; }
+    $('wkclr').onclick = function () { wkLog = []; wkSave(); lisShow(); };
+    mk(); lisShow();
+  }
+  lisApply(); lisInit(); window.setTimeout(lisShow, 5000);
   /* ======================= wire up ======================= */
   $('mic').onclick = startListening;
   $('cmdform').onsubmit = function (e) { e.preventDefault(); unlockAudio(); var v = $('cmdin').value; $('cmdin').value = ''; runCommand(v); $('cmdin').blur(); return false; };

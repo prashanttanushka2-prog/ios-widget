@@ -30,6 +30,19 @@ jobs:
             mv vosk-model-small-en-us-0.15 android/app/src/main/assets/model-en-us
           fi
           uuidgen > android/app/src/main/assets/model-en-us/uuid
+      - name: Fetch on-device wake word engine
+        run: |
+          set -e
+          B=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          mkdir -p android/app/libs
+          curl -fsSL --retry 3 -o android/app/libs/sherpa-onnx.aar $B/v1.12.40/sherpa-onnx-1.12.40.aar
+          curl -fsSL --retry 3 -o kws.tar.bz2 $B/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2
+          echo "a7699d6a2e638a38791b2459cb0099c7577e6e5fca6b8ae916742c872a618b82  android/app/libs/sherpa-onnx.aar" | sha256sum -c
+          echo "f170013b4716e41b62b9bfd809687c207cef798ef9bc6534d524e17af9b6561a  kws.tar.bz2" | sha256sum -c
+          tar xjf kws.tar.bz2
+          D=sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
+          M=epoch-12-avg-2-chunk-16-left-64
+          cp $D/encoder-$M.int8.onnx $D/decoder-$M.onnx $D/joiner-$M.int8.onnx $D/tokens.txt android/app/src/main/assets/kws/
       - name: Restore signing key
         env:
           KS: ${{ secrets.MOTU_KEYSTORE_B64 }}

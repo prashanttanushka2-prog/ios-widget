@@ -3,7 +3,7 @@ def buildNum = (project.findProperty('buildNum') ?: '1') as int
 android {
     namespace 'com.prashant.motu'
     compileSdk 34
-    defaultConfig { applicationId 'com.prashant.motu'; minSdk 24; targetSdk 34; versionCode buildNum; versionName "1.${buildNum}" }
+    defaultConfig { applicationId 'com.prashant.motu'; minSdk 24; targetSdk 34; versionCode buildNum; versionName "1.${buildNum}"; ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     def ksFile = file('../motu.jks')
     signingConfigs {
@@ -19,4 +19,6 @@ dependencies {
     implementation 'net.java.dev.jna:jna:5.13.0@aar'
     implementation 'com.alphacephei:vosk-android:0.3.47'
     implementation 'ai.picovoice:porcupine-android:3.+'
+    implementation files('libs/sherpa-onnx.aar')
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
 }

@@ -395,19 +395,41 @@ public class MainActivity extends Activity {
 
     private String cloudTranscribe(byte[] wav) { return cloudTranscribe(wav, null); }
 
-    private String cloudTranscribe(byte[] wav, String pr) {
+    private String cloudTranscribe(byte[] wav, String pr) { return cloudTranscribe(wav, pr, 20000); }
+
+    /** Whisper invents text for noise. Drop results it was itself unsure about. */
+    private String confident(String json) {
+        try {
+            JSONObject o = new JSONObject(json);
+            org.json.JSONArray sg = o.optJSONArray("segments");
+            if (sg == null || sg.length() == 0) { return o.optString("text", "").trim(); }
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < sg.length(); i++) {
+                JSONObject g = sg.getJSONObject(i);
+                double ns = g.optDouble("no_speech_prob", 0), lp = g.optDouble("avg_logprob", 0), cr = g.optDouble("compression_ratio", 1);
+                if ((ns > 0.6 && lp < -0.6) || lp < -1.3 || cr > 2.6) { continue; }
+                sb.append(g.optString("text", ""));
+            }
+            String t = sb.toString().trim();
+            String n = t.toLowerCase(Locale.US).replaceAll("[^a-z ]+", "").trim();
+            if (n.equals("you") || n.equals("thanks for watching") || n.equals("thank you for watching") || n.startsWith("subtitles by")) { return ""; }
+            return t;
+        } catch (Exception e) { return json.trim(); }
+    }
+
+    private String cloudTranscribe(byte[] wav, String pr, int readMs) {
         if ("google".equals(cloudProv)) { return googleTranscribe(wav); }
         java.net.HttpURLConnection c = null;
         try {
             String bd = "----motu" + System.currentTimeMillis();
             boolean gq = "groq".equals(cloudProv);
             c = (java.net.HttpURLConnection) new java.net.URL(gq ? "https://api.groq.com/openai/v1/audio/transcriptions" : "https://api.openai.com/v1/audio/transcriptions").openConnection();
-            c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(8000); c.setReadTimeout(20000);
+            c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(Math.min(8000, readMs)); c.setReadTimeout(readMs);
             c.setRequestProperty("Authorization", "Bearer " + cloudKey);
             c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + bd);
             java.io.OutputStream o = c.getOutputStream();
-            String prompt = pr != null ? pr : "Voice commands for a home assistant called Motu. Examples: Hi Motu. Play ghazal on Spotify. Play bhajan radio. Play Arijit Singh. Play Jagjit Singh ghazals. Play Kesariya. Play Tum Hi Ho. Hindi songs, Bollywood, Punjabi songs. Tanushka, Adishakti, Prashant. Remind me to call mom tomorrow at five thirty pm. Set an alarm for six thirty. Set a timer for ten minutes. Add milk to the shopping list. How is traffic to work? Good night.";
-            String[][] f = {{"model", gq ? "whisper-large-v3-turbo" : "whisper-1"}, {"response_format", "text"}, {"temperature", "0"}, {"prompt", prompt}};
+            String prompt = pr != null ? pr : "Motu, Spotify, YouTube, ghazal, bhajan, Bollywood, Punjabi, Arijit Singh, Jagjit Singh, Lata Mangeshkar, Kishore Kumar, Tanushka, Adishakti, Prashant.";
+            String[][] f = {{"model", gq ? "whisper-large-v3-turbo" : "whisper-1"}, {"response_format", "verbose_json"}, {"temperature", "0"}, {"prompt", prompt}};
             for (String[] kv : f) { o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"" + kv[0] + "\"\r\n\r\n" + kv[1] + "\r\n").getBytes("UTF-8")); }
             o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes());
             o.write(wav); o.write(("\r\n--" + bd + "--\r\n").getBytes()); o.flush(); o.close();
@@ -415,7 +437,7 @@ public class MainActivity extends Activity {
             java.io.InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
             java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r;
             while (in != null && (r = in.read(buf)) > 0) { bo.write(buf, 0, r); }
-            if (code >= 200 && code < 300) { return bo.toString("UTF-8").trim(); }
+            if (code >= 200 && code < 300) { return confident(bo.toString("UTF-8")); }
             String body = bo.toString("UTF-8"); String em = "";
             try { em = new JSONObject(body).getJSONObject("error").optString("message", ""); } catch (Exception e2) { }
             cloudErr = "HTTP " + code + (em.length() > 0 ? ": " + em : "");
@@ -492,6 +514,143 @@ public class MainActivity extends Activity {
             wakeBlockedUntil = cal.getTimeInMillis(); return false;
         }
         wakeReqs++; wakeSecs += secs; return true;
+    }
+
+    /* ===== on-device wake word (WakeSpotter) ===== */
+    private WakeSpotter spotter = null;
+    private volatile boolean spotBad = false, wakeMuted = false;
+    private volatile long wakeMuteUntil = 0;
+    private volatile String wakeMode = "balanced";
+    private volatile double ambient = 0;
+    private final java.util.ArrayDeque<Long> verifyTimes = new java.util.ArrayDeque<Long>();
+
+    private void wakeLog(String kind, String text) { js("window.__motuWakeLog&&window.__motuWakeLog(" + JSONObject.quote(kind) + "," + JSONObject.quote(text == null ? "" : text) + ");"); }
+
+    /** At most 40 second-opinion requests an hour, so the free quota is kept for real commands. */
+    private boolean mayVerify() {
+        long now = System.currentTimeMillis();
+        if (cloudKey.length() == 0 || cloudNoNet() || now < wakeBlockedUntil) { return false; }
+        while (!verifyTimes.isEmpty() && now - verifyTimes.peekFirst() > 3600000L) { verifyTimes.removeFirst(); }
+        if (verifyTimes.size() >= 40) { return false; }
+        verifyTimes.addLast(now); return true;
+    }
+
+    private static byte[] pcmBytes(java.util.List<short[]> l) {
+        int n = 0; for (short[] a : l) { n += a.length; }
+        byte[] o = new byte[n * 2]; int k = 0;
+        for (short[] a : l) { for (short v : a) { o[k++] = (byte) (v & 0xff); o[k++] = (byte) ((v >> 8) & 0xff); } }
+        return o;
+    }
+    private static float[] pcmFloats(java.util.List<short[]> l) {
+        int n = 0; for (short[] a : l) { n += a.length; }
+        float[] o = new float[n]; int k = 0;
+        for (short[] a : l) { for (short v : a) { o[k++] = v / 32768f; } }
+        return o;
+    }
+    private static double rmsOf(short[] a) { double s = 0; for (short v : a) { s += (double) v * v; } return a.length == 0 ? 0 : Math.sqrt(s / a.length); }
+    private static short[] readChunk(android.media.AudioRecord ar) {
+        short[] b = new short[1600]; int k = 0;
+        while (k < b.length) { int n = ar.read(b, k, b.length - k); if (n <= 0) { return null; } k += n; }
+        return b;
+    }
+
+    private void spotWake() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { listen(); return; }
+        cloudRun = true;
+        final int gen = ++cloudGen;
+        new Thread(new Runnable() { public void run() {
+            cloudTh = Thread.currentThread();
+            android.media.AudioRecord ar = null;
+            boolean fail = false;
+            try {
+                waitMic();
+                if (gen != cloudGen) { micBusy = false; return; }
+                if (spotter == null) {
+                    /* a native crash cannot be caught, so after two unfinished starts fall back to the old listener */
+                    android.content.SharedPreferences sp = getSharedPreferences("motu_wake", MODE_PRIVATE);
+                    String ver = "t" + getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                    int tries = sp.getInt(ver, 0);
+                    if (tries >= 2) { spotBad = true; wakeLog("engine", "On-device wake word is off after a failed start"); throw new RuntimeException("spotter"); }
+                    sp.edit().clear().putInt(ver, tries + 1).commit();
+                    try { WakeSpotter ws = new WakeSpotter(getAssets()); ws.feed(new float[16000]); ws.confirm(new float[16000]); spotter = ws; sp.edit().clear().commit(); }
+                    catch (Throwable t) { spotBad = true; sp.edit().clear().commit(); wakeLog("engine", "On-device wake word could not start: " + t); throw new RuntimeException("spotter"); }
+                }
+                spotter.reset();
+                int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
+                /* 4 s buffer: nothing the person says is lost while a clip is being checked */
+                ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 128000));
+                if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) { throw new RuntimeException("audio"); }
+                ar.startRecording();
+                if (gen == cloudGen) { js("window.__motuSR.onstart();"); wakeLog("engine", "ok"); }
+                java.util.LinkedList<short[]> ring = new java.util.LinkedList<short[]>();
+                boolean wasMuted = false; long coolUntil = 0; int bad = 0;
+                while (cloudRun && running && gen == cloudGen) {
+                    short[] c = readChunk(ar);
+                    if (c == null) { if (++bad > 20) { throw new RuntimeException("audio"); } Thread.sleep(50); continue; }
+                    bad = 0;
+                    long now = System.currentTimeMillis();
+                    if (wakeMuted || now < wakeMuteUntil) { wasMuted = true; continue; }
+                    if (wasMuted) { wasMuted = false; ring.clear(); spotter.reset(); }
+                    double r = rmsOf(c); ambient = ambient <= 0 ? r : (r < ambient ? ambient * 0.9 + r * 0.1 : ambient * 0.985 + r * 0.015);
+                    ring.add(c); if (ring.size() > 28) { ring.removeFirst(); }
+                    String hit = spotter.feed(pcmFloats(java.util.Collections.singletonList(c)));
+                    if (hit.length() == 0 || now < coolUntil) { continue; }
+                    coolUntil = now + 1500;
+                    java.util.LinkedList<short[]> after = new java.util.LinkedList<short[]>();
+                    for (int i = 0; i < 3 && cloudRun && gen == cloudGen; i++) { short[] d = readChunk(ar); if (d != null) { ring.add(d); after.add(d); } }
+                    if (!cloudRun || !running || gen != cloudGen) { break; }
+                    boolean ok = spotter.confirm(pcmFloats(ring)); String how = "clear";
+                    if (!ok && "easy".equals(wakeMode)) { ok = true; how = "easy"; }
+                    if (!ok && "balanced".equals(wakeMode) && mayVerify()) {
+                        String t = cloudTranscribe(wavOf(pcmBytes(ring)), "A quiet conversation at home.", 2500);
+                        if (t == null && (cloudErr.contains("429") || cloudErr.contains("401") || cloudErr.contains("403"))) { wakeBlockedUntil = System.currentTimeMillis() + 20 * 60000; }
+                        ok = WakeSpotter.soundsLikeMotu(t); how = ok ? "checked" : (t == null ? "check failed" : t);
+                    } else if (!ok) { how = "not clear enough"; }
+                    if (!cloudRun || !running || gen != cloudGen) { break; }
+                    if (wakeMuted) { continue; }
+                    if (!ok) { wakeLog("ignored", how); ring.clear(); spotter.reset(); continue; }
+                    wakeLog("woke", how);
+                    js("window.__motuWakeHit&&window.__motuWakeHit();");
+                    String cmd = cloudKey.length() > 0 && !cloudNoNet() ? sameBreath(ar, after, gen) : "";
+                    if (!cloudRun || !running || gen != cloudGen) { break; }
+                    emitText(WakeSpotter.greeting(hit) + (cmd.length() > 0 ? " " + cmd : ""), true);
+                    ring.clear(); spotter.reset(); coolUntil = System.currentTimeMillis() + 1500;
+                }
+            } catch (Throwable e) { fail = true; }
+            try { if (ar != null) { try { ar.stop(); } catch (Exception e3) { } ar.release(); } } catch (Exception e2) { }
+            micBusy = false;
+            if (fail && gen == cloudGen) { cloudRun = false; h.postDelayed(new Runnable() { public void run() { if (running) { startWakeEngine(); } } }, 1500); }
+        } }).start();
+    }
+
+    /** "Hi Motu play some ghazals" in one go: if the person keeps talking, take that as the command. */
+    private String sameBreath(android.media.AudioRecord ar, java.util.List<short[]> after, int gen) {
+        java.util.LinkedList<short[]> clip = new java.util.LinkedList<short[]>(after);
+        double thr = Math.min(3000, Math.max(500, ambient * 2.2));
+        int loud = 0, quiet = 0, total = 0;
+        for (short[] a : after) { if (rmsOf(a) > thr) { loud++; } }
+        if (loud < 3) { loud = 0; }
+        while (cloudRun && running && gen == cloudGen && total < 100) {
+            short[] c = readChunk(ar); if (c == null) { break; }
+            total++; clip.add(c);
+            if (rmsOf(c) > thr) { loud++; quiet = 0; } else { quiet++; }
+            if (loud < 4 && total >= 9) { return ""; }
+            if (loud >= 4 && quiet >= 10) { break; }
+        }
+        if (loud < 4 || !cloudRun || gen != cloudGen) { return ""; }
+        String t = cloudTranscribe(wavOf(pcmBytes(clip)), null, 8000);
+        if (t == null) { return ""; }
+        t = t.trim();
+        /* the tail of the wake phrase can leak in */
+        t = t.replaceFirst("(?i)^(?:(?:hi|hey|hello)[ ,]+)?(?:motu|moto|matu|to|too|two|tu)[ ,.!]+", "").trim();
+        return t.length() < 3 ? "" : t;
+    }
+
+    private void startWakeEngine() {
+        if (startPv()) { return; }
+        if (!spotBad) { spotWake(); return; }
+        if (cloudKey.length() > 0 && !cloudNoNet() && System.currentTimeMillis() > wakeBlockedUntil) { cloudWake(); return; }
+        listen();
     }
 
     private void cloudWake() {
@@ -576,7 +735,7 @@ public class MainActivity extends Activity {
                 short[] chunk = new short[1600];
                 java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
                 java.util.LinkedList<byte[]> pre = new java.util.LinkedList<byte[]>();
-                long t0 = System.currentTimeMillis(), lastVoice = 0, startVoice = 0; double floor = 0; int cal = 0; boolean speech = false;
+                long t0 = System.currentTimeMillis(), lastVoice = 0, startVoice = 0; double floor = 0; int cal = 0, loud = 0, voiced = 0; boolean speech = false;
                 while (cloudRun && running && mygen == cloudGen) {
                     int n = ar.read(chunk, 0, chunk.length); if (n <= 0) { continue; }
                     double sum = 0; for (int i = 0; i < n; i++) { sum += (double) chunk[i] * chunk[i]; }
@@ -584,21 +743,23 @@ public class MainActivity extends Activity {
                     byte[] bytes = new byte[n * 2]; for (int i = 0; i < n; i++) { bytes[i * 2] = (byte) (chunk[i] & 0xff); bytes[i * 2 + 1] = (byte) ((chunk[i] >> 8) & 0xff); }
                     long now = System.currentTimeMillis();
                     if (cal < 3) { floor = Math.max(floor, rms); cal++; pre.add(bytes); continue; }
-                    double thr = Math.max(500, floor * 2.2);
+                    double base = ambient > 0 ? Math.min(floor, ambient * 1.5) : floor;
+                    double thr = Math.min(3500, Math.max(500, base * 2.2));
                     if (!speech) {
                         pre.add(bytes); if (pre.size() > 4) { pre.removeFirst(); }
-                        if (rms > thr) { speech = true; startVoice = now; lastVoice = now; for (byte[] b : pre) { pcm.write(b, 0, b.length); } pre.clear(); }
+                        loud = rms > thr ? loud + 1 : 0;
+                        if (loud >= 2) { speech = true; voiced = 2; startVoice = now; lastVoice = now; for (byte[] b : pre) { pcm.write(b, 0, b.length); } pre.clear(); }
                         else if (now - t0 > 8000) { break; }
                     } else {
                         pcm.write(bytes, 0, bytes.length);
-                        if (rms > thr * 0.8) { lastVoice = now; }
-                        if (now - lastVoice > 1600 || now - startVoice > 15000) { break; }
+                        if (rms > thr * 0.8) { lastVoice = now; voiced++; }
+                        if (now - lastVoice > 1300 || now - startVoice > 15000) { break; }
                     }
                 }
                 try { ar.stop(); } catch (Exception e) { }
                 ar.release(); ar = null; micBusy = false;
                 if (!cloudRun || !running || mygen != cloudGen) { return; }
-                if (!speech || pcm.size() < 6400) { cloudRun = false; running = false; js("window.__motuSR.onerror('no-speech');window.__motuSR.onend();"); return; }
+                if (!speech || voiced < 3 || pcm.size() < 6400) { cloudRun = false; running = false; js("window.__motuSR.onerror('no-speech');window.__motuSR.onend();"); return; }
                 js("var hh=document.getElementById('heard');if(hh){hh.textContent='Thinking...';}");
                 String txt = cloudTranscribe(wavOf(pcm.toByteArray()));
                 if (!cloudRun) { return; }
@@ -1088,8 +1249,7 @@ public class MainActivity extends Activity {
                 lang = (l == null || l.length() == 0) ? "en-US" : l;
                 cont = c; running = true;
                 if (!c && cloudKey.length() > 0 && !cloudNoNet()) { cloudListen(); return; }
-                if (c && startPv()) { return; }
-                if (c && cloudKey.length() > 0 && !cloudNoNet() && System.currentTimeMillis() > wakeBlockedUntil) { cloudWake(); return; }
+                if (c) { startWakeEngine(); return; }
                 listen();
             } });
         }
@@ -1318,6 +1478,12 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void setWakeKey(String k) { pvKey = k == null ? "" : k.trim(); pvBad = false; }
+        @JavascriptInterface
+        public void wakeMode(String m) { wakeMode = "strict".equals(m) || "easy".equals(m) ? m : "balanced"; }
+        @JavascriptInterface
+        public void wakeMute(boolean on) { wakeMuted = on; if (!on) { wakeMuteUntil = System.currentTimeMillis() + 500; } }
+        @JavascriptInterface
+        public String wakeEngine() { return pvMgr != null ? "picovoice" : (spotBad ? "fallback" : "device"); }
         @JavascriptInterface
         public boolean hasWakeFile() { return hasPvFile(); }
         @JavascriptInterface

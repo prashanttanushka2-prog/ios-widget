@@ -1,2 +1,5 @@
 android/motu.jks
 *.jks
+android/app/libs/
+android/app/src/main/assets/kws/*.onnx
+android/app/src/main/assets/kws/tokens.txt
