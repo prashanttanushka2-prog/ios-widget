@@ -2006,6 +2006,11 @@ html[data-col=graphite]{--n-ink:#f4f6f9;--n-mut:#b0b8c4;--n-dt:#d5dae2;--n-c:33,
 .gmr{display:flex;align-items:center;gap:10px;min-height:62px}.gmr span{flex:1;min-width:0}.gmr b{display:block;font-size:18px;font-weight:600}.gmr small{display:block;font-size:16px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gmr button{flex:none;min-height:48px;padding:0 20px;font-size:16px}.gmr .gmx{padding:0;width:48px;font-size:22px}
 @media (min-width:700px){html[data-open=maps] #sheet{width:min(720px,94vw)!important;max-width:none!important}}
 html[data-mo] .dock button:not(.act):not(#_){padding:0 11.500px!important}@media (max-width:1150px){html[data-mo][data-dockm] .dock button:not(.act):not(#_){padding:0 5px!important}}html[data-home=neb][data-dockm] .dock{gap:2px!important}html[data-home=neb][data-ui][data-dockm]:not([data-mo]) .dock button:not(.act){padding:0 9px!important}
+/* phase 75: Spotify search while playing, drive time card */
+.nmb svg.ln{fill:none!important;stroke-width:2.400}html[data-mo] #neb #nbm.on .nart{width:148px;height:148px}#neb #nbm.on #nbmp{gap:16px}#neb .nmb{gap:6px}#neb #nbm.on .nmb button{padding:0 12px}
+#neb #nbback{display:none;position:absolute;right:20px;top:10px;height:44px;padding:0 16px;font-size:18px;background:var(--n-bt,#2a3270)!important}#neb #nbm{position:relative}#neb #nbm.srch #nbback{display:block}#neb #nbm.srch .nsr{margin-top:20px}
+#neb #nbr{display:flex;align-items:stretch;padding:0!important;gap:0}#nbr .rm{position:relative;width:190px;height:192px;flex:none;overflow:hidden;background:var(--n-in,#0c1130) center/cover}#nbr .rm img{position:absolute}#nbr .rt{flex:1;min-width:0;padding:14px 18px;display:block}#nbr strong{display:block;font-size:50px;font-weight:300;line-height:1.05;letter-spacing:-.02em}#nbr strong i{font-style:normal;font-size:24px;letter-spacing:0}#nbr em{display:block;font-style:normal;font-size:20px;font-weight:500}#nbr .ok{color:#5fe3a5}#nbr .mid{color:#ffd98a}#nbr .bad{color:#ff8f8f}#nbr small{display:block;font-size:17px;color:var(--n-mut,#aab4dc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nbr u{display:block;text-decoration:none;font-size:20px;line-height:1.25;margin:10px 0 6px}
+#p-settings #rcrow.open>.rct{display:grid}.rct{display:grid;grid-template-columns:150px 1fr auto 1fr;gap:10px;align-items:center;font-size:17px;margin-top:10px}.rct input{min-height:48px;font-size:17px;min-width:0;width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -4062,7 +4067,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (lastTouch > lastAct) { lastAct = lastTouch; if (ssOn) { stopSS(); } }
     if (ssOn) { renderSS(d); return; }
     var now = new Date().getTime();
-    if (!ssCfg.on || sheetOpen || viewerOn || botState !== 'idle' || pending || $('banner').style.display === 'block') { lastAct = now; return; }
+    if (!ssCfg.on || sheetOpen || viewerOn || rcDir() || botState !== 'idle' || pending || $('banner').style.display === 'block') { lastAct = now; return; }
     if (now - lastAct > ssCfg.mins * 60000) { startSS(); }
   }
 
@@ -6291,9 +6296,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function mercX(lon, z) { return 256 * Math.pow(2, z) * (lon + 180) / 360; }
   function mercY(lat, z) { var s = Math.sin(lat * Math.PI / 180); return 256 * Math.pow(2, z) * (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)); }
-  function cmDrawMap(rt) {
-    var box = $('cmmap'); box.innerHTML = '';
-    var W = box.clientWidth || 600, H = 300, pts = rt.pts, i, minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
+  function cmDrawMap(rt, bx, hh, sty) {
+    var box = bx || $('cmmap'); box.innerHTML = '';
+    var W = box.clientWidth || 600, H = hh || 300, pts = rt.pts, i, minLa = 90, maxLa = -90, minLo = 180, maxLo = -180;
     box.style.height = H + 'px';
     for (i = 0; i < pts.length; i++) { var p = pts[i]; if (p.latitude < minLa) { minLa = p.latitude; } if (p.latitude > maxLa) { maxLa = p.latitude; } if (p.longitude < minLo) { minLo = p.longitude; } if (p.longitude > maxLo) { maxLo = p.longitude; } }
     var z = 16;
@@ -6303,9 +6308,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     for (tx = t0x; tx <= t1x; tx++) {
       for (ty = t0y; ty <= t1y; ty++) {
         if (ty < 0 || ty >= n) { continue; }
-        var wx = ((tx % n) + n) % n, base = 'https://api.tomtom.com/map/1/tile/basic/main/' + z + '/' + wx + '/' + ty + '.png?key=' + encodeURIComponent(cm.key) + '&view=Unified';
-        var im = document.createElement('img'); im.src = base; im.alt = ''; im.className = 'cmtile'; im.style.left = Math.round(tx * 256 - ox) + 'px'; im.style.top = Math.round(ty * 256 - oy) + 'px'; box.appendChild(im);
-        var tr = document.createElement('img'); tr.src = 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/' + z + '/' + wx + '/' + ty + '.png?key=' + encodeURIComponent(cm.key) + '&tileSize=256'; tr.alt = ''; tr.className = 'cmtile cmflow'; tr.style.left = im.style.left; tr.style.top = im.style.top; box.appendChild(tr);
+        var wx = ((tx % n) + n) % n, base = 'https://api.tomtom.com/map/1/tile/basic/' + (sty || 'main') + '/' + z + '/' + wx + '/' + ty + '.png?key=' + encodeURIComponent(cm.key) + '&view=Unified';
+        var im = document.createElement('img'); im.src = base; im.alt = ''; im.className = 'cmtile'; im.onerror = function () { this.style.display = 'none'; }; im.style.left = Math.round(tx * 256 - ox) + 'px'; im.style.top = Math.round(ty * 256 - oy) + 'px'; box.appendChild(im);
+        var tr = document.createElement('img'); tr.src = 'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/' + z + '/' + wx + '/' + ty + '.png?key=' + encodeURIComponent(cm.key) + '&tileSize=256'; tr.alt = ''; tr.className = 'cmtile cmflow'; tr.onerror = function () { this.style.display = 'none'; }; tr.style.left = im.style.left; tr.style.top = im.style.top; box.appendChild(tr);
       }
     }
     var d = '', step = Math.max(1, Math.floor(pts.length / 400));
@@ -8046,6 +8051,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function obFit() { var o = $('orbit'), w = window.innerWidth, h = window.innerHeight, pt = h > w * 1.1, W = pt ? 800 : 1280, H = pt ? 1280 : 800, k = Math.min(w / W, h / H), s = $('obst0'); if (!s) { return; } o.className = pt ? 'pt' : ''; s.style.width = W + 'px'; s.style.height = H + 'px'; s.style.transform = 'translate(' + Math.round((w - W * k) / 2) + 'px,' + Math.round((h - H * k) / 2) + 'px) scale(' + k + ')'; }
   function oAct(k) {
     if (k === 'undo') { nbUndo(); return; }
+    if (k === 'drive') { gmDir(rcDir() === 'home' ? 'home' : 'office'); return; }
+    if (k === 'srch') { nbSrch = nbSrch ? 0 : new Date().getTime(); nbRender(); if (nbSrch) { $('nbin').focus(); } else { $('nbin').value = ''; $('nbin').blur(); } return; }
       if (k === 'yes') { $('confirmyes').click(); } else if (k === 'no') { $('confirmno').click(); } else if (k === 'open') { openSheet(radioOn ? 'radio' : 'spot'); } else if (k === 'prev' || k === 'next' || k === 'pause' || k === 'play') { spTransport(k); } else if (k === 'rstop') { radioStop(); } else if (k === 'rnext') { var ri = (radioIdx + 1) % radioList.length; radioPlay(radioList[ri], ri); }
       else if (k === 'agenda') { obAgendaUntil = new Date().getTime() + 60000; } else if (k === 'day') { if (nbOn()) { dayOpen(); } else { obGo('family'); }; } else if (k === 'shop') { openSheet('lists'); } else if (k === 'stocks' || k === 'commute') { openSheet(k); } else if (k === 'cal') { openSheet('events'); window.setTimeout(function () { $('calcard').scrollIntoView(); }, 350); } else { openFam(k); }
   }
@@ -8121,10 +8128,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       for (i = 1; i < y.time.length && i < 6; i++) { p = y.time[i].split('-'); dt = new Date(+p[0], +p[1] - 1, +p[2]); h += '<div><small>' + DAYS[dt.getDay()] + '</small>' + wIcon(y.weather_code[i], 34) + '<span>' + Math.round(y.temperature_2m_max[i]) + '\u00B0 <em>' + Math.round(y.temperature_2m_min[i]) + '\u00B0</em></span></div>'; } nbPut('nbw', h + '</div>'); if (moOn() && nbTemp !== null && nbTemp !== Math.round(c.temperature_2m)) { $('nbw').querySelector('.wtop b').classList.add('rl'); } nbTemp = Math.round(c.temperature_2m); nbPut('nbx', Math.round(c.temperature_2m) + '\u00B0 ' + wxText(c.weather_code) + ' in ' + escT(place.name.split(',')[0]));
     } else { nbPut('nbw', '<div class="wt"><span>Weather</span><small>Waiting for the forecast</small></div>'); }
     for (i = 0; i < lists.shopping.length; i++) { if (!lists.shopping[i].done) { sh.push(i); } }
-    r = nbToday(d); $('nbn').style.display = r.length ? '' : 'none'; $('nbrow').className = r.length && sh.length ? 'two' : '';
+    rcRender(now); r = nbToday(d); $('nbn').style.display = r.length ? '' : 'none'; $('nbrow').className = r.length && sh.length ? 'two' : '';
     for (i = 0, h = '<b class="nct">Today</b>'; i < r.length && i < 4; i++) { h += '<span class="nr"><em>' + escT(r[i].h) + '</em><i style="background:' + r[i].c + '"></i><u>' + escT(r[i].t) + '</u>' + (r[i].s && r[i].s !== 'Family' ? '<small>' + escT(r[i].s) + '</small>' : '') + '</span>'; } nbPut('nbn', h);
-    if (!pl) { nbQuick(); } $('nbm').className = 'nc' + (pl ? ' on' : '');
-    if (pl) { nbPut('nbmp', '<button type="button" class="nart" data-n="spot" aria-label="Open Spotify"' + (pl.art ? ' style="background-image:url(&quot;' + escT(pl.art) + '&quot;)!important"' : '') + '></button><div class="nmt"><b>' + escT(pl.t) + '</b><small>' + escT(pl.a) + '</small><div class="pg" id="nbpg"><span></span><u><i></i></u><span></span></div><div class="nmb">' + ('<button type="button" data-o="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button type="button" class="pri" data-o="' + (pl.on ? 'pause">Pause' : 'play">Play') + '</button><button type="button" data-o="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>') + '</div></div><div class="eq' + (pl.on ? ' go' : '') + '"><i></i><i></i><i></i></div>'); if (moOn()) { nbProg(pl, now); nbTint(pl.art); } }
+    if (nbSrch && (!pl || (now - nbSrch > 60000 && !$('nbin').value))) { nbSrch = 0; } if (!pl || nbSrch) { nbQuick(); } $('nbm').className = 'nc' + (pl ? (nbSrch ? ' srch' : ' on') : '');
+    if (pl) { nbPut('nbmp', '<button type="button" class="nart" data-n="spot" aria-label="Open Spotify"' + (pl.art ? ' style="background-image:url(&quot;' + escT(pl.art) + '&quot;)!important"' : '') + '></button><div class="nmt"><b>' + escT(pl.t) + '</b><small>' + escT(pl.a) + '</small><div class="pg" id="nbpg"><span></span><u><i></i></u><span></span></div><div class="nmb">' + ('<button type="button" data-o="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button type="button" class="pri" data-o="' + (pl.on ? 'pause">Pause' : 'play">Play') + '</button><button type="button" data-o="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button><button type="button" data-o="srch" aria-label="Search for another song"><svg viewBox="0 0 24 24" class="ln"><circle cx="10.5" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg></button>') + '</div></div><div class="eq' + (pl.on ? ' go' : '') + '"><i></i><i></i><i></i></div>'); if (moOn()) { nbProg(pl, now); nbTint(pl.art); } }
     $('nbl').style.display = sh.length ? '' : 'none'; p = r.length ? 3 : 6; h = '<button type="button" class="nct" data-n="lists">Shopping' + (r.length ? '' : ' list') + (sh.length > p ? ' <small>+' + (sh.length - p) + (r.length ? '' : ' more') + '</small>' : '') + '</button><div class="nlg">';
     for (i = 0; i < sh.length && i < p; i++) { c = lists.shopping[sh[i]].t; h += '<button type="button" class="nli" data-li="' + sh[i] + '" aria-label="Tick off ' + escT(c) + '"><i></i><span>' + escT(c) + '</span></button>'; } nbPut('nbl', h + '</div>');
   }
@@ -8134,7 +8141,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     for (i = 0; i < spot.fav.length && o.length < 3; i++) { o.push('<button type="button" data-fv="' + i + '">' + escT(spot.fav[i].n) + '</button>'); }
     if (!o.length) { for (i = 0; i < 3; i++) { o.push('<button type="button" data-sq="' + d[i] + '">' + d[i] + '</button>'); } } nbPut('nbq', o.join(''));
   }
-  function nbMusicGo() { var q = trim($('nbin').value); if (!q) { $('nbin').focus(); return; } $('nbin').value = ''; $('nbin').blur(); spSearchPlay(q, null); }
+  function nbMusicGo() { var q = trim($('nbin').value); if (!q) { $('nbin').focus(); return; } $('nbin').value = ''; $('nbin').blur(); nbSrch = 0; spSearchPlay(q, null); }
   function nbDock() { var d = document.querySelector('.dock'), se = d.querySelector('[data-sheet=settings]'); if (se && !dcfg.order.length) { d.appendChild(se); } }
   function homeApply() {
     var lk = uiLook(), de = document.documentElement; if ($('pillrow') && $('nebst')) { var pr = $('pillrow'), to = lk === 'nebula' || lk === 'motion' ? $('nbtop') : document.body; if (pr.parentNode !== to) { to.insertBefore(pr, to === document.body ? null : to.firstChild); } } if (lk === 'motion') { de.setAttribute('data-mo', '1'); } else { de.removeAttribute('data-mo'); } nbColApply(); if (lk === 'nebula' || lk === 'motion') { if (!nbOn()) { de.setAttribute('data-home', 'neb'); nbHtml = {}; nbSphereKey = ''; } nbDock(); nbQuick(); nbRender(); } else if (nbOn()) { de.removeAttribute('data-home'); nbSphereKey = ''; }
@@ -8143,7 +8150,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function dayClose() { document.documentElement.removeAttribute('data-day'); obPg = 'today'; }
   (function () {
     var o = document.createElement('div'); o.id = 'neb'; o.setAttribute('aria-label', 'Home');
-    o.innerHTML = '<div id="nebst"><div id="nbt"></div><button type="button" id="nbd" data-n="events"></button><button type="button" id="nbx" data-n="weather"></button><div id="nbtop"><div id="nbs"><span id="nbsk"></span><span id="nbst"></span></div></div><canvas id="nbBig" width="560" height="560" aria-hidden="true"></canvas><button type="button" id="nbhit" aria-label="Talk to Motu"></button><p id="nbtoast" aria-live="polite"></p><div id="nbcol"><button type="button" class="nc" id="nbw" data-n="weather"></button><div class="nc" id="nbm"><div id="nbmp"></div><div id="nbmi"><b class="nct">Spotify</b><div class="nsr"><input type="text" id="nbin" placeholder="Search Spotify" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search Spotify"><button type="button" class="pri" id="nbgo">Play</button><button type="button" id="nbsay">Say</button></div><div id="nbq"></div><div id="nbcon"><div><b>Spotify</b><small>Connect to search and play</small></div><button type="button" class="pri" data-n="spot">Connect</button></div></div></div><div id="nbrow"><button type="button" class="nc" id="nbn" data-o="day"></button><div class="nc" id="nbl"></div></div></div><div id="nbmsg" aria-live="polite"></div><div id="nbtalk" aria-live="polite"></div></div>';
+    o.innerHTML = '<div id="nebst"><div id="nbt"></div><button type="button" id="nbd" data-n="events"></button><button type="button" id="nbx" data-n="weather"></button><div id="nbtop"><div id="nbs"><span id="nbsk"></span><span id="nbst"></span></div></div><canvas id="nbBig" width="560" height="560" aria-hidden="true"></canvas><button type="button" id="nbhit" aria-label="Talk to Motu"></button><p id="nbtoast" aria-live="polite"></p><div id="nbcol"><button type="button" class="nc" id="nbr" data-o="drive" style="display:none"></button><button type="button" class="nc" id="nbw" data-n="weather"></button><div class="nc" id="nbm"><div id="nbmp"></div><div id="nbmi"><b class="nct">Spotify</b><button type="button" id="nbback" data-o="srch">Back to song</button><div class="nsr"><input type="text" id="nbin" placeholder="Search Spotify" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search Spotify"><button type="button" class="pri" id="nbgo">Play</button><button type="button" id="nbsay">Say</button></div><div id="nbq"></div><div id="nbcon"><div><b>Spotify</b><small>Connect to search and play</small></div><button type="button" class="pri" data-n="spot">Connect</button></div></div></div><div id="nbrow"><button type="button" class="nc" id="nbn" data-o="day"></button><div class="nc" id="nbl"></div></div></div><div id="nbmsg" aria-live="polite"></div><div id="nbtalk" aria-live="polite"></div></div>';
     document.body.appendChild(o);
     var dk = document.querySelector('.dock'), mo = document.createElement('button'); mo.type = 'button'; mo.id = 'dkmore'; mo.setAttribute('data-sheet', 'more'); mo.setAttribute('aria-label', 'More'); mo.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>More</span>'; mo.onclick = function () { openSheet('more'); }; dk.appendChild(mo);
     var dn = document.createElement('button'); dn.type = 'button'; dn.id = 'obdone'; dn.textContent = 'Done'; dn.onclick = dayClose; $('obst0').appendChild(dn);
@@ -8151,7 +8158,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     o.addEventListener('click', function (e) {
       var n = e.target, v; while (n && n !== o && n.tagName !== 'BUTTON') { n = n.parentNode; } if (!n || n === o) { return; }
       if ((v = n.getAttribute('data-li')) !== null) { if (lists.shopping[+v]) { nbTick(n, lists.shopping[+v]); } }
-      else if ((v = n.getAttribute('data-fv')) !== null) { spPlay(parseSpotLink(spot.fav[+v].u), spot.fav[+v].n); } else if ((v = n.getAttribute('data-sq'))) { spSearchPlay(v, null); }
+      else if ((v = n.getAttribute('data-fv')) !== null) { nbSrch = 0; spPlay(parseSpotLink(spot.fav[+v].u), spot.fav[+v].n); } else if ((v = n.getAttribute('data-sq'))) { nbSrch = 0; spSearchPlay(v, null); }
       else if ((v = n.getAttribute('data-n'))) { openSheet(v); } else if ((v = n.getAttribute('data-o'))) { oAct(v); } window.setTimeout(nbRender, 60);
     });
     var _da = dockApply; dockApply = function () { _da(); if (nbOn()) { nbDock(); } };
@@ -8174,7 +8181,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         case 'Nova language': return lang.reply === 'hi' ? 'Hindi' : lang.reply === 'en' ? 'English' : 'Same as I speak'; case 'Assistant': return askReady() ? 'Ready' : 'Needs a key'; case 'Sound': return settings.unit === 'f' ? 'Fahrenheit' : 'Celsius';
         case 'App look': return uiLook() === 'motion' ? 'Nebula Motion, ' + NB_COL[nbColNow()].n : cap(uiLook()); case 'Moving effects': return fxCfg.lvl === 'auto' ? 'Auto' + (fpsNow ? ', ' + fpsNow + ' frames a second' : '') : cap(fxCfg.lvl); case 'Photo-frame screensaver': return ssCfg.on ? 'After ' + ssCfg.mins + ' min' : 'Off'; case 'Photo frame (cloud)': return cph.folder ? 'Connected' : 'Not set up';
         case 'Menu bar on the home screen': return { always: 'Always shown', auto: 'Hides by itself', hidden: 'Hidden' }[dockMode()]; case 'Dock apps': return dcfg.hide.length ? dcfg.hide.length + ' hidden' : 'All on'; case 'Settings': return settings.dim ? 'Dims at night' : 'No dimming'; case 'Music': return spot.tok ? 'Spotify connected' : 'Spotify not connected';
-        case 'Commute (traffic)': return cm.key ? 'On' : 'Not set up'; case 'Stock alerts': return salCfgText(); case 'This device': return NATIVE && NATIVE.versionCode ? 'Build ' + NATIVE.versionCode() : ''; case 'Phone remote': return rmCfg.on ? 'On' : 'Off'; case 'Private updates': return NATIVE && NATIVE.hasUpdateToken && NATIVE.hasUpdateToken() ? 'Token saved' : 'Not used';
+        case 'Drive time on the home screen': return !rc.on ? 'Off' : (rc.g ? 'Google' : (cm.key ? 'TomTom' : 'Not set up')); case 'Commute (traffic)': return cm.key ? 'On' : 'Not set up'; case 'Stock alerts': return salCfgText(); case 'This device': return NATIVE && NATIVE.versionCode ? 'Build ' + NATIVE.versionCode() : ''; case 'Phone remote': return rmCfg.on ? 'On' : 'Off'; case 'Private updates': return NATIVE && NATIVE.hasUpdateToken && NATIVE.hasUpdateToken() ? 'Token saved' : 'Not used';
         case 'Problems log': t = NATIVE && NATIVE.errorLog ? NATIVE.errorLog() : ''; c = t ? trim(t).split('\n').length : 0; return c ? c + ' noted' : 'None'; case 'Encrypted backup': return bkAt ? 'Last ' + sAgo(bkAt) : 'Never made';
       } } catch (e) { } return '';
   }
@@ -8257,7 +8264,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* ======================= phase 73: Nebula Motion ======================= */
   function moOn() { return document.documentElement.getAttribute('data-mo') === '1'; }
   function moStill() { return fxLvl() === 'off'; }
-  var nbTemp = null, nbCol = 'midnight', nbList = null, nbNote = null, obToastEr = false, nbTintU = '', pillX = null, pillW = 0, pillRun = false;
+  var nbSrch = 0, nbTemp = null, nbCol = 'midnight', nbList = null, nbNote = null, obToastEr = false, nbTintU = '', pillX = null, pillW = 0, pillRun = false;
   function nbEveAt() { var d = lastWx && lastWx.daily && lastWx.daily.sunset, m = d && d[0] ? /T(\d+):(\d+)/.exec(d[0]) : null; return m ? +m[1] * 60 + +m[2] : 1080; }
   function nbIsEve() { var d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return m >= nbEveAt() || m < 360; }
   function nbColNow() { return nbCol; }
@@ -8378,6 +8385,57 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     });
     $('gmq').onkeydown = function (e) { if (e.keyCode === 13 && trim(this.value)) { this.blur(); gmFind(trim(this.value)); } };
     var _pm = phase23Command; phase23Command = function (t) { return (!alarmRing && gmCommand(t)) || _pm(t); };
+  })();
+
+
+  /* ======================= phase 75: drive time card at commute hours ======================= */
+  var rc = load('hub.routes', { on: true, g: '', wk: true, a1: '09:55', a2: '10:05', p1: '17:30', p2: '18:30' }), rcD = null, rcBusy = false, rcTry = 0, rcShow = 0, rcShowDir = 'work', rcSeen = '', rcHtml = '';
+  function rcMin(t) { var m = /^(\d+):(\d+)/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : -1; }
+  function rcDir(early) { /* 'work', 'home' or '' for right now */
+    var d = new Date(), n = d.getHours() * 60 + d.getMinutes() + (early || 0); if (rcShow > d.getTime()) { return rcShowDir; } if (!rc.on || !cm.home || !cm.work || !(rc.g || cm.key)) { return ''; } if (rc.wk && (d.getDay() === 0 || d.getDay() === 6)) { return ''; }
+    return n >= rcMin(rc.a1) && n < rcMin(rc.a2) ? 'work' : (n >= rcMin(rc.p1) && n < rcMin(rc.p2) ? 'home' : '');
+  }
+  function rcGoogle(dir, cb) {
+    var a = dir === 'work' ? cm.home : cm.work, b = dir === 'work' ? cm.work : cm.home;
+    httpReq('POST', 'https://routes.googleapis.com/directions/v2:computeRoutes', { 'Content-Type': 'application/json', 'X-Goog-Api-Key': rc.g, 'X-Goog-FieldMask': 'routes.duration,routes.staticDuration,routes.distanceMeters,routes.description,routes.polyline.encodedPolyline' }, JSON.stringify({ origin: { address: a }, destination: { address: b }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE', polylineQuality: 'OVERVIEW', units: 'IMPERIAL' }), function (st, t) {
+      var j = null, r, e = ''; try { j = JSON.parse(t); } catch (x) { } r = j && j.routes && j.routes[0];
+      if (st !== 200 || !r) { if (j && j.error) { e = j.error.status === 'PERMISSION_DENIED' ? 'Google refused the key. Turn on Routes API for it.' : 'Google says: ' + String(j.error.message || st).slice(0, 110); } cb(null, e || (st ? 'Google found no route. Check both addresses.' : 'No connection to Google.')); return; }
+      var s = parseInt(r.duration, 10), z = parseInt(r.staticDuration, 10) || s;
+      cb({ src: 'Google', s: s, delay: Math.max(0, s - z), via: r.description || '', mi: (r.distanceMeters || 0) / 1609.34, img: 'https://maps.googleapis.com/maps/api/staticmap?size=190x192&scale=2&style=element:geometry%7Ccolor:0x1b2150&style=element:labels.text.fill%7Ccolor:0xaab4dc&style=element:labels.text.stroke%7Ccolor:0x0c1130&style=feature:road%7Celement:geometry%7Ccolor:0x3a4486&style=feature:water%7Celement:geometry%7Ccolor:0x0c1130&style=feature:poi%7Cvisibility:off&path=weight:5%7Ccolor:0x8ff3ffff%7Cenc:' + enc(r.polyline.encodedPolyline) + '&markers=size:mid%7Ccolor:0xff5a7a%7C' + enc(b) + '&key=' + enc(rc.g) });
+    });
+  }
+  function rcLoad(dir, cb) {
+    rcBusy = true; rcTry = new Date().getTime();
+    var done = function (o, m) {
+      if (o && o.img && !o.seen) { var im = new Image(), end = function (ok) { if (o.seen) { return; } o.seen = 1; if (!ok) { o.img = ''; } done(o, m); }; im.onload = function () { end(true); }; im.onerror = function () { end(false); }; window.setTimeout(function () { end(false); }, 7000); im.src = o.img; return; }
+      rcBusy = false; if (o) { o.dir = dir; o.at = new Date().getTime(); rcD = o; } else if (!rcD || rcD.dir !== dir) { rcD = { dir: dir, err: m || 'Could not load the route.', at: 0 }; } if (cb) { cb(o, m); } nbRender(); };
+    var tom = function (why) { cmFullRoute(dir === 'work', function (rt, m) { if (!rt) { done(null, why || m); return; } done({ src: 'TomTom', s: rt.sm.travelTimeInSeconds, delay: rt.sm.trafficDelayInSeconds || 0, via: '', mi: rt.sm.lengthInMeters / 1609.34, rt: rt, why: why || '' }); }); };
+    if (rc.g) { rcGoogle(dir, function (o, m) { if (o) { done(o); } else if (cm.key) { tom(m); } else { done(null, m); } }); } else { tom(''); }
+  }
+  function rcRender(now) {
+    var dir = rcDir(), pre = dir || rcDir(2), el = $('nbr'), h, e, m, dl, gap = pre === 'work' ? 120000 : 300000;
+    if (pre && !rcBusy && (!rcD || rcD.dir !== pre || now - rcD.at > gap) && now - rcTry > (rcD && rcD.dir === pre ? 60000 : 20000)) { rcLoad(pre); }
+    if (dir && dir !== rcSeen && ssOn) { stopSS(); } rcSeen = dir;
+    el.style.display = dir ? '' : 'none'; $('nbw').style.display = dir ? 'none' : ''; if (!dir) { rcHtml = ''; return; }
+    m = '<span class="rt"><b class="nct">' + (dir === 'work' ? 'Home to office' : 'Office to home') + '</b>';
+    if (!rcD || rcD.dir !== dir) { h = '<span class="rm"></span>' + m + '<u>Checking traffic</u></span>'; }
+    else if (rcD.err) { h = '<span class="rm"></span>' + m + '<u>' + escT(rcD.err) + '</u><small>Tap to open Google Maps</small></span>'; }
+    else {
+      e = new Date(now + rcD.s * 1000); dl = Math.round(rcD.delay / 60);
+      h = (rcD.img || rcD.rt ? '<span class="rm"' + (rcD.img ? ' style="background-image:url(&quot;' + escT(rcD.img) + '&quot;)!important"' : '') + '></span>' : '') + m + '<strong>' + Math.round(rcD.s / 60) + '<i> min</i></strong><em class="' + (dl >= 10 ? 'bad' : dl >= 3 ? 'mid' : 'ok') + '">' + (dl >= 3 ? dl + ' min of traffic' : 'Traffic is light') + '</em><small>' + (rcD.via ? 'Via ' + escT(rcD.via) : rcD.mi.toFixed(1) + ' miles') + '</small><small>Arrive ' + time12(pad(e.getHours()) + ':' + pad(e.getMinutes())) + ', ' + rcD.src + '</small></span>';
+    }
+    if (h !== rcHtml) { var old = rcD && rcD.rt && el.querySelector('.rm') && el._rt === rcD.rt ? el.querySelector('.rm') : null; rcHtml = h; el.innerHTML = h; if (rcD && rcD.rt) { if (old) { el.replaceChild(old, el.querySelector('.rm')); } else { el._rt = rcD.rt; cmDrawMap(rcD.rt, el.querySelector('.rm'), 192, 'night'); } } else { el._rt = null; } }
+  }
+  (function () {
+    setCard('places', 'rcrow', '<h2>Drive time on the home screen</h2><p class="small muted">Shows the route and driving time in place of the weather card, at these times. It uses the home and work addresses under Commute.</p><label class="toggle"><input id="rcon" type="checkbox">Show drive time</label><label class="toggle"><input id="rcwk" type="checkbox">Weekdays only</label><div class="rct"><span>Home to office</span><input type="time" id="rca1" aria-label="Morning start"><span>to</span><input type="time" id="rca2" aria-label="Morning end"></div><div class="rct"><span>Office to home</span><input type="time" id="rcp1" aria-label="Evening start"><span>to</span><input type="time" id="rcp2" aria-label="Evening end"></div><input id="rckey" type="password" placeholder="Google Maps key (optional)" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Google Maps key" style="width:100%;box-sizing:border-box;margin-top:10px"><p class="small muted">With a Google Maps key, the time and map come from Google. In Google Cloud, turn on Routes API and Maps Static API, then create a key limited to those two. Without a key, TomTom is used. The key stays on this device.</p><div class="row" style="gap:8px"><button type="button" id="rcsave" class="primary">Save and test</button><button type="button" id="rcnow">Show it now for 5 minutes</button></div><div class="msg" id="rcmsg"></div>');
+    var g = function (i) { return $(i); }, T = ['a1', 'a2', 'p1', 'p2'], i; if (!g('rcrow')) { return; } g('rcon').checked = rc.on; g('rcwk').checked = rc.wk; for (i = 0; i < 4; i++) { g('rc' + T[i]).value = rc[T[i]]; } g('rckey').value = rc.g;
+    function keep() { var j; for (j = 0; j < 4; j++) { if (/^\d\d:\d\d/.test(g('rc' + T[j]).value)) { rc[T[j]] = g('rc' + T[j]).value.slice(0, 5); } } rc.on = g('rcon').checked; rc.wk = g('rcwk').checked; rc.g = g('rckey').value.replace(/\s/g, ''); save('hub.routes', rc); rcD = null; rcTry = 0; }
+    g('rcon').onchange = keep; g('rcwk').onchange = keep;
+    function test(show) {
+      keep(); if (rcMin(rc.a2) <= rcMin(rc.a1) || rcMin(rc.p2) <= rcMin(rc.p1)) { say('rcmsg', 'The end time must be after the start time.', true); return; } if (!cm.home || !cm.work) { say('rcmsg', 'Add your home and work addresses under Commute first.', true); return; } if (!rc.g && !cm.key) { say('rcmsg', 'Add a Google Maps key here, or a TomTom key under Commute.', true); return; }
+      var d = new Date().getHours() < 14 ? 'work' : 'home'; say('rcmsg', 'Checking...', ''); rcLoad(d, function (o, m) { if (!o) { say('rcmsg', m || 'Could not load the route.', true); return; } say('rcmsg', (o.src === 'Google' && !o.img ? 'The map picture did not load. Turn on Maps Static API for the key. ' : '') + (o.why ? o.why + ' Using TomTom for now. ' : '') + Math.round(o.s / 60) + ' minutes, from ' + o.src + '.', o.why ? true : 'ok'); if (show) { rcShowDir = d; rcShow = new Date().getTime() + 300000; closeSheet(); nbRender(); } });
+    }
+    g('rcsave').onclick = function () { test(false); }; g('rcnow').onclick = function () { test(true); };
   })();
 
   /* ======================= wire up ======================= */

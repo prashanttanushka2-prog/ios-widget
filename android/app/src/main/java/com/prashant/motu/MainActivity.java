@@ -425,7 +425,9 @@ public class MainActivity extends Activity {
         } catch (Exception e) { return json.trim(); }
     }
 
-    private String cloudTranscribe(byte[] wav, String pr, int readMs) {
+    private String cloudTranscribe(byte[] wav, String pr, int readMs) { return cloudTranscribe(wav, pr, readMs, false); }
+    /** wake check: Latin letters only, and the raw text, since an accented "Motu" always scores low */
+    private String cloudTranscribe(byte[] wav, String pr, int readMs, boolean wakeCheck) {
         if ("google".equals(cloudProv)) { return googleTranscribe(wav); }
         java.net.HttpURLConnection c = null;
         try {
@@ -438,6 +440,7 @@ public class MainActivity extends Activity {
             java.io.OutputStream o = c.getOutputStream();
             String prompt = pr != null ? pr : "Motu, Spotify, YouTube, ghazal, bhajan, Bollywood, Punjabi, Arijit Singh, Jagjit Singh, Lata Mangeshkar, Kishore Kumar" + (vocab.length() > 0 ? ", " + vocab : "") + ".";
             String[][] f = {{"model", gq ? "whisper-large-v3-turbo" : "whisper-1"}, {"response_format", "verbose_json"}, {"temperature", "0"}, {"prompt", prompt}};
+            if (wakeCheck) { f = java.util.Arrays.copyOf(f, 5); f[4] = new String[]{"language", "en"}; }
             for (String[] kv : f) { o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"" + kv[0] + "\"\r\n\r\n" + kv[1] + "\r\n").getBytes("UTF-8")); }
             o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes());
             o.write(wav); o.write(("\r\n--" + bd + "--\r\n").getBytes()); o.flush(); o.close();
@@ -445,7 +448,7 @@ public class MainActivity extends Activity {
             java.io.InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
             java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r;
             while (in != null && (r = in.read(buf)) > 0) { bo.write(buf, 0, r); }
-            if (code >= 200 && code < 300) { return confident(bo.toString("UTF-8")); }
+            if (code >= 200 && code < 300) { return wakeCheck ? new JSONObject(bo.toString("UTF-8")).optString("text", "").trim() : confident(bo.toString("UTF-8")); }
             String body = bo.toString("UTF-8"); String em = "";
             try { em = new JSONObject(body).getJSONObject("error").optString("message", ""); } catch (Exception e2) { }
             cloudErr = "HTTP " + code + (em.length() > 0 ? ": " + em : "");
@@ -694,7 +697,7 @@ public class MainActivity extends Activity {
                     boolean ok = spotter.confirm(pcmFloats(ring)); String how = "clear";
                     if (!ok && "easy".equals(wakeMode)) { ok = true; how = "easy"; }
                     if (!ok && "balanced".equals(wakeMode) && mayVerify()) {
-                        String t = cloudTranscribe(wavOf(pcmBytes(ring)), "A quiet conversation at home.", 2500);
+                        String t = cloudTranscribe(wavOf(pcmBytes(ring)), "A quiet conversation at home.", 2500, true);
                         if (t == null && (cloudErr.contains("429") || cloudErr.contains("401") || cloudErr.contains("403"))) { wakeBlockedUntil = System.currentTimeMillis() + 20 * 60000; }
                         ok = WakeSpotter.soundsLikeMotu(t); how = ok ? "checked" : (t == null ? "check failed" : t);
                     } else if (!ok) { how = "not clear enough"; }

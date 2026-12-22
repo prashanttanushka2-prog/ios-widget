@@ -35,8 +35,9 @@ public class WakeSpotter {
     }
 
     public WakeSpotter(AssetManager am) {
-        loose = make(am, 4f, 0.03f, 8);
-        strict = make(am, 3f, 0.06f, 4);
+        /* keywords.txt also holds sound-alikes such as "high motor": they may suggest a wake, never decide it */
+        loose = make(am, "kws/keywords.txt", 4f, 0.03f, 8);
+        strict = make(am, "kws/keywords_clear.txt", 3f, 0.06f, 4);
         st = loose.createStream("");
     }
 
@@ -50,10 +51,10 @@ public class WakeSpotter {
         return m;
     }
 
-    private static KeywordSpotter make(AssetManager am, float score, float thr, int paths) {
+    private static KeywordSpotter make(AssetManager am, String file, float score, float thr, int paths) {
         OnlineModelConfig m = model();
         KeywordSpotterConfig c = new KeywordSpotterConfig();
-        c.setModelConfig(m); c.setKeywordsFile("kws/keywords.txt"); c.setKeywordsScore(score); c.setKeywordsThreshold(thr); c.setMaxActivePaths(paths); c.setNumTrailingBlanks(1);
+        c.setModelConfig(m); c.setKeywordsFile(file); c.setKeywordsScore(score); c.setKeywordsThreshold(thr); c.setMaxActivePaths(paths); c.setNumTrailingBlanks(1);
         return new KeywordSpotter(am, c);
     }
 
@@ -113,7 +114,8 @@ public class WakeSpotter {
     static boolean usable(String text) {
         String t = text.toLowerCase(java.util.Locale.US).trim();
         int n = t.split(" ").length;
-        return t.matches("(?:h[a-z]*|okay|good (?:morning|evening|afternoon)) .+") && n >= 2 && n <= 5 && soundsLikeMotu(t);
+        /* an Indian "Hi Motu" is often heard as "high modu", "pi motor" or "he model" */
+        return t.matches("(?:h[a-z]*|p[aei][a-z]?|okay|good (?:morning|evening|afternoon)) .+") && n >= 2 && n <= 5 && (soundsLikeMotu(t) || t.matches(".+ (?:modu|model|motor|mortu|more (?:to|do|two|too)|mutu|muto|mo do)"));
     }
 
     private static final Pattern LIKE = Pattern.compile("(?:^| )(?:[hk]?[aeiy]{0,3})?m{1,2}(?:a|o|u|oo|ow|oe|oh|ah|aw)h?r? ?(?:t|tt|d|ch|tch)(?:u|o|oo|i|y|ou|us|wo|ue)(?= |$)");
