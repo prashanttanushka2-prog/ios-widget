@@ -2297,6 +2297,47 @@ html #gsb#gsb#gsb .gsl button{width:100%!important}
 html[data-ui=refined][data-uim=light] #aurora,html[data-ui=refined][data-uim=light] .aurora,html[data-ui=refined][data-uim=light] body::before{display:none!important}
 html[data-ui=refined][data-uim=light] body{background:#0d0f12!important}
 #sheetbody #lookrow .lkl{display:block!important;flex:0 0 100%;margin-top:8px;font-size:15px;font-weight:600;opacity:.85}html[data-board] #lookSide{display:none!important}
+/* phase 83: Neu polish (checked against UI UX Pro Max, MIT, Next Level Builder) */
+html[data-neu][data-arc]{--e1:#727f96;--e2:rgba(86,102,132,.42)}html[data-neu][data-arc][data-uim=dark]{--e1:#8c97ad;--e2:rgba(160,174,204,.36)}
+html[data-side] #rail#rail#rail:not(.pt){padding:8px 10px!important}html[data-side] #rail#rail#rail:not(.pt) button{height:67px!important}html #gsb#gsb#gsb .gsl button+button{margin-top:8px!important}
+html[data-side][data-neu][data-arc] #rail#rail#rail:not(.pt) button.on::after{content:"";position:absolute;left:0;top:18px;bottom:18px;width:5px;border-radius:3px;background:var(--ua)}
+/* edges you can see */
+html[data-neu][data-arc] #neb .nli i{border:2.5px solid var(--e1)!important;box-sizing:border-box;box-shadow:none!important}html[data-neu][data-arc] #neb #arcw .nli.dn i,html[data-neu][data-arc] #neb .nli.did i{border-color:var(--ua)!important}
+html[data-neu][data-arc] #neb #spr .nli,html[data-neu][data-arc] #neb #nbm.on .nmb button:not(.pri),html[data-neu][data-arc] #neb #arcw button:not(.pri):not(.lnk):not(.abar):not(.aorb):not(.on):not(.asw):not(.past){outline:1.5px solid var(--e2);outline-offset:-1.5px}html[data-neu][data-arc] #neb #arcw #adl button,html[data-neu][data-arc] #neb #arcw .apl button{outline:0!important}
+html[data-neu][data-arc] #neb#neb button:focus-visible{outline:3px solid var(--ua)!important;outline-offset:2px}
+html[data-neu][data-arc] #neb #arcw input[type=text]{outline:2px solid var(--e1);outline-offset:-2px;font-size:21px}
+html[data-neu][data-arc] #neb#neb #nbm#nbm.on .nmb button.pri{background:var(--ua)!important;color:var(--uo)!important;box-shadow:var(--sm)!important}
+html[data-neu][data-arc] #neb#neb #nbm#nbm.on .nmb button.pri:active{box-shadow:inset 0 4px 10px rgba(0,0,0,.35)!important}
+html[data-neu][data-arc] #arcw .asw::before,html[data-neu][data-arc] #arcw .lnk::before,html[data-neu][data-arc] #arcw .abt button::before,html[data-neu][data-arc] #nud::before{content:"";position:absolute;left:-6px;right:-6px;top:-7px;bottom:-7px}html[data-neu][data-arc] #arcw .asw,html[data-neu][data-arc] #arcw .lnk,html[data-neu][data-arc] #arcw .abt button{position:relative}
+/* home: larger detail text */
+html[data-side][data-neu][data-arc] #neb:not(.pt):not([data-m=talk]):not([data-pg]) #spe{padding:14px!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px!important}
+html[data-side][data-neu][data-arc] #neb:not(.pt) #spe>div{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:12px;padding:2px 14px!important;font-size:19px!important;width:auto!important;height:auto!important;min-width:0}
+html[data-side][data-neu][data-arc] #neb:not(.pt) #spe>div:only-child{grid-column:1/3}
+html[data-side][data-neu][data-arc] #neb:not(.pt) #spe b{grid-row:2;grid-column:1/3;font-size:23px!important;line-height:30px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important;margin:0!important}
+html[data-side][data-neu][data-arc] #neb:not(.pt) #spe u{grid-row:1;grid-column:2;font-size:19px!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-neu][data-arc] #neb:not(.pt) #spr .nli,html[data-neu][data-arc] #neb:not(.pt) #spr .nli span{font-size:24px!important}html[data-neu][data-arc] #neb:not(.pt) #spr .nct{font-size:21px!important}
+html[data-neu][data-arc] #neb:not(.pt) #nbw .wt span{font-size:24px!important}html[data-neu][data-arc] #neb:not(.pt) #nbw .wt small{font-size:20px!important;white-space:nowrap}html[data-neu][data-arc] #neb:not(.pt) #nbw .nwd small{font-size:20px!important}html[data-neu][data-arc] #neb:not(.pt) #nbw .nwd span{font-size:21px!important;line-height:25px!important}html[data-neu][data-arc] #neb:not(.pt) #nbw .nwd em{font-size:20px!important;line-height:24px!important}
+html[data-neu][data-arc] #neb:not(.pt) #nbm .nmt b{font-size:26px!important;line-height:34px}html[data-neu][data-arc] #neb:not(.pt) #nbm .nmt small{font-size:21px!important}html[data-neu][data-arc] #neb:not(.pt) #nbpg span{font-size:18px!important}
+html[data-neu][data-arc] #neb:not(.pt) #nbr b{font-size:22px!important;line-height:27px!important}html[data-neu][data-arc] #neb:not(.pt) #nbr em{font-size:21px!important;line-height:28px!important}html[data-neu][data-arc] #neb:not(.pt) #nbr small{font-size:19px!important;line-height:25px!important}
+html[data-side][data-neu][data-arc] #neb:not([data-m=talk]) #spc#spc{height:214px!important}html[data-side][data-neu][data-arc] #neb:not([data-m=talk]) #nbt#nbt{top:100px!important}html[data-side][data-neu][data-arc] #neb:not([data-m=talk]) #nbd#nbd{top:240px!important;font-size:25px!important}html[data-side][data-neu][data-arc] #neb:not([data-m=talk]) #spo#spo{top:110px!important}html[data-side][data-neu][data-arc] #neb:not([data-m=talk]) #nbhit#nbhit{top:102px!important}
+html[data-side][data-neu][data-arc] #neb #spe#spe{top:314px!important;height:206px!important}html[data-side][data-neu][data-arc] #neb #spr#spr{top:542px!important;height:234px!important}html[data-side][data-neu][data-arc] #neb #spr .nli{height:76px!important}html[data-side][data-neu][data-arc] #neb #spr #nbl{margin-top:-6px}
+html[data-side][data-neu][data-arc] #neb #nbw .nwd.nwd{height:192px!important}html[data-side][data-neu][data-arc] #neb #nbr .rt.rt{padding-right:126px!important}html[data-side][data-neu][data-arc] #neb:not([data-dr]) #nbm.on .nart.nart{width:136px!important;height:136px!important}
+html[data-side][data-neu][data-arc] #neb:not([data-pg]) #nbmsg#nbmsg{top:8px}html[data-side][data-neu][data-arc] #neb[data-pg=lists] #nbmsg#nbmsg{left:48px;top:460px}
+/* pages */
+html[data-neu][data-arc] #neb:not(.pt) .aph p{font-size:20px!important}html[data-neu][data-arc] #neb:not(.pt) #arcw .ak h2{font-size:24px!important}html[data-neu][data-arc] #neb:not(.pt) #arcw .lh b{font-size:18px!important}html[data-neu][data-arc] #neb:not(.pt) #arcw #adl .lr button span{font-size:20px!important}html[data-neu][data-arc] #neb:not(.pt) #arcw #alm small{font-size:19px!important}html[data-neu][data-arc] #neb:not(.pt) #arcw #alm b{font-size:21px!important}
+html[data-neu][data-arc] #neb:not(.pt) #ap-lists .asc{gap:14px!important;align-content:start;padding:6px 8px 12px!important;margin:0 -8px}
+html[data-neu][data-arc] #neb:not(.pt) #ap-lists#ap-lists .asc .nli{height:76px;min-height:76px;flex:none;padding:0 20px;border-radius:22px!important;box-shadow:var(--sm)!important;background:var(--ug)!important}html[data-neu][data-arc] #neb:not(.pt) #ap-lists#ap-lists .asc .nli.dn{box-shadow:var(--in)!important}
+html[data-neu][data-arc] #neb:not(.pt) #ap-lists .nli span{font-size:26px!important}html[data-neu][data-arc] #neb:not(.pt) #ap-lists .nli i{width:32px!important;height:32px!important}
+html[data-arc] #ap-lists .amu b{display:block;font-size:24px;line-height:34px;font-weight:500;color:var(--a-ink,inherit)}html[data-neu][data-arc] #ap-lists .amu b{color:var(--ui)}
+/* undo for the list panel and the avatar looks */
+#und{position:fixed;left:50%;top:22px;z-index:60;display:flex;align-items:center;gap:20px;min-height:60px;max-width:min(680px,90vw);padding:6px 8px 6px 26px;box-sizing:border-box;border-radius:30px;background:#1b2233!important;color:#fff!important;font-size:21px;font-weight:500;box-shadow:0 14px 34px -8px rgba(0,0,0,.6);transform:translate(-50%,-160%);opacity:0;visibility:hidden;transition:transform .25s,opacity .2s,visibility .25s}
+#und.on{transform:translate(-50%,0);opacity:1;visibility:visible}#und#und span{color:#fff!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html #und#und#und button{flex:none;height:48px;padding:0 24px!important;margin:0;border:0!important;border-radius:24px!important;background:#fff!important;color:#1b2233!important;font-size:20px!important;font-weight:600;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){#und{transition:none}}
+html[data-side][data-neu][data-arc] #neb:not(.pt) #spe>div:only-child b{grid-row:1;grid-column:1/3}html[data-side][data-neu][data-arc] #neb:not(.pt) #spe>div:only-child u{grid-row:2;grid-column:1/3}
+html[data-neu][data-arc] #neb:not(.pt) #spr .nct{white-space:normal!important;text-align:center;line-height:24px!important}
+html[data-neu][data-arc] #neb#neb #ap-apps .aag button,html[data-neu][data-arc] #neb#neb #ap-family .nli{outline:0!important}
+html[data-arc] #ap-lists .asc .amu{grid-column:1/-1}html[data-arc] #ap-lists .asc{row-gap:8px}
 </style>
 </head>
 <body>
@@ -8579,8 +8620,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { if (u !== nbTintU) { return; } try { var c = document.createElement('canvas'), x, d, k; c.width = c.height = 1; x = c.getContext('2d'); x.drawImage(im, 0, 0, 1, 1); d = x.getImageData(0, 0, 1, 1).data; var g = 0.3 * d[0] + 0.59 * d[1] + 0.11 * d[2], v = [0, 1, 2]; k = Math.min(1, 90 / Math.max(1, g)); for (x = 0; x < 3; x++) { v[x] = Math.max(0, Math.min(190, Math.round((g + (d[x] - g) * 1.7) * k))); } m.style.setProperty('--tint', 'rgb(' + v.join(',') + ')'); } catch (e) { } }; im.src = u;
   }
   function nbListDiff(a, b) { /* one short line for what changed, or nothing */
-    var o = [], nm = { shopping: 'shopping', todo: 'to-do' }, k, i, m, L;
-    for (k in nm) { m = {}; L = a[k] || []; for (i = 0; i < L.length; i++) { m['$' + L[i].t] = L[i].done ? 2 : 1; } L = b[k] || []; for (i = 0; i < L.length; i++) { var w = m['$' + L[i].t]; if (!w) { o.push(L[i].t + ' added to ' + nm[k]); } else if (w === 1 && L[i].done) { o.push(L[i].t + ' ticked off'); } delete m['$' + L[i].t]; } for (i in m) { if (m.hasOwnProperty(i) && m[i] === 1) { o.push(i.slice(1) + ' removed'); } } }
+    var o = [], nm = { shopping: 'shopping', todo: 'to-do' }, k, i, m, L, cl = 0;
+    for (k in nm) { m = {}; L = a[k] || []; for (i = 0; i < L.length; i++) { m['$' + L[i].t] = L[i].done ? 2 : 1; } L = b[k] || []; for (i = 0; i < L.length; i++) { var w = m['$' + L[i].t]; if (!w) { o.push(L[i].t + ' added to ' + nm[k]); } else if (w === 1 && L[i].done) { o.push(L[i].t + ' ticked off'); } delete m['$' + L[i].t]; } for (i in m) { if (m.hasOwnProperty(i)) { if (m[i] === 1) { o.push(i.slice(1) + ' removed'); } else { cl++; } } } }
+    if (!o.length && cl) { return cl === 1 ? 'Ticked item cleared' : cl + ' ticked items cleared'; }
     return o.length === 1 ? cap(o[0]) : (o.length ? o.length + ' list changes' : '');
   }
   function nbMsg(now, talk) {
@@ -8966,9 +9008,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* ---- lists ---- */
   function arcLists() {
     var i, h, K = ['shopping', 'todo'], j, it, n = [0, 0], a, d;
-    for (j = 0; j < 2; j++) { h = ''; a = lists[K[j]]; for (i = 0; i < a.length; i++) { if (!a[i].done) { n[j]++; h += '<button type="button" class="nli" data-a="li:' + K[j] + ':' + i + '" aria-label="Tick off ' + escT(a[i].t) + '"><i></i><span>' + escT(a[i].t) + '</span></button>'; } } for (i = 0; i < a.length; i++) { if (a[i].done) { h += '<button type="button" class="nli dn" data-a="li:' + K[j] + ':' + i + '" aria-label="Put back ' + escT(a[i].t) + '"><i></i><span>' + escT(a[i].t) + '</span></button>'; } } nbPut('al' + j, h || '<p class="amu">' + (j ? 'Nothing to do' : 'Nothing to buy') + '</p>'); }
+    for (j = 0; j < 2; j++) { h = ''; a = lists[K[j]]; for (i = 0; i < a.length; i++) { if (!a[i].done) { n[j]++; h += '<button type="button" class="nli" data-a="li:' + K[j] + ':' + i + '" aria-label="Tick off ' + escT(a[i].t) + '"><i></i><span>' + escT(a[i].t) + '</span></button>'; } } for (i = 0; i < a.length; i++) { if (a[i].done) { h += '<button type="button" class="nli dn" data-a="li:' + K[j] + ':' + i + '" aria-label="Put back ' + escT(a[i].t) + '"><i></i><span>' + escT(a[i].t) + '</span></button>'; } } nbPut('al' + j, h || '<p class="amu"><b>' + (j ? 'All clear' : 'Nothing to buy') + '</b>' + (j ? 'Add a task below, or say \u201cadd call the plumber to my to-do list\u201d' : 'Add an item below, or say \u201cadd milk to the shopping list\u201d') + '</p>'); }
     nbPut('alh', '<h1>Lists</h1><p>' + (n[0] ? n[0] + ' to buy' : 'Nothing to buy') + ', ' + (n[1] ? n[1] + ' to do' : 'nothing to do') + '</p>');
-    for (i = 0, h = ''; i < 6; i++) { d = addDays(new Date(), i); it = fam.meals[ymd(d)]; h += '<button type="button" data-a="fam:board"' + (i ? '' : ' class="on"') + '><small>' + (i ? DAYS[d.getDay()] : 'Today') + '</small><b' + (it ? '' : ' class="amu"') + '>' + escT(it || 'Not planned') + '</b></button>'; } nbPut('alm', h);
+    for (i = 0, h = ''; i < 6; i++) { d = addDays(new Date(), i); it = fam.meals[ymd(d)]; h += '<button type="button" data-a="fam:board"' + (it ? '' : ' aria-label="Add dinner for ' + (i ? DAYS[d.getDay()] : 'today') + '"') + (i ? '' : ' class="on"') + '><small>' + (i ? DAYS[d.getDay()] : 'Today') + '</small><b' + (it ? '' : ' class="amu"') + '>' + (it ? escT(it) : '+ Add') + '</b></button>'; } nbPut('alm', h);
   }
 
   /* ---- family ---- */
@@ -9031,7 +9073,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     else if (a === 'msearch') { t = trim($('amq').value); if (t) { $('amq').value = ''; $('amq').blur(); spSearchPlay(t, null); } else { $('amq').focus(); } } else if (a === 'msay') { $('spwmic').click(); }
     else if (a === 'dir') { arcRoute(b); } else if (a === 'gdir') { gmDir(arcTr.dir === 'work' ? 'office' : 'home'); } else if (a === 'traffic') { gmTraffic(); } else if (a === 'near') { gmNear(b); } else if (a === 'pl') { if (gm.saved[+b]) { gmDir(gm.saved[+b].n); } } else if (a === 'tgo') { t = trim($('atq').value); if (t) { $('atq').value = ''; $('atq').blur(); gmDir(t); } else { $('atq').focus(); } } else if (a === 'setplaces') { arcOpen('settings'); setShow('places'); }
     else if (a === 'li') { t = lists[p[1]][+p[2]]; if (!t) { return; } if (t.done) { t.done = false; save('hub.lists', lists); renderList(); renderShopTile(); } else { nbTick(n, t); } }
-    else if (a === 'add') { i = $('alq' + b); t = trim(i.value); if (t) { listAdd(b === '0' ? 'shopping' : 'todo', t); i.value = ''; } i.focus(); } else if (a === 'clr') { for (i in { shopping: 1, todo: 1 }) { lists[i] = lists[i].filter(function (x) { return !x.done; }); } save('hub.lists', lists); nbList = JSON.stringify({ shopping: lists.shopping, todo: lists.todo }); renderList(); renderShopTile(); }
+    else if (a === 'add') { i = $('alq' + b); t = trim(i.value); if (t) { listAdd(b === '0' ? 'shopping' : 'todo', t); i.value = ''; } i.focus(); } else if (a === 'clr') { for (i in { shopping: 1, todo: 1 }) { lists[i] = lists[i].filter(function (x) { return !x.done; }); } save('hub.lists', lists); renderList(); renderShopTile(); }
     else if (a === 'ch') { choreTick(b); } else if (a === 'kid') { kidLog(b, ''); setBubble({ sleep: 'Nap started.', wake: 'Woke up, logged.', wet: 'Diaper logged.' }[b], false); } else if (a === 'story') { storyTell(''); } else if (a === 'songs') { if (spot.tok) { spSearchPlay('Kids songs', null); setBubble('Playing kids songs.', false); } else { for (i = 0; i < RADIO_CATS.length; i++) { if (/kid/i.test(RADIO_CATS[i].n)) { radioStart(RADIO_CATS[i], false); break; } } } }
     else if (a === 'ss') { startSS(); }
     else if (a === 'ha') { t = ha.ents[+b]; haRun([t], 'toggle', function (c) { if (!c) { setBubble('Could not reach Home Assistant.', true); } }); } else if (a === 'hb') { if (buttons[+b] && buttons[+b].url) { sendHome(buttons[+b]); } else { arcOpen('home'); } } else if (a === 'cl') { arcTemp(+b); } else if (a === 'sc') { scRun(b); } else if (a === 'off') { haRun(ha.ents.filter(function (x) { return !/^(?:scene|script)$/.test(haDomain(x.id)); }), 'off', function (c) { setBubble(c ? 'Everything is off.' : 'Could not reach Home Assistant.', !c); }); }
@@ -9222,6 +9264,22 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var _ha = homeApply; homeApply = function () { _ha(); chips(); arcFit(); };
     window.addEventListener('resize', function () { fit(); });
     homeApply();
+  })();
+
+  /* ======================= phase 83: undo wherever a list changes ======================= */
+  (function () {
+    var u = document.createElement('div'), last = null, was = null, t = null;
+    if (!$('neb')) { return; } u.id = 'und'; u.setAttribute('role', 'status'); u.innerHTML = '<span></span><button type="button" tabindex="-1">Undo</button>'; document.body.appendChild(u);
+    function snap() { return JSON.stringify({ shopping: lists.shopping, todo: lists.todo }); }
+    function hide() { u.className = ''; u.lastChild.tabIndex = -1; window.clearTimeout(t); }
+    function neb() { return document.documentElement.getAttribute('data-home') === 'neb'; }
+    u.lastChild.onclick = function () { var o; hide(); if (!was) { return; } o = JSON.parse(was); lists.shopping = o.shopping || []; lists.todo = o.todo || []; last = nbList = was; was = null; save('hub.lists', lists); renderList(); renderShopTile(); nbRender(); };
+    function chk() {
+      var j = snap(), m; if (last === null) { last = j; return; } if (j === last) { return; }
+      if (document.documentElement.hasAttribute('data-board') || (neb() && !sheetOpen)) { last = j; hide(); if (neb()) { window.setTimeout(nbRender, 0); } return; }
+      m = nbListDiff(JSON.parse(last), JSON.parse(j)); if (m) { was = last; u.firstChild.textContent = m; u.className = 'on'; u.lastChild.tabIndex = 0; window.clearTimeout(t); t = window.setTimeout(hide, 8000); } else { hide(); } last = j;
+    }
+    var _rl = renderList; renderList = function () { _rl(); chk(); }; chk();
   })();
 
   /* ======================= wire up ======================= */
