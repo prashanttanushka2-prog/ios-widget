@@ -20,7 +20,7 @@ public class WakeSpotter {
     private final KeywordSpotter loose, strict;
     private OnlineStream st;
     private final AssetManager assets;
-    private KeywordSpotter sure = null; /* only without a speech service: far fewer false wakes, needs a clearer call */
+    private KeywordSpotter sure = null, fair = null; /* only when the speech service cannot be asked */
     private double lv = 0, g = 1;
     private volatile String words = "";
 
@@ -96,9 +96,14 @@ public class WakeSpotter {
 
     /** Second, stricter look at a short clip. */
     public boolean confirm(float[] clip) { return check(strict, clip); }
-    public boolean confirmSure(float[] clip) {
-        if (sure == null) { sure = make(assets, "kws/keywords_clear.txt", 3f, 0.3f, 4); }
-        return check(sure, clip);
+    /**
+     * No second opinion available. 0.3 heard only 9 of 50 Indian-accented calls in tests, 0.1 heard 32 of 50
+     * with 4 instead of 2 mistakes in 150 look-alike sentences, so 0.3 is kept for strict mode only.
+     */
+    public boolean confirmAlone(float[] clip, boolean strictMode) {
+        if (strictMode) { if (sure == null) { sure = make(assets, "kws/keywords_clear.txt", 3f, 0.3f, 4); } return check(sure, clip); }
+        if (fair == null) { fair = make(assets, "kws/keywords_clear.txt", 3f, 0.1f, 4); }
+        return check(fair, clip);
     }
     private boolean check(KeywordSpotter strict, float[] clip0) {
         float[] clip = level(clip0);

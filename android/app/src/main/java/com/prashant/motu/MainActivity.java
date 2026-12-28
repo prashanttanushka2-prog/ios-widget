@@ -430,7 +430,10 @@ public class MainActivity extends Activity {
     private String cloudTranscribe(byte[] wav, String pr, int readMs, boolean wakeCheck) {
         if ("google".equals(cloudProv)) { return googleTranscribe(wav); }
         if (!"groq".equals(cloudProv)) { return cloudOnce(wav, pr, readMs, wakeCheck, "whisper-1"); }
-        if (wakeCheck) { return cloudOnce(wav, pr, readMs, true, "whisper-large-v3-turbo"); }
+        if (wakeCheck) {
+            String w = cloudOnce(wav, pr, readMs, true, "whisper-large-v3-turbo");
+            return w == null && cloudErr.startsWith("HTTP 429") ? cloudOnce(wav, pr, readMs, true, "whisper-large-v3") : w; /* separate free limit */
+        }
         /* commands use the most accurate model; the quick one is the spare */
         String t = cloudOnce(wav, pr, readMs, false, "whisper-large-v3");
         return t == null && cloudErr.matches("(?s)HTTP (?:400|404|429|5\\d\\d).*") ? cloudOnce(wav, pr, readMs, false, "whisper-large-v3-turbo") : t;
@@ -555,14 +558,33 @@ public class MainActivity extends Activity {
 
     private void wakeLog(String kind, String text) { js("window.__motuWakeLog&&window.__motuWakeLog(" + JSONObject.quote(kind) + "," + JSONObject.quote(text == null ? "" : text) + ");"); }
 
-    /** Limits second-opinion requests, so a TV cannot use up the free quota. Commands use another model with its own quota. */
-    private boolean mayVerify() {
+    /* why the last second opinion could not be had; shown in the listening log */
+    private volatile String checkWhy = "";
+    private int checkDay = -1, checkCount = 0, checkFails = 0;
+    /**
+     * Second-opinion budget. Groq's free plan allows 20 a minute and 2,000 a day for this model.
+     * TV talk passes the first ear often, so clips that only that ear liked may use part of the
+     * budget; clips the stricter ear also liked are nearly always sent.
+     */
+    private boolean mayVerify(boolean ear) {
         long now = System.currentTimeMillis();
-        if (cloudKey.length() == 0 || cloudNoNet() || now < wakeBlockedUntil) { return false; }
+        if (cloudKey.length() == 0) { checkWhy = "no speech key is saved"; return false; }
+        if (cloudNoNet()) { checkWhy = "no internet"; return false; }
+        if (now < wakeBlockedUntil) { return false; } /* keeps the reason noted when it was paused */
+        int d = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR);
+        if (d != checkDay) { checkDay = d; checkCount = 0; }
         while (!verifyTimes.isEmpty() && now - verifyTimes.peekFirst() > 3600000L) { verifyTimes.removeFirst(); }
         int lately = 0; for (Long v : verifyTimes) { if (now - v < 60000L) { lately++; } }
-        if (verifyTimes.size() >= 110 || lately >= 10) { return false; }
-        verifyTimes.addLast(now); return true;
+        if (lately >= (ear ? 18 : 11) || verifyTimes.size() >= (ear ? 600 : 260) || checkCount >= (ear ? 1900 : 1500)) { checkWhy = "too much talking to check it all"; return false; }
+        verifyTimes.addLast(now); checkCount++; return true;
+    }
+    /** Pauses the second check only when the service really said so, and only as long as needed. */
+    private void checkFailed() {
+        String e = cloudErr; long now = System.currentTimeMillis(); checkFails++;
+        if (e.startsWith("HTTP 401") || e.startsWith("HTTP 403")) { checkWhy = "the speech key was refused"; wakeBlockedUntil = now + 10 * 60000L; }
+        else if (e.startsWith("HTTP 429")) { checkWhy = "the speech service's free limit was reached"; wakeBlockedUntil = now + (checkFails > 2 ? 10 * 60000L : 45000L); }
+        else if (e.startsWith("HTTP")) { checkWhy = "speech service error " + e.substring(5, Math.min(8, e.length())); }
+        else { checkWhy = "the speech service was too slow"; }
     }
 
     private static byte[] pcmBytes(java.util.List<short[]> l) {
@@ -690,8 +712,8 @@ public class MainActivity extends Activity {
                 }
                 spotter.setWords(famWords); spotter.reset();
                 int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
-                /* 4 s buffer: nothing the person says is lost while a clip is being checked */
-                ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 128000));
+                /* 8 s buffer: nothing the person says is lost while a clip is being checked */
+                ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 256000));
                 if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) { throw new RuntimeException("audio"); }
                 ar.startRecording();
                 if (gen == cloudGen) { js("window.__motuSR.onstart();"); wakeLog("engine", "ok"); }
@@ -714,16 +736,16 @@ public class MainActivity extends Activity {
                     if (!cloudRun || !running || gen != cloudGen) { break; }
                     /* Nothing wakes Motu on one opinion: the speech service must have heard the call too. TV talk passes the first check often. */
                     float[] clip = pcmFloats(ring); boolean ear = spotter.confirm(clip), ok; String how, t = null;
-                    if (mayVerify()) {
-                        t = cloudTranscribe(wavOf(SpeechGate.louder(pcmBytes(ring))), "A quiet conversation at home.", 2500, true);
-                        if (t == null && (cloudErr.contains("429") || cloudErr.contains("401") || cloudErr.contains("403"))) { wakeBlockedUntil = System.currentTimeMillis() + 20 * 60000; }
+                    if (mayVerify(ear)) {
+                        t = cloudTranscribe(wavOf(SpeechGate.louder(pcmBytes(ring))), "A quiet conversation at home.", 4000, true);
+                        if (t == null) { checkFailed(); } else { checkFails = 0; }
                     }
                     if (t != null) {
                         ok = WakeSpotter.called(t, ear) || ("easy".equals(wakeMode) && WakeSpotter.soundsLikeMotu(t));
                         if ("strict".equals(wakeMode)) { ok = ok && ear; }
                         how = ok ? "checked" : (t.length() > 0 ? t : "no clear words");
                     } else {
-                        ok = ear && ("easy".equals(wakeMode) || spotter.confirmSure(clip)); how = ok ? "clear" : "not clear enough, and no second check";
+                        ok = ear && ("easy".equals(wakeMode) || spotter.confirmAlone(clip, "strict".equals(wakeMode))); how = ok ? "clear" : "not clear enough. Second check skipped: " + checkWhy;
                     }
                     if (!cloudRun || !running || gen != cloudGen) { break; }
                     if (wakeMuted) { continue; }
@@ -817,7 +839,7 @@ public class MainActivity extends Activity {
                                     wakeTx = false;
                                     if (gen != cloudGen || !running) { return; }
                                     if (t == null) {
-                                        if (cloudErr.contains("429") || cloudErr.contains("401") || cloudErr.contains("403")) { wakeBlockedUntil = System.currentTimeMillis() + 20 * 60000; cloudRun = false; h.postDelayed(new Runnable() { public void run() { if (running) { listen(); } } }, 600); }
+                                        if (cloudErr.startsWith("HTTP 429") || cloudErr.startsWith("HTTP 401") || cloudErr.startsWith("HTTP 403")) { wakeBlockedUntil = System.currentTimeMillis() + 20 * 60000; cloudRun = false; h.postDelayed(new Runnable() { public void run() { if (running) { listen(); } } }, 600); }
                                         js("window.__motuStt&&window.__motuStt('wake',false," + JSONObject.quote(cloudErr) + ");");
                                     } else if (t.length() > 0 && t.toLowerCase().matches("(?s).*(mo+h?[ \\-]?[td]{1,2}h?[ou]{1,2}|mutu|mhotu).*")) { emitText(t, true); }
                                 } }).start();

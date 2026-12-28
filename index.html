@@ -7837,7 +7837,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   window.__motuWakeHit = function () { storyStop(); wakeSS(); lastTouch = new Date().getTime(); musicPause(); if (botState !== 'speaking') { wkHold = new Date().getTime() + 9000; setBot('listening'); } };
   window.__motuWakeLog = function (kind, text) {
     if (kind === 'engine') { wkEngine = text; lisShow(); return; }
-    wkLog.unshift({ at: new Date().getTime(), k: kind, t: String(text).slice(0, 80) });
+    wkLog.unshift({ at: new Date().getTime(), k: kind, t: String(text).slice(0, 130) });
     if (wkLog.length > 25) { wkLog.length = 25; }
     wkSave(); lisShow();
   };
