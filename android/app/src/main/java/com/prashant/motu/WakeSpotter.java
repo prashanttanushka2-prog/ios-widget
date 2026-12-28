@@ -19,6 +19,9 @@ public class WakeSpotter {
     private static final String M = "-epoch-12-avg-2-chunk-16-left-64";
     private final KeywordSpotter loose, strict;
     private OnlineStream st;
+    private final AssetManager assets;
+    private KeywordSpotter sure = null; /* only without a speech service: far fewer false wakes, needs a clearer call */
+    private double lv = 0, g = 1;
     private volatile String words = "";
 
     /** Household pronunciations learned by Teach Motu: lines of model tokens. Applied on the next reset(). */
@@ -36,9 +39,11 @@ public class WakeSpotter {
 
     public WakeSpotter(AssetManager am) {
         /* keywords.txt also holds sound-alikes such as "high motor": they may suggest a wake, never decide it */
-        loose = make(am, "kws/keywords.txt", 4f, 0.03f, 8);
+        /* tuned on 1.6 h of TV-style talk: eager here, because nothing wakes Motu without a second check */
+        loose = make(am, "kws/keywords.txt", 6f, 0.01f, 8);
         strict = make(am, "kws/keywords_clear.txt", 3f, 0.06f, 4);
         st = loose.createStream("");
+        assets = am;
     }
 
     private static OnlineModelConfig model() {
@@ -62,7 +67,7 @@ public class WakeSpotter {
 
     /** Feed live audio; returns the matched phrase or "". */
     public String feed(float[] x) {
-        st.acceptWaveform(x, 16000);
+        st.acceptWaveform(boost(x), 16000);
         String hit = "";
         while (loose.isReady(st)) {
             loose.decode(st);
@@ -72,8 +77,31 @@ public class WakeSpotter {
         return hit;
     }
 
+    /** Slow automatic volume: follows the loudest talking of the last few seconds, so a far voice arrives at a normal level. */
+    private float[] boost(float[] x) {
+        double s = 0; for (float v : x) { s += (double) v * v; }
+        lv = Math.max(Math.sqrt(s / Math.max(1, x.length)) * 32768, lv * 0.97);
+        double to = Math.min(30, Math.max(1, 1500 / Math.max(lv, 1))); float[] o = new float[x.length];
+        for (int i = 0; i < x.length; i++) { o[i] = (float) Math.max(-0.98, Math.min(0.98, x[i] * (g + (to - g) * i / Math.max(1, x.length - 1)))); }
+        g = to; return o;
+    }
+    /** Same idea for one finished clip. */
+    static float[] level(float[] x) {
+        float[] a = new float[x.length]; for (int i = 0; i < x.length; i++) { a[i] = Math.abs(x[i]); }
+        java.util.Arrays.sort(a); double s = 0; int n = Math.max(1, a.length / 4); for (int i = a.length - n; i < a.length; i++) { if (i >= 0) { s += (double) a[i] * a[i]; } }
+        double k = Math.min(30, Math.max(1, 1800 / Math.max(1, Math.sqrt(s / n) * 32768))); float[] o = new float[x.length];
+        for (int i = 0; i < x.length; i++) { o[i] = (float) Math.max(-0.98, Math.min(0.98, x[i] * k)); }
+        return o;
+    }
+
     /** Second, stricter look at a short clip. */
-    public boolean confirm(float[] clip) {
+    public boolean confirm(float[] clip) { return check(strict, clip); }
+    public boolean confirmSure(float[] clip) {
+        if (sure == null) { sure = make(assets, "kws/keywords_clear.txt", 3f, 0.3f, 4); }
+        return check(sure, clip);
+    }
+    private boolean check(KeywordSpotter strict, float[] clip0) {
+        float[] clip = level(clip0);
         OnlineStream s = strict.createStream(words);
         try {
             s.acceptWaveform(new float[4000], 16000); s.acceptWaveform(clip, 16000); s.acceptWaveform(new float[4800], 16000); s.inputFinished();
@@ -126,6 +154,26 @@ public class WakeSpotter {
         if (t == null) { return false; }
         String s = t.toLowerCase(java.util.Locale.US).replaceAll("[^a-z0-9 ]+", " ").replaceAll("\\s+", " ").trim().replace(" 2", " tu");
         return s.length() > 0 && s.split(" ").length <= 6 && LIKE.matcher(s).find() && !NOT.matcher(s).find();
+    }
+
+    private static final String GREET = "(?:hi|hey|hello|hei|hai|high|okay|ok|aloh|allo|good (?:morning|evening|afternoon))";
+    private static final Pattern CALL = Pattern.compile("(?:^| )" + GREET + " (?:ma tu|mo tu|mo to|mo too|m[aou]{1,2}h?r?(?:t|tt|d|dd|ch|tch)h?(?:u|o|oo|i|y|ie|ou|ey|a))(?= |$)");
+    private static final Pattern NEAR = Pattern.compile("^(?:.* )?" + GREET + " m[aou]\\w{0,2}(?:t|d|g|s)\\w{0,5}$");
+    private static final Pattern BAD = Pattern.compile(" (?:most|must|mister|mom|mum|move|mouth|months?|mustard)$");
+
+    /**
+     * Was Motu really called? t is what the speech service wrote for the clip, ear is the on-device second check.
+     * A greeting followed by a Motu-like name is enough. A looser name ("Hey Martin") counts only if the ear agrees.
+     */
+    public static boolean called(String t, boolean ear) {
+        if (t == null) { return false; }
+        String s = t.toLowerCase(java.util.Locale.US).replaceAll("[^a-z0-9 ]+", " ").replaceAll("\\s+", " ").trim().replace(" 2", " tu");
+        if (s.length() == 0) { return false; }
+        int n = s.split(" ").length;
+        if (n <= 4 && soundsLikeMotu(t) && s.matches("(?:\\w*m|" + GREET + ").*")) { return true; }
+        java.util.regex.Matcher m = CALL.matcher(s);
+        if (m.find() && !NOT.matcher(m.group()).find()) { return true; }
+        return ear && n <= 9 && NEAR.matcher(s).matches() && !BAD.matcher(s).find();
     }
 
     public static String greeting(String kw) {

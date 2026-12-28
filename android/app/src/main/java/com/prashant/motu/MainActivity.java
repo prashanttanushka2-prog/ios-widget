@@ -555,12 +555,13 @@ public class MainActivity extends Activity {
 
     private void wakeLog(String kind, String text) { js("window.__motuWakeLog&&window.__motuWakeLog(" + JSONObject.quote(kind) + "," + JSONObject.quote(text == null ? "" : text) + ");"); }
 
-    /** At most 40 second-opinion requests an hour, so the free quota is kept for real commands. */
+    /** Limits second-opinion requests, so a TV cannot use up the free quota. Commands use another model with its own quota. */
     private boolean mayVerify() {
         long now = System.currentTimeMillis();
         if (cloudKey.length() == 0 || cloudNoNet() || now < wakeBlockedUntil) { return false; }
         while (!verifyTimes.isEmpty() && now - verifyTimes.peekFirst() > 3600000L) { verifyTimes.removeFirst(); }
-        if (verifyTimes.size() >= 40) { return false; }
+        int lately = 0; for (Long v : verifyTimes) { if (now - v < 60000L) { lately++; } }
+        if (verifyTimes.size() >= 110 || lately >= 10) { return false; }
         verifyTimes.addLast(now); return true;
     }
 
@@ -711,13 +712,19 @@ public class MainActivity extends Activity {
                     java.util.LinkedList<short[]> after = new java.util.LinkedList<short[]>();
                     for (int i = 0; i < 3 && cloudRun && gen == cloudGen; i++) { short[] d = readChunk(ar); if (d != null) { ring.add(d); after.add(d); } }
                     if (!cloudRun || !running || gen != cloudGen) { break; }
-                    boolean ok = spotter.confirm(pcmFloats(ring)); String how = "clear";
-                    if (!ok && "easy".equals(wakeMode)) { ok = true; how = "easy"; }
-                    if (!ok && "balanced".equals(wakeMode) && mayVerify()) {
-                        String t = cloudTranscribe(wavOf(SpeechGate.louder(pcmBytes(ring))), "A quiet conversation at home.", 2500, true);
+                    /* Nothing wakes Motu on one opinion: the speech service must have heard the call too. TV talk passes the first check often. */
+                    float[] clip = pcmFloats(ring); boolean ear = spotter.confirm(clip), ok; String how, t = null;
+                    if (mayVerify()) {
+                        t = cloudTranscribe(wavOf(SpeechGate.louder(pcmBytes(ring))), "A quiet conversation at home.", 2500, true);
                         if (t == null && (cloudErr.contains("429") || cloudErr.contains("401") || cloudErr.contains("403"))) { wakeBlockedUntil = System.currentTimeMillis() + 20 * 60000; }
-                        ok = WakeSpotter.soundsLikeMotu(t); how = ok ? "checked" : (t == null ? "check failed" : t);
-                    } else if (!ok) { how = "not clear enough"; }
+                    }
+                    if (t != null) {
+                        ok = WakeSpotter.called(t, ear) || ("easy".equals(wakeMode) && WakeSpotter.soundsLikeMotu(t));
+                        if ("strict".equals(wakeMode)) { ok = ok && ear; }
+                        how = ok ? "checked" : (t.length() > 0 ? t : "no clear words");
+                    } else {
+                        ok = ear && ("easy".equals(wakeMode) || spotter.confirmSure(clip)); how = ok ? "clear" : "not clear enough, and no second check";
+                    }
                     if (!cloudRun || !running || gen != cloudGen) { break; }
                     if (wakeMuted) { continue; }
                     if (!ok) { wakeLog("ignored", how); ring.clear(); spotter.reset(); continue; }

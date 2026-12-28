@@ -4097,7 +4097,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         'audio-capture': 'No microphone found.',
         'network': 'Voice needs an internet connection.'
       };
-      if (e.error === 'unclear') { setBot('idle'); if (hearAgain++ < 1) { setBubble('Sorry, say that once more?', false); window.setTimeout(function () { if (!listening) { convVoice = wasConv; autoMic = true; softTone(); startListening(); } }, 900); } else { hearAgain = 0; reply('I heard you, but could not make out the words. Try a little closer.', true, true); } }
+      if (e.error === 'unclear') { setBot('idle'); if (hearAgain++ < 1 && convTurns < 1) { setBubble('Sorry, say that once more?', false); window.setTimeout(function () { if (!listening) { convVoice = wasConv; autoMic = true; softTone(); startListening(); } }, 900); } else { hearAgain = 0; reply('I heard you, but could not make out the words. Try a little closer.', true, true); } }
       else if (e.error === 'no-speech' && (wasConv || auto)) { setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); }
       else if (e.error !== 'aborted') { reply((msgs[e.error] || 'Voice input failed (' + e.error + '). You can type the command instead.') + ((e.error === 'service-not-allowed' && window.MotuNative && window.MotuNative.info) ? ' [' + window.MotuNative.info() + ']' : ''), true, true); }
     };
@@ -5266,7 +5266,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
   /* ---------- Ask Nova ---------- */
   var ask = load('hub.ask', { key: '' }), askHist = [], askAt = 0;
-  var ASK_SYS = 'You are Nova, a friendly cheerful assistant on a family home display. Your answer is spoken aloud, so reply in plain speech: one to three short sentences, no markdown, no lists, no emojis. Keep everything kid-friendly. If you are unsure or it needs live data you do not have, say so briefly. Begin your reply with exactly one mood tag in square brackets from [happy] [heart] [wow] [sleepy] [wink] [think] [sad] [star] [laugh] [none] that fits your answer. You can also control this device. If the person asks you to DO something, put a command tag right after the mood tag, like [happy] [do: play ghazal on spotify] Playing ghazals for you. Allowed commands, written exactly in this form: play X on spotify; play X radio; pause the music; next song; stop; set a timer for N minutes; wake me at H:MM am; remind me to TASK tomorrow at H:MM pm; add ITEM to the shopping list; what is on my shopping list; how is traffic to work; how is traffic to home; show the news; what is the weather; good night; play rain sounds; play white noise; photo frame; open settings. Fix obvious speech recognition mistakes (for example gazal means ghazal). Use a command tag only when the person clearly wants an action, never for questions.';
+  var ASK_SYS = 'You are Nova, a friendly cheerful assistant on a family home display. Your answer is spoken aloud, so reply in plain speech: one to three short sentences, no markdown, no lists, no emojis. Keep everything kid-friendly. If you are unsure or it needs live data you do not have, say so briefly. Begin your reply with exactly one mood tag in square brackets from [happy] [heart] [wow] [sleepy] [wink] [think] [sad] [star] [laugh] [none] that fits your answer. You can also control this device. If the person asks you to DO something, put a command tag right after the mood tag, like [happy] [do: play ghazal on spotify] Playing ghazals for you. Allowed commands, written exactly in this form: play X on spotify; play X radio; pause the music; next song; stop; set a timer for N minutes; wake me at H:MM am; remind me to TASK tomorrow at H:MM pm; add ITEM to the shopping list; what is on my shopping list; how is traffic to work; how is traffic to home; show the news; what is the weather; good night; play rain sounds; play white noise; photo frame; open settings. Fix obvious speech recognition mistakes (for example gazal means ghazal). Use a command tag only when the person clearly wants an action, never for questions. The microphone may pick up a TV or people talking to each other: if the text is clearly not meant for a home assistant, reply with exactly [none] IGNORE';
   function askReady() { return !!ask.key; }
   var nlBusy = false;
   function askNova(q) {
@@ -5289,6 +5289,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       }
       var m = /^\s*\[(\w+)\]\s*/.exec(out);
       if (m) { tag = m[1].toLowerCase(); out = out.slice(m[0].length); }
+      if (/^\s*IGNORE\W*$/.test(out)) { askHist.pop(); if (convVoice) { heardAdd('tv', q); convEnd(); setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); } else { reply('Sorry, could you say that another way?', false); } return; }
       var dm = /^\s*\[do:\s*([^\]]+)\]\s*/i.exec(out), docmd = '';
       if (dm) { docmd = dm[1].replace(/^\s+|\s+$/g, ''); out = out.slice(dm[0].length); }
       out = out.replace(/[*_#`]/g, '');
@@ -7828,7 +7829,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   };
   function wkLine(x) {
     var lv = x.l === undefined ? '' : ' (voice ' + x.l + ', room ' + x.r + ')';
-    return x.k === 'heard' ? 'Heard: \u201C' + x.t + '\u201D' + lv : x.k === 'did' ? 'Understood as: ' + x.t : x.k === 'quiet' ? 'Listened, but nobody spoke' + lv : x.k === 'unclear' ? 'Heard a voice, but no clear words' + lv : x.k === 'error' ? 'Problem: ' + x.t : '';
+    return x.k === 'heard' ? 'Heard: \u201C' + x.t + '\u201D' + lv : x.k === 'tv' ? 'Not meant for me: \u201C' + x.t + '\u201D' : x.k === 'did' ? 'Understood as: ' + x.t : x.k === 'quiet' ? 'Listened, but nobody spoke' + lv : x.k === 'unclear' ? 'Heard a voice, but no clear words' + lv : x.k === 'error' ? 'Problem: ' + x.t : '';
   }
   function lisApply() { try { if (window.MotuNative && window.MotuNative.setHear) { window.MotuNative.setHear(lisCfg.hear || 'en'); } } catch (e0) { } try { if (window.MotuNative && window.MotuNative.wakeMode) { window.MotuNative.wakeMode(lisCfg.mode || 'balanced'); } } catch (e) { } }
   window.__motuWakeHit = function () { storyStop(); wakeSS(); lastTouch = new Date().getTime(); musicPause(); if (botState !== 'speaking') { wkHold = new Date().getTime() + 9000; setBot('listening'); } };
@@ -7855,7 +7856,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var c = document.createElement('section'); c.className = 'card'; c.id = 'lisrow'; c.setAttribute('data-cat', 'voice');
     c.innerHTML = '<h2>Listening</h2><p class="small muted" id="wkstat"></p>' +
       '<p class="small" style="margin-top:12px">How easily Motu wakes</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lm="strict">Strict</button><button type="button" data-lm="balanced">Balanced</button><button type="button" data-lm="easy">Easy</button></div>' +
-      '<p class="small muted" style="margin-top:6px">Strict: fewest false wakes. Balanced: unclear calls get a second check, which sends about 3 seconds of audio to your speech service. Easy: wakes on anything close.</p>' +
+      '<p class="small muted" style="margin-top:6px">When Motu thinks it was called, about 3 seconds of audio go to your speech service to make sure, so a TV does not wake it. Strict: both checks must agree. Balanced: best for most rooms. Easy: also accepts a poorly heard name.</p>' +
       '<p class="small" style="margin-top:12px">Keep listening after a reply</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lf="off">Never</button><button type="button" data-lf="ask">Only if Motu asks</button><button type="button" data-lf="always">Always</button></div>' +
       '<p class="small" style="margin-top:12px">I speak to Motu in</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lh="en">English</button><button type="button" data-lh="auto">Hindi and English</button></div>' +
       '<p class="small" style="margin-top:12px">Is everything working?</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="lischk">Check listening</button></div><p class="small muted" id="lischkm" style="margin-top:6px" aria-live="polite"></p>' +
@@ -10093,7 +10094,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* Brain: structured tool choice from whichever key is on the device.
      Anthropic keeps its existing path; Groq/OpenAI keys now also work as
      the brain, so a Groq-only setup can answer and act. */
-  var BRAIN_SYS = 'You are Motu, a friendly assistant on a family home display. The text you get is speech recognition of an Indian English speaker, so it may be misheard: work out what was meant (gazal means ghazal, whether may mean weather, Ajit Singh may mean Arijit Singh). It may also be Hindi in English letters. Reply with ONLY a JSON object: {"say":"one or two short spoken sentences","command":""}. If the person wants something done, or asks for something the device shows live, set command to one of these, filled in: "play <query> on spotify", "play <query> radio", "pause the music", "resume the music", "next song", "stop", "set a timer for <N> minutes", "cancel the timer", "wake me at <H:MM am>", "remind me to <task> tomorrow at <H:MM pm>", "add <name> birthday on <Month day>", "add <item> to the shopping list", "what is on my shopping list", "what is coming up", "what is the weather", "what is the weather in <city>", "read the news", "show the news", "what time is it", "how is traffic to work", "how is traffic to home", "turn on the lights", "turn off the lights", "directions to <place>", "show <kind of place> near me", "play rain sounds", "good night", "photo frame", "open settings". When you set a command, keep say very short, such as "Sure.", and never invent live facts like weather, time, news or traffic. For general questions leave command empty and answer in say. If it makes no sense, leave command empty and ask a short question. Keep it kid-friendly.';
+  var BRAIN_SYS = 'You are Motu, a friendly assistant on a family home display. The text you get is speech recognition of an Indian English speaker, so it may be misheard: work out what was meant (gazal means ghazal, whether may mean weather, Ajit Singh may mean Arijit Singh). It may also be Hindi in English letters. Reply with ONLY a JSON object: {"say":"one or two short spoken sentences","command":""}. If the person wants something done, or asks for something the device shows live, set command to one of these, filled in: "play <query> on spotify", "play <query> radio", "pause the music", "resume the music", "next song", "stop", "set a timer for <N> minutes", "cancel the timer", "wake me at <H:MM am>", "remind me to <task> tomorrow at <H:MM pm>", "add <name> birthday on <Month day>", "add <item> to the shopping list", "what is on my shopping list", "what is coming up", "what is the weather", "what is the weather in <city>", "read the news", "show the news", "what time is it", "how is traffic to work", "how is traffic to home", "turn on the lights", "turn off the lights", "directions to <place>", "show <kind of place> near me", "play rain sounds", "good night", "photo frame", "open settings". When you set a command, keep say very short, such as "Sure.", and never invent live facts like weather, time, news or traffic. For general questions leave command empty and answer in say. The microphone may also pick up a TV or people talking to each other. If the text is not something a person would plausibly say to a home assistant (film or show dialogue, narration, half sentences, chat between people), reply {"say":"","command":"","ignore":true}. Ask a question back only when a clear request lacks one detail. Keep it kid-friendly.';
   /* Groq retires models now and then, so try the next one instead of going silent */
   var GQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'], gqAt = 0;
   function groqChat(key, b, cb, n) {
@@ -10107,10 +10108,12 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function chatText(t) { try { return String(JSON.parse(t).choices[0].message.content || '').replace(/<think>[\s\S]*?<\/think>/g, ''); } catch (e) { return ''; } }
   function brainOut(t) { var c = chatText(t), a = c.indexOf('{'), z = c.lastIndexOf('}'); if (a < 0 || z < a) { return null; } try { return JSON.parse(c.slice(a, z + 1)); } catch (e) { return null; } }
+  function hush() { convEnd(); setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); }
   var _askNova0 = askNova, _askReady0 = askReady, brAt = 0, brHist = [], brLast = 0;
   askReady = function () { return !!ask.key || !!(scfg && scfg.groq) || !!(vcfg && vcfg.key); };
   askNova = function (q) {
     var now = new Date().getTime(), groq = scfg && scfg.groq, key = groq ? scfg.groq : (vcfg && vcfg.key), b;
+    var voiced = convVoice;
     if (now - brAt < 5000) { brAt = 0; reply('Sorry, I cannot do that one yet.', true); return; } /* its own command came back unknown */
     if (ask.key) { _askNova0(q); return; }
     if (!key) { reply('Add a Groq key in Settings, under Answers and voice, and I can understand much more.', true); return; }
@@ -10119,6 +10122,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     b = { model: 'gpt-4o-mini', temperature: 0.2, max_tokens: 260, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: BRAIN_SYS + langHint() + ' Now it is ' + new Date().toString().slice(0, 21) + '.' }].concat(brHist, [{ role: 'user', content: q }]) };
     function done(st, txt) {
       var out = st === 200 ? brainOut(txt) : null, cmd, sayIt;
+      if (out && out.ignore === true && !out.command) { if (voiced) { heardAdd('tv', q); hush(); } else { reply('Sorry, could you say that another way?', false); } return; }
       if (!out || (!out.say && !out.command)) {
         heardAdd('error', st === 200 ? 'The answer could not be read' : 'Answer service: HTTP ' + st);
         reply(st === 401 || st === 403 ? 'My ' + (groq ? 'Groq' : 'OpenAI') + ' key was rejected. Please check it in Settings.' : st === 429 ? 'I have used up my free answers for now. Try again in a minute.' : st === 0 ? 'I could not reach the internet.' : 'Sorry, I could not get an answer right now.', true);
