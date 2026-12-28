@@ -22,19 +22,21 @@ public class WakeSpotter {
     private final AssetManager assets;
     private KeywordSpotter sure = null, fair = null; /* only when the speech service cannot be asked */
     private double lv = 0, g = 1;
-    private volatile String words = "";
+    private volatile String words = "", clearWords = "";
 
     /** Household pronunciations learned by Teach Motu: lines of model tokens. Applied on the next reset(). */
     public void setWords(String lines) {
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(), cl = new StringBuilder();
         java.util.HashSet<String> seen = new java.util.HashSet<String>();
         for (String l : (lines == null ? "" : lines).split("\n")) {
             l = l.trim();
             if (l.length() < 3 || l.length() > 60 || !l.matches("[\u2581A-Z' ]+") || !seen.add(l) || seen.size() > 40) { continue; }
             if (sb.length() > 0) { sb.append('/'); }
             sb.append(l).append(" @HI_FAMILY");
+            /* the always-on first check only gets the ones that read like Motu: odd spellings there made it miss more, not less */
+            if (usable(l.replace(" ", "").replace('\u2581', ' '))) { if (cl.length() > 0) { cl.append('/'); } cl.append(l).append(" @HI_FAMILY"); }
         }
-        words = sb.toString();
+        clearWords = cl.toString(); words = sb.toString();
     }
 
     public WakeSpotter(AssetManager am) {
@@ -63,7 +65,7 @@ public class WakeSpotter {
         return new KeywordSpotter(am, c);
     }
 
-    public void reset() { st.release(); st = loose.createStream(words); }
+    public void reset() { st.release(); st = loose.createStream(clearWords); }
 
     /** Feed live audio; returns the matched phrase or "". */
     public String feed(float[] x) {
@@ -127,8 +129,13 @@ public class WakeSpotter {
             c.setModelConfig(model()); c.setDecodingMethod("greedy_search");
             r = new OnlineRecognizer(am, c);
         }
-        /** returns {text, tokens}; tokens is "" when it does not sound like a greeting plus Motu */
-        public String[] hear(float[] clip) {
+        /**
+         * returns {text, tokens}. The person was asked to say it, so what they said is right by definition: this English-only
+         * model writes an Indian "Hi Motu" as "he move" or "I model", and that is exactly the pattern worth keeping.
+         * tokens is "" only when there is nothing Motu-like in it at all.
+         */
+        public String[] hear(float[] clip0) {
+            float[] clip = level(clip0);
             OnlineStream s = r.createStream("");
             try {
                 s.acceptWaveform(new float[4000], 16000); s.acceptWaveform(clip, 16000); s.acceptWaveform(new float[8000], 16000); s.inputFinished();
@@ -137,11 +144,17 @@ public class WakeSpotter {
                 StringBuilder tk = new StringBuilder();
                 for (String t : o.getTokens()) { if (tk.length() > 0) { tk.append(' '); } tk.append(t.trim().length() == 0 ? "\u2581" : t.replace(' ', '\u2581')); }
                 String text = o.getText().trim();
-                boolean ok = usable(text);
+                boolean ok = usable(text) || teachable(text);
                 return new String[]{text, ok ? tk.toString() : ""};
             } finally { s.release(); }
         }
         public void close() { r.release(); }
+    }
+
+    static boolean teachable(String text) {
+        String t = text.toLowerCase(java.util.Locale.US).trim();
+        return t.length() >= 5 && t.length() <= 22 && t.split(" ").length <= 5 && t.matches(".*[a-z].*m ?[aeiou].*[a-z].*")
+            && !t.matches(".*\\b(?:mom\\w*|mum\\w*|morning|home|come|time|some\\w*|much|must|most|maybe|minutes?|music|money|my|me|make|man|movie)\\b.*");
     }
 
     static boolean usable(String text) {
@@ -165,6 +178,8 @@ public class WakeSpotter {
     private static final Pattern CALL = Pattern.compile("(?:^| )" + GREET + " (?:ma tu|mo tu|mo to|mo too|m[aou]{1,2}h?r?(?:t|tt|d|dd|ch|tch)h?(?:u|o|oo|i|y|ie|ou|ey|a))(?= |$)");
     private static final Pattern NEAR = Pattern.compile("^(?:.* )?" + GREET + " m[aou]\\w{0,2}(?:t|d|g|s)\\w{0,5}$");
     private static final Pattern BAD = Pattern.compile(" (?:most|must|mister|mom|mum|move|mouth|months?|mustard)$");
+    /** "Hi Moi", "Hey Moo": the end of the name got lost */
+    private static final Pattern CUT = Pattern.compile("^" + GREET + " m(?:o|oi|oy|ou|oo|oe|u|ue|ui|ot|ut|oth|uth)$");
 
     /**
      * Was Motu really called? t is what the speech service wrote for the clip, ear is the on-device second check.
@@ -178,6 +193,7 @@ public class WakeSpotter {
         if (n <= 4 && soundsLikeMotu(t) && s.matches("(?:\\w*m|" + GREET + ").*")) { return true; }
         java.util.regex.Matcher m = CALL.matcher(s);
         if (m.find() && !NOT.matcher(m.group()).find()) { return true; }
+        if (ear && CUT.matcher(s).matches()) { return true; }
         return ear && n <= 9 && NEAR.matcher(s).matches() && !BAD.matcher(s).find();
     }
 

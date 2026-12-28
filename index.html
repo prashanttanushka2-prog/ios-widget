@@ -7949,11 +7949,11 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     function next() {
       if (!teaching) { return; }
       if (n >= 6 || tries >= 10) {
-        if (got.length < 2) { end('I could not hear it clearly enough. Move closer, turn the TV down and try again.', false); return; }
+        if (!got.length) { end('I could not hear it well enough. Move closer, turn the TV down and try again.', false); return; }
         var keep = [], i, u = []; for (i = 0; i < voices.length; i++) { if (voices[i].n.toLowerCase() !== nm.toLowerCase()) { keep.push(voices[i]); } }
         for (i = 0; i < got.length; i++) { if (u.indexOf(got[i]) < 0) { u.push(got[i]); } }
         keep.push({ n: nm, l: u }); voices = keep; save('hub.voices', { a: voices }); voicesApply(); voicesRender(); $('tcname').value = '';
-        end('Done. Motu learned how ' + nm + ' says it.', true); return;
+        end('Done. Motu learned how ' + nm + ' says it.' + (got.length < 4 ? ' Some tries were hard to hear, so doing it again closer to Motu may help.' : ''), true); return;
       }
       tries++; seq++; say('tcmsg', 'Get ready...', '');
       window.clearTimeout(watch); watch = window.setTimeout(function () { end('The microphone did not answer. Try again.', false); }, 25000);
@@ -7964,13 +7964,13 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       if (o.go) { say('tcmsg', 'Now say "' + (n % 2 ? 'Hey Motu' : 'Hi Motu') + '" (' + (n + 1) + ' of 6)', 'ok'); return; }
       if (o.err) { end(o.err, false); return; }
       if (o.tokens) { got.push(o.tokens); n++; say('tcmsg', 'Got it.', 'ok'); }
-      else { say('tcmsg', o.text ? 'That sounded like "' + String(o.text).toLowerCase() + '". Once more.' : 'I did not hear anything. Once more.', ''); if (tries > 6) { n++; } }
+      else { say('tcmsg', o.text ? 'That one was not clear. Say it once more, a little slower.' : 'I did not hear anything. Once more, a little louder.', ''); }
       window.setTimeout(next, 1100);
     };
     next();
   }
   (function () {
-    setCard('voice', 'tcrow', '<h2>Teach Motu your voice</h2><p class="small muted">Say the wake phrase six times. Do it once for each person at home, in the room where Motu sits. Only the pronunciation is saved, never a recording.</p><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="tcname" placeholder="Name" aria-label="Name"><button type="button" class="primary" id="tcgo">Start</button></div><div class="msg" id="tcmsg"></div><div id="tclist"></div>');
+    setCard('voice', 'tcrow', '<h2>Teach Motu your voice</h2><p class="small muted">Say the wake phrase six times, in your normal voice and accent. Do it once for each person at home, in the room where Motu sits. Only the pronunciation is saved, never a recording.</p><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="tcname" placeholder="Name" aria-label="Name"><button type="button" class="primary" id="tcgo">Start</button></div><div class="msg" id="tcmsg"></div><div id="tclist"></div>');
     if ($('tcgo')) { $('tcgo').onclick = teachRun; } voicesRender(); voicesApply();
     setCard('voice', 'vcrow', '<h2>Names to recognise</h2><p class="small muted">People, pets and favourite singers, separated by commas. Helps Motu spell them correctly.</p><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="vcin" aria-label="Names"><button type="button" id="vcsave">Save</button></div><div class="msg" id="vcmsg"></div>');
     var vocab = load('hub.vocab', { t: '' }).t || '';
