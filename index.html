@@ -2338,6 +2338,37 @@ html[data-side][data-neu][data-arc] #neb:not(.pt) #spe>div:only-child b{grid-row
 html[data-neu][data-arc] #neb:not(.pt) #spr .nct{white-space:normal!important;text-align:center;line-height:24px!important}
 html[data-neu][data-arc] #neb#neb #ap-apps .aag button,html[data-neu][data-arc] #neb#neb #ap-family .nli{outline:0!important}
 html[data-arc] #ap-lists .asc .amu{grid-column:1/-1}html[data-arc] #ap-lists .asc{row-gap:8px}
+/* phase 84: live Google traffic map inside the app */
+#gtv{display:none;position:fixed;z-index:56;left:var(--rl,0px);right:0;top:0;bottom:var(--rb,0px);background:#dfe5ee;color:#1b2233;overflow:hidden}#gtv.on{display:block}
+#gtv.dk{background:#141a2c}#gtm{position:absolute;left:0;top:0;right:0;bottom:0}
+html #gtv#gtv .gtt{position:absolute;left:16px;right:16px;top:16px;display:flex;gap:10px;align-items:center;pointer-events:none}html #gtv#gtv .gtt>*{pointer-events:auto}html #gtv#gtv .gtt i{flex:1;pointer-events:none}
+html #gtv#gtv button.gtb{height:56px;padding:0 24px!important;margin:0;border:0!important;border-radius:28px!important;background:#fff!important;color:#1b2233!important;font-size:20px!important;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(10,16,34,.28)!important}
+html #gtv#gtv button.gtb.on{background:#1b2233!important;color:#fff!important}html #gtv#gtv.dk button.gtb{background:#222b45!important;color:#fff!important}html #gtv#gtv.dk button.gtb.on{background:#fff!important;color:#1b2233!important}
+html #gtv#gtv button.gtb:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+#gti{position:absolute;left:16px;bottom:34px;max-width:min(560px,calc(100% - 110px));box-sizing:border-box;padding:16px 24px 18px;border-radius:28px;background:#fff!important;box-shadow:0 8px 26px rgba(10,16,34,.3);font-size:20px;line-height:27px;font-weight:500}
+#gtv#gtv #gti,#gtv#gtv #gti *{color:#1b2233!important}#gtv#gtv.dk #gti{background:#222b45!important}#gtv#gtv.dk #gti,#gtv#gtv.dk #gti *{color:#fff!important}
+#gti b{display:block;font-size:44px;line-height:50px;font-weight:600;letter-spacing:-1px}#gti b.s{font-size:23px;line-height:30px;letter-spacing:0}
+#gti p{margin:0}#gti .gtl{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:17px;line-height:22px}#gti .gtl u{display:block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#16b364 0 25%,#f5a623 25% 50%,#e5432f 50% 75%,#8f1d1d 75%)}
+#gti .gtr{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+@media (max-width:1100px){html #gtv#gtv button.gtb{height:48px;padding:0 16px!important;font-size:17px!important}#gti b{font-size:36px;line-height:42px}}
+
+/* phase 85: cricket. The score bar is on the home screen only while India is playing */
+#ckb{display:none}
+html[data-ck] #ckb{position:fixed;z-index:12;left:calc(var(--rl,0px) + 12px);right:24px;bottom:calc(var(--rb,0px) + 12px);height:80px;box-sizing:border-box;padding:0 14px 0 26px;display:flex;align-items:center;gap:22px;border-radius:30px;background:rgba(24,30,58,.92)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 26px -8px rgba(0,0,0,.5);cursor:pointer;text-align:left}
+html[data-ck]:not([data-screen=hub]) #ckb,html.touring #ckb,html[data-ck][data-pg] #ckb{display:none!important}
+#ckb#ckb *{color:inherit!important}#ckb span{white-space:nowrap}#ckb .ckl{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600}#ckb .ckl i{width:12px;height:12px;border-radius:50%;background:#f0402f}
+#ckb .cks{font-size:22px;font-weight:600}#ckb .cks b{font-size:34px;line-height:40px;font-weight:600;letter-spacing:-.5px;margin-left:8px}#ckb .cks small{font-size:18px;font-weight:500;margin-left:6px}
+#ckb .ckt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:19px;font-weight:500}
+html #ckb#ckb#ckb button{flex:none;height:54px;padding:0 26px!important;margin:0;border:0!important;border-radius:27px!important;background:#fff!important;color:#1b2233!important;font-size:20px!important;font-weight:600;box-shadow:none!important}
+html[data-neu][data-arc] #ckb#ckb{background:var(--ug)!important;color:var(--ui)!important;border:0;box-shadow:var(--up)}html[data-neu][data-arc] #ckb#ckb#ckb button{background:var(--ua)!important;color:var(--uo)!important}
+html[data-ck]:not([data-home=neb]) #ckb{left:auto;right:28px;top:78px;bottom:auto;width:min(600px,calc(100vw - var(--rl,0px) - 56px));height:auto;padding:14px 16px 14px 22px;flex-wrap:wrap;gap:4px 18px}html[data-ck]:not([data-home=neb]) #ckb .ckt{flex:1 1 200px}html[data-ck]:not([data-home=neb]) #ckb .cks b{font-size:28px}
+@media (max-width:1100px){html[data-ck][data-home=neb] #ckb{height:68px;gap:14px;padding:0 10px 0 18px}#ckb .cks{font-size:18px}#ckb .cks b{font-size:26px}#ckb .cks small,#ckb .ckl{font-size:16px}#ckb .ckt{font-size:16px}html #ckb#ckb#ckb button{height:48px;padding:0 18px!important;font-size:17px!important}}
+@media (max-width:820px){html[data-ck][data-home=neb] #ckb .ckt{display:none}html[data-ck][data-home=neb] #ckb{justify-content:space-between}}
+#ckc h3{margin:18px 0 4px;font-size:17px;font-weight:600}#ckc .ckr{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid rgba(128,140,170,.3)}#ckc h3+.ckr{border-top:0!important}#ckc .ckr div{min-width:0}#ckc .ckr b{display:block;font-size:20px;line-height:26px;font-weight:600}#ckc .ckr small{display:block;font-size:16px;line-height:22px}#ckc .ckr>span{flex:none;text-align:right;font-size:18px;line-height:24px;font-weight:500}
+#ckc .cklive b{font-size:26px;line-height:34px}#ckc input[type=text],#ckc input[type=password]{width:100%;box-sizing:border-box;margin:10px 0}#ckc .row{gap:8px;flex-wrap:wrap}
+#newslist>.nrow:first-child{display:block;padding:6px 0 18px}#newslist>.nrow:first-child>div:first-child{font-size:30px!important;line-height:37px!important;font-weight:600!important;letter-spacing:-.3px}#newslist>.nrow:first-child::before{content:"Top headline";display:block;font-size:17px;line-height:24px;font-weight:600;margin-bottom:4px;opacity:.8}
+html[data-ck][data-home=neb]:not([data-pg]) #volfab{bottom:calc(var(--rb,0px) + 104px)!important}
+html[data-ck][data-ui=aurora] #ckb{left:calc(var(--rl,0px) + 20px);right:auto;top:auto;bottom:24px;width:560px}
 </style>
 </head>
 <body>
@@ -3815,7 +3846,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (mp.by && /\b(play|stop|pause|next|skip|radio|spotify|youtube|mute|silence|good night|sleep)\b/i.test(text)) { mp.by = ''; }
     if (sttTest) { sttTest = false; reply('I heard: ' + text + '. Smart listening works (' + sttName() + ').', false); say('voicemsg', 'Heard: ' + text, 'ok'); return; }
     text = fixTimes(text);
-    if (/^(?:show|open)(?: me)?(?: the)? (?:commute|traffic)(?: map)?$|^(?:commute|traffic) map$/.test(normT(text)) && cm.key) { cmOpen(cmDir()); return; }
+    if (/^(?:show|open)(?: me)?(?: the)? (?:commute|traffic)(?: map)?$|^(?:commute|traffic) map$/.test(normT(text)) && cm.key && !(rc.g && /traffic/.test(normT(text)))) { cmOpen(cmDir()); return; }
     if (phase23Command(text)) { lastTouch = new Date().getTime(); return; }
     if (convBye(text)) { lastTouch = new Date().getTime(); return; }
     convVoice = convNextVoice; convNextVoice = false;
@@ -5468,7 +5499,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function appCommand(raw) {
     var t = raw.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').replace(/^ | $/g, '');
-    if (/^(?:close|exit|stop|quit)(?: the)? (?:video|netflix|youtube|you tube|prime video|prime|viewer|app|tv|maps?|google maps?|directions)$/.test(t)) { if (NATIVE && NATIVE.closeViewer) { NATIVE.closeViewer(); } reply('Closed.', false, true); return true; }
+    if (/^(?:close|exit|stop|quit)(?: the)? (?:video|netflix|youtube|you tube|prime video|prime|viewer|app|tv|maps?|google maps?|directions|traffic(?: map)?|live (?:map|traffic))$/.test(t)) { if (window.__gtClose && window.__gtClose()) { reply('Closed.', false, true); return true; } if (NATIVE && NATIVE.closeViewer) { NATIVE.closeViewer(); } reply('Closed.', false, true); return true; }
     var ym = /^(?:(?:open|launch|start|play|put on)\s+)?(?:(.+?)\s+(?:on|in|using)\s+)?(?:youtube music|you tube music|yt music|youtube musique)(?:\s+(.+))?$/.exec(t);
     if (ym) { var yq = (ym[1] || ym[2] || '').replace(/^\s+|\s+$/g, ''); ytmGo(yq); return true; }
     var m = /^(?:open|launch|start|watch|play|put on|go to)(?: me)? (?:some )?(netflix|youtube|you tube|prime video|prime|amazon prime|amazon video)(?: app)?$/.exec(t);
@@ -6699,9 +6730,9 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
           for (i = 0; i < its.length; i++) {
             var it = its[i], t = it.t, src = it.s || '', m = /^(.*\S)\s+-\s+([^\-]{2,40})$/.exec(t);
             if (m && m[1].length > 20) { t = m[1]; if (!src) { src = m[2]; } }
-            out.push({ t: t, u: it.u, d: it.d || 0, s: src });
+            out.push({ t: t, u: it.u, d: it.d || 0, s: src, top: i === 0 });
           }
-          out.sort(function (a, b) { return (b.d || 0) - (a.d || 0); });
+          out.sort(function (a, b) { return (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.d || 0) - (a.d || 0); });
           newsAt = new Date().getTime(); its = out;
         }
         cb(its, lb);
@@ -6722,7 +6753,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var at = newsAt ? new Date(newsAt) : new Date();
     $('newslabel').textContent = (label || '') + ' \u00B7 updated ' + time12(pad(at.getHours()) + ':' + pad(at.getMinutes()));
     for (i = 0; i < items.length; i++) {
-      var a = document.createElement('a'); a.href = items[i].u || '#'; a.target = '_blank'; a.rel = 'noopener'; a.className = 'nrow';
+      var a = document.createElement('a'); a.href = items[i].u || '#'; a.target = '_blank'; a.rel = 'noopener'; a.className = 'nrow' + (i === 0 ? ' ntop' : '');
       var h = document.createElement('div'); h.textContent = items[i].t; a.appendChild(h);
       var meta = [items[i].s, ageText(items[i].d)].filter(function (x) { return x; }).join(' \u00B7 ');
       if (meta) { var sm = document.createElement('div'); sm.className = 'small muted'; sm.textContent = meta; a.appendChild(sm); }
@@ -8465,7 +8496,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('nbl').style.display = sh.length ? '' : 'none'; p = nuOn() ? 4 : arcOn() ? (rcDir() ? 3 : 6) : tight ? (r.length ? 2 : 4) : (r.length ? 3 : 6); h = '<button type="button" class="nct" data-n="lists">Shopping' + (r.length ? '' : ' list') + (sh.length > p ? ' <small>+' + (sh.length - p) + (r.length ? '' : ' more') + '</small>' : '') + '</button><div class="nlg">';
     for (i = 0; i < sh.length && i < p; i++) { c = lists.shopping[sh[i]].t; h += '<button type="button" class="nli" data-li="' + sh[i] + '" aria-label="Tick off ' + escT(c) + '"><i></i><span>' + escT(c) + '</span></button>'; } nbPut('nbl', h + '</div>');
   }
-  function nbFit() { var o = $('neb'), w = window.innerWidth, h = window.innerHeight, pt = h > w * 1.1, W = pt ? 800 : 1280, H = pt ? 1280 : 800, k = Math.min(w / W, h / H); if (!o) { return; } o.className = pt ? 'pt' : ''; $('nebst').style.transform = 'translate(' + Math.round((w - W * k) / 2) + 'px,' + Math.round((h - H * k) / 2) + 'px) scale(' + k + ')'; }
+  function nbFit() { var o = $('neb'), w = window.innerWidth, h = window.innerHeight, pt = h > w * 1.1, W = pt ? 800 : 1280, H = pt ? 1280 : 800, L = window.__ckBar ? window.__ckBar() : 0, k = Math.min(w / W, (h - L) / H); if (!o) { return; } o.className = pt ? 'pt' : ''; $('nebst').style.transform = 'translate(' + Math.round((w - W * k) / 2) + 'px,' + (L ? 0 : Math.round((h - H * k) / 2)) + 'px) scale(' + k + ')'; }
   function nbQuick() {
     var o = [], i, d = ['Ghazals', 'Bhajans', 'Bollywood hits']; $('nbmi').className = spot.tok ? '' : 'off'; if (!spot.tok) { return; }
     for (i = 0; i < spot.fav.length && o.length < 3; i++) { o.push('<button type="button" data-fv="' + i + '">' + escT(spot.fav[i].n) + '</button>'); }
@@ -8759,7 +8790,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var ht = el.offsetHeight || 192; if (h + ht !== rcHtml) { var old = rcD && rcD.rt && el.querySelector('.rm') && el._rt === rcD.rt && el._ht === ht ? el.querySelector('.rm') : null; rcHtml = h + ht; el._ht = ht; el.innerHTML = h; if (rcD && rcD.rt) { if (old) { el.replaceChild(old, el.querySelector('.rm')); } else { el._rt = rcD.rt; cmDrawMap(rcD.rt, el.querySelector('.rm'), ht, nuDay() ? 'main' : 'night'); } } else { el._rt = null; } }
   }
   (function () {
-    setCard('places', 'rcrow', '<h2>Drive time on the home screen</h2><p class="small muted">Shows the route and driving time below Spotify, at these times. It uses the home and work addresses under Commute.</p><label class="toggle"><input id="rcon" type="checkbox">Show drive time</label><label class="toggle"><input id="rcwk" type="checkbox">Weekdays only</label><div class="rct"><span>Home to office</span><input type="time" id="rca1" aria-label="Morning start"><span>to</span><input type="time" id="rca2" aria-label="Morning end"></div><div class="rct"><span>Office to home</span><input type="time" id="rcp1" aria-label="Evening start"><span>to</span><input type="time" id="rcp2" aria-label="Evening end"></div><input id="rckey" type="password" placeholder="Google Maps key (optional)" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Google Maps key" style="width:100%;box-sizing:border-box;margin-top:10px"><p class="small muted">With a Google Maps key, the time and map come from Google. In Google Cloud, turn on Routes API and Maps Static API, then create a key limited to those two. Without a key, TomTom is used. The key stays on this device.</p><div class="row" style="gap:8px"><button type="button" id="rcsave" class="primary">Save and test</button><button type="button" id="rcnow">Show it now for 5 minutes</button></div><div class="msg" id="rcmsg"></div>');
+    setCard('places', 'rcrow', '<h2>Drive time on the home screen</h2><p class="small muted">Shows the route and driving time below Spotify, at these times. It uses the home and work addresses under Commute.</p><label class="toggle"><input id="rcon" type="checkbox">Show drive time</label><label class="toggle"><input id="rcwk" type="checkbox">Weekdays only</label><div class="rct"><span>Home to office</span><input type="time" id="rca1" aria-label="Morning start"><span>to</span><input type="time" id="rca2" aria-label="Morning end"></div><div class="rct"><span>Office to home</span><input type="time" id="rcp1" aria-label="Evening start"><span>to</span><input type="time" id="rcp2" aria-label="Evening end"></div><input id="rckey" type="password" placeholder="Google Maps key (optional)" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Google Maps key" style="width:100%;box-sizing:border-box;margin-top:10px"><p class="small muted">With a Google Maps key, the time and map come from Google. In Google Cloud, turn on Routes API, Maps Static API and Maps JavaScript API (for live traffic), then create a key limited to those three. Without a key, TomTom is used. The key stays on this device.</p><div class="row" style="gap:8px"><button type="button" id="rcsave" class="primary">Save and test</button><button type="button" id="rcnow">Show it now for 5 minutes</button></div><div class="msg" id="rcmsg"></div>');
     var g = function (i) { return $(i); }, T = ['a1', 'a2', 'p1', 'p2'], i; if (!g('rcrow')) { return; } g('rcon').checked = rc.on; g('rcwk').checked = rc.wk; for (i = 0; i < 4; i++) { g('rc' + T[i]).value = rc[T[i]]; } g('rckey').value = rc.g;
     function keep() { var j; for (j = 0; j < 4; j++) { if (/^\d\d:\d\d/.test(g('rc' + T[j]).value)) { rc[T[j]] = g('rc' + T[j]).value.slice(0, 5); } } rc.on = g('rcon').checked; rc.wk = g('rcwk').checked; rc.g = g('rckey').value.replace(/\s/g, ''); save('hub.routes', rc); rcD = null; rcTry = 0; }
     g('rcon').onchange = keep; g('rcwk').onchange = keep;
@@ -9000,7 +9031,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     h = '<div class="aseg">' + aB('Office to home', 'dir:home', arcTr.dir === 'home' ? 'pri' : '') + aB('Home to office', 'dir:work', arcTr.dir === 'work' ? 'pri' : '') + '</div>';
     if (d) { dl = Math.round(d.delay / 60); e = new Date(now + d.s * 1000); h += '<strong>' + Math.round(d.s / 60) + '<i> min</i></strong><em class="' + (dl >= 10 ? 'bad' : dl >= 3 ? 'mid' : 'ok') + '">' + (dl >= 3 ? dl + ' min of traffic' : 'Traffic is light') + '</em><p>' + (d.via ? 'Via ' + escT(d.via) : d.mi.toFixed(1) + ' miles') + ', arriving ' + time12(pad(e.getHours()) + ':' + pad(e.getMinutes())) + '. ' + d.src + '</p>'; }
     else { h += '<p class="amsg">' + (arcTr.err === 'addr' ? 'Add your home and office addresses to see the drive here.' : arcTr.err === 'key' ? 'Add a Google Maps or TomTom key to see drive times here.' : arcTr.err ? escT(arcTr.err) : 'Checking traffic...') + '</p>'; }
-    h += '<div class="abt">' + (d || !/^(?:addr|key)$/.test(arcTr.err) ? aB('Open in Google Maps', 'gdir', 'pri') : aB('Set it up', 'setplaces', 'pri')) + aB('Live traffic', 'traffic') + '</div><h3>Nearby</h3><div class="ag3">'; for (i = 0; i < GM_NEAR.length; i++) { h += aB(GM_NEAR[i], 'near:' + GM_NEAR[i]); }
+    h += '<div class="abt">' + (d || !/^(?:addr|key)$/.test(arcTr.err) ? aB(rc.g ? 'Show live map' : 'Open in Google Maps', 'gdir', 'pri') : aB('Set it up', 'setplaces', 'pri')) + aB('Live traffic', 'traffic') + '</div><h3>Nearby</h3><div class="ag3">'; for (i = 0; i < GM_NEAR.length; i++) { h += aB(GM_NEAR[i], 'near:' + GM_NEAR[i]); }
     h += '</div><h3>Saved places</h3><div class="abt wrap">'; for (i = 0; i < gm.saved.length && i < 5; i++) { h += aB(escT(gm.saved[i].n), 'pl:' + i); } nbPut('atb', h + aB(gm.saved.length ? 'Edit' : 'Add a place', 'o:maps', 'lnk') + '</div>');
     k = d ? d.src + d.s + arcTr.at : ''; if (m._k !== k && m.clientWidth) { m._k = k; m.innerHTML = ''; m.style.removeProperty('background-image'); if (d && d.img) { m.style.setProperty('background-image', 'url("' + d.img + '")', 'important'); } else if (d && d.rt) { cmDrawMap(d.rt, m, m.clientHeight, nuDay() ? 'main' : 'night'); } }
   }
@@ -9280,6 +9311,192 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       m = nbListDiff(JSON.parse(last), JSON.parse(j)); if (m) { was = last; u.firstChild.textContent = m; u.className = 'on'; u.lastChild.tabIndex = 0; window.clearTimeout(t); t = window.setTimeout(hide, 8000); } else { hide(); } last = j;
     }
     var _rl = renderList; renderList = function () { _rl(); chk(); }; chk();
+  })();
+
+  /* ======================= phase 84: live Google traffic map inside the app =======================
+     Uses the family's own Google Maps key. Needs Maps JavaScript API and Routes API turned on for it. */
+  (function () {
+    var v = document.createElement('div'), map = null, layer = null, line = [], pins = [], st = '', loaded = '', want = null, cur = null, rt = null, at = 0, tick = null, wait = null, opened = 0, seq = 0, NIGHT;
+    NIGHT = [{ elementType: 'geometry', stylers: [{ color: '#1a2138' }] }, { elementType: 'labels.text.fill', stylers: [{ color: '#b9c4e2' }] }, { elementType: 'labels.text.stroke', stylers: [{ color: '#141a2c' }] }, { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#39446b' }] }, { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#4a5788' }] }, { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0c1224' }] }, { featureType: 'poi', stylers: [{ visibility: 'off' }] }, { featureType: 'transit', stylers: [{ visibility: 'off' }] }];
+    v.id = 'gtv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Live traffic map');
+    v.innerHTML = '<div id="gtm"></div><div class="gtt"><button type="button" class="gtb" data-gt="home">Office to home</button><button type="button" class="gtb" data-gt="work">Home to office</button><button type="button" class="gtb" data-gt="area">My area</button><i></i><button type="button" class="gtb" data-gt="close">Close map</button></div><div id="gti" role="status"></div>';
+    document.body.appendChild(v);
+    function open_() { return v.className.indexOf('on') !== -1; }
+    function dark() { return document.documentElement.getAttribute('data-uim') !== 'light'; }
+    function info(h) { var e = $('gti'); if (e._h !== h) { e._h = h; e.innerHTML = h; e.style.display = h ? '' : 'none'; } }
+    function btn(t, k) { return '<button type="button" class="gtb" data-gt="' + k + '">' + t + '</button>'; }
+    function oops(t, x, again) { info('<b class="s">' + t + '</b><p>' + x + '</p><div class="gtr">' + (again ? btn('Try again', 'again') : '') + btn('Open Google Maps', 'out') + '</div>'); }
+    function fail(k) {
+      st = k; window.clearTimeout(wait); if (!open_()) { return; }
+      if (k === 'auth') { oops('Google refused the live map', 'In Google Cloud, turn on Maps JavaScript API and add it to this key. It can take about 5 minutes to start working.', true); }
+      else { oops('The live map did not load', 'Check the internet connection, then try again.', true); }
+    }
+    window.gm_authFailure = function () { fail('auth'); };
+    window.__motuGmReady = function () { window.clearTimeout(wait); if (st === 'auth') { return; } st = 'ok'; if (open_()) { draw(); } };
+    function load_() {
+      if (st === 'ok') { draw(); return; } if (st === 'auth') { fail('auth'); return; } if (st === 'load') { return; }
+      var s = document.createElement('script'); st = 'load'; loaded = rc.g; info('<b class="s">Loading live traffic</b>');
+      s.async = true; s.onerror = function () { if (s.parentNode) { s.parentNode.removeChild(s); } fail('net'); }; s.src = 'https://maps.googleapis.com/maps/api/js?v=quarterly&callback=__motuGmReady&key=' + enc(rc.g); document.head.appendChild(s);
+      wait = window.setTimeout(function () { if (st === 'load') { fail('net'); } }, 20000);
+    }
+    function path(e) { /* Google encoded polyline */
+      var i = 0, a = 0, b = 0, o = [], n, s, c, k; while (i < e.length) { for (k = 0; k < 2; k++) { n = 0; s = 0; do { c = e.charCodeAt(i++) - 63; n |= (c & 31) << s; s += 5; } while (c >= 32 && i < e.length); n = n & 1 ? ~(n >> 1) : n >> 1; if (k) { b += n; } else { a += n; } } o.push({ lat: a / 1e5, lng: b / 1e5 }); } return o;
+    }
+    function wipe() { var i; for (i = 0; i < line.length; i++) { line[i].setMap(null); } for (i = 0; i < pins.length; i++) { pins[i].setMap(null); } line = []; pins = []; }
+    function draw() {
+      var G = window.google && window.google.maps, c = cm.hl || place, i, b, p; if (!G || !G.Map) { fail('net'); return; }
+      try {
+        if (!map) { map = new G.Map($('gtm'), { center: { lat: +c.lat, lng: +c.lon }, zoom: 12, disableDefaultUI: true, zoomControl: true, clickableIcons: false, gestureHandling: 'greedy', keyboardShortcuts: false }); layer = new G.TrafficLayer(); }
+        if (st === 'auth') { return; } map.setOptions({ styles: dark() ? NIGHT : [{ featureType: 'poi', stylers: [{ visibility: 'off' }] }] }); layer.setMap(map); wipe();
+        if (rt && rt.p) {
+          p = rt.p; b = new G.LatLngBounds(); for (i = 0; i < p.length; i++) { b.extend(p[i]); }
+          line.push(new G.Polyline({ path: p, map: map, strokeColor: dark() ? '#ffffff' : '#1b2233', strokeOpacity: 0.85, strokeWeight: 12, zIndex: 1 })); line.push(new G.Polyline({ path: p, map: map, strokeColor: '#2f6bff', strokeOpacity: 1, strokeWeight: 7, zIndex: 2 }));
+          pins.push(new G.Marker({ position: p[0], map: map, title: 'Start' })); pins.push(new G.Marker({ position: p[p.length - 1], map: map, title: cur.n, label: { text: cur.n.charAt(0).toUpperCase(), color: '#ffffff' } })); if (rt.fit !== 1) { rt.fit = 1; map.fitBounds(b, { top: 100, right: 60, bottom: 170, left: 60 }); }
+        } else if (cur && cur.k === 'area') { map.setCenter({ lat: +c.lat, lng: +c.lon }); map.setZoom(12); }
+      } catch (x) { fail('net'); return; } paint();
+    }
+    function paint() {
+      if (!open_() || st !== 'ok') { return; } var leg = '<p class="gtl">Fast <u></u> Slow</p>', d, e;
+      if (cur.k === 'area') { info('<b class="s">Live traffic near home</b>' + leg); return; }
+      if (!rt) { info('<b class="s">Checking the drive</b>' + leg); return; }
+      if (rt.err) { info('<b class="s">No drive time for ' + escT(cur.n) + '</b><p>' + escT(rt.err) + '</p><div class="gtr">' + btn('Open Google Maps', 'out') + '</div>'); return; }
+      d = Math.round(rt.delay / 60); e = new Date(new Date().getTime() + rt.s * 1000);
+      info('<b>' + Math.round(rt.s / 60) + ' min</b><p>' + (cur.n === 'Home' ? 'To home' : cur.n === 'Office' ? 'To the office' : 'To ' + escT(cur.n)) + (rt.via ? ' via ' + escT(rt.via) : '') + ', arriving ' + time12(pad(e.getHours()) + ':' + pad(e.getMinutes())) + '. ' + (d >= 3 ? d + ' min of traffic.' : 'Traffic is light.') + '</p>' + leg);
+    }
+    function route(keep) {
+      var my = ++seq, c = cur; at = new Date().getTime(); if (c.k === 'area') { rt = null; return; } if (!keep) { rt = null; }
+      httpReq('POST', 'https://routes.googleapis.com/directions/v2:computeRoutes', { 'Content-Type': 'application/json', 'X-Goog-Api-Key': rc.g, 'X-Goog-FieldMask': 'routes.duration,routes.staticDuration,routes.description,routes.polyline.encodedPolyline' }, JSON.stringify({ origin: { address: c.a }, destination: { address: c.b }, travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE', polylineQuality: 'HIGH_QUALITY' }), function (code, t) {
+        var j = null, r, s, z, old = rt; if (my !== seq || cur !== c) { return; } try { j = JSON.parse(t); } catch (x) { } r = j && j.routes && j.routes[0];
+        if (code !== 200 || !r || !r.polyline) { if (keep && old && !old.err) { return; } rt = { err: j && j.error && j.error.status === 'PERMISSION_DENIED' ? 'Google refused the key. Turn on Routes API for it.' : code ? 'Google found no route. Check the addresses.' : 'No connection to Google.' }; }
+        else { s = parseInt(r.duration, 10); z = parseInt(r.staticDuration, 10) || s; rt = { s: s, delay: Math.max(0, s - z), via: r.description || '', p: path(r.polyline.encodedPolyline), fit: keep ? 1 : 0 }; }
+        if (st === 'ok' && open_()) { draw(); }
+      });
+    }
+    function show(c) {
+      var i, bs = v.querySelectorAll('.gtt [data-gt]'), n; if (sheetOpen) { closeSheet(); } if (ssOn) { stopSS(); } cur = c; opened = new Date().getTime(); v.className = 'on' + (dark() ? ' dk' : ''); window.__motuViewer(true);
+      for (i = 0; i < bs.length; i++) { n = bs[i].getAttribute('data-gt'); bs[i].className = 'gtb' + (n === c.k ? ' on' : ''); if (n === 'home' || n === 'work') { bs[i].style.display = cm.home && cm.work ? '' : 'none'; } }
+      if (loaded && loaded !== rc.g) { again(); return; }
+      route(false); load_(); window.clearInterval(tick); tick = window.setInterval(function () { var now = new Date().getTime(); if (now - opened > 1200000) { hide(); return; } if (now - at > 180000) { route(true); } else { paint(); } }, 20000);
+    }
+    function hide() { if (!open_()) { return false; } v.className = ''; seq++; window.clearInterval(tick); window.clearTimeout(wait); if (st === 'load') { st = st; } if (layer) { layer.setMap(null); } window.__motuViewer(false); return true; }
+    function again() { try { window.sessionStorage.setItem('motu.gt', JSON.stringify(cur)); } catch (x) { } window.location.reload(); }
+    function trip(k) { return k === 'home' ? { k: 'home', n: 'Home', a: cm.work, b: cm.home } : { k: 'work', n: 'Office', a: cm.home, b: cm.work }; }
+    function ready() { return !!rc.g && window.navigator.onLine !== false; }
+    window.__gtClose = hide;
+    v.addEventListener('click', function (e) {
+      var n = e.target, k; opened = new Date().getTime(); while (n && n !== v && !(n.getAttribute && n.getAttribute('data-gt'))) { n = n.parentNode; } if (!n || n === v) { return; } k = n.getAttribute('data-gt');
+      if (k === 'close') { hide(); } else if (k === 'home' || k === 'work') { show(trip(k)); } else if (k === 'area') { show({ k: 'area', n: 'My area' }); }
+      else if (k === 'again') { if (st === 'net') { st = ''; load_(); } else { again(); } } else if (k === 'out') { k = cur; hide(); if (k.k === 'area') { _gt(); } else { gmGo(GM + 'dir/?api=1&travelmode=driving&origin=' + enc(k.a) + '&destination=' + enc(k.b)); } }
+    });
+    v.addEventListener('touchstart', function () { opened = new Date().getTime(); }, { passive: true });
+    document.addEventListener('click', function (e) { var n = e.target; if (!open_()) { return; } while (n && n !== document.body) { if (n.id === 'rail' || n.id === 'gsb') { hide(); return; } n = n.parentNode; } }, true);
+    var _gt = gmTraffic, _gd = gmDir; gmTraffic = function () { if (ready()) { show({ k: 'area', n: 'My area' }); } else { _gt(); } };
+    gmDir = function (q) {
+      var t = trim(String(q)).toLowerCase().replace(/^(?:my|the) /, ''), a = gmAddr(q), from; if (!ready() || !a) { return _gd(q); }
+      if (/^(?:home|house)$/.test(t) && cm.work) { show(trip('home')); return true; } if (/^(?:work|office)$/.test(t) && cm.home) { show(trip('work')); return true; }
+      from = cm.home; if (!from || (a === q && !/\d/.test(a) && a.indexOf(',') < 0)) { return _gd(q); } /* a bare name such as "Costco" needs Google's own search */
+      show({ k: 'to', n: a === q ? a.split(',')[0] : cap(trim(String(q))), a: from, b: a }); return true;
+    };
+    var _os = openSheet; openSheet = function (n) { hide(); _os(n); }; if (typeof arcGo === 'function') { var _ag = arcGo; arcGo = function (p) { hide(); _ag(p); }; }
+    window.setTimeout(function () { var c = null; try { c = JSON.parse(window.sessionStorage.getItem('motu.gt') || 'null'); window.sessionStorage.removeItem('motu.gt'); } catch (x) { } if (c && c.k && ready()) { show(c); } }, 1500);
+  })();
+
+  /* ======================= phase 85: cricket: live India score, next matches, results =======================
+     Data: CricketData.org with the family's own free key (100 calls a day), so calls are spaced out. */
+  (function () {
+    var ck = load('hub.cricket', { key: '', bar: true, w: true, link: '' }), cc = load('hub.cricc', { at: 0, d: [], left: 100 }), busy = false, err = '', tryAt = 0, bar = document.createElement('div'), card = document.createElement('section'), key = '', edit = false, waits = [];
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], NAT = /^(?:Afghanistan|Australia|Bangladesh|England|India|Ireland|New Zealand|Pakistan|South Africa|Sri Lanka|West Indies|Zimbabwe)(?: Women)?$/;
+    if (!$('neb') || !$('p-news')) { return; }
+    function team(s) { var m = /^(.*?)\s*(?:\[([^\]]+)\])?$/.exec(String(s || '')); return { n: trim(m[1]), c: m[2] || trim(m[1]).slice(0, 3).toUpperCase() }; }
+    function mine(m) { var a = team(m.t1).n, b = team(m.t2).n; return a === 'India' || b === 'India' || (ck.w && (a === 'India Women' || b === 'India Women')); }
+    function live(m) { return m.ms === 'live' && !/match starts|not started|stumps|abandon|no result|\bwon\b|\bdrawn\b/i.test(m.status || '') && !!(m.t1s || m.t2s || /toss|opt|elected|break|delay|rain|innings/i.test(m.status || '')); }
+    function when(m) { var t = Date.parse(String(m.dateTimeGMT || '').replace(/Z?$/, 'Z')); return isNaN(t) ? 0 : t; }
+    function list(f) { var o = [], i; for (i = 0; i < cc.d.length; i++) { if (f(cc.d[i])) { o.push(cc.d[i]); } } o.sort(function (a, b) { return when(a) - when(b); }); return o; }
+    function now_() { return list(function (m) { return mine(m) && live(m); })[0] || null; }
+    function next_() { var n = new Date().getTime(); return list(function (m) { return mine(m) && !live(m) && m.ms !== 'result' && when(m) > n - 1800000; }); }
+    function done_() { return list(function (m) { return mine(m) && m.ms === 'result' && when(m) < new Date().getTime(); }).reverse(); }
+    function kind(m) { return { t20: 'T20', odi: 'ODI', test: 'Test' }[m.matchType] || String(m.matchType || '').toUpperCase(); }
+    function day(t) { var d = new Date(t), n = new Date(), a = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(), k = Math.floor((t - a) / 86400000); return (k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : DAYS[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate()); }
+    function clock(t) { var d = new Date(t); return time12(pad(d.getHours()) + ':' + pad(d.getMinutes())); }
+    function vs(m) { return team(m.t1).n + ' v ' + team(m.t2).n; }
+    function sc(s) { var m = /^(\S+)\s*\(([^)]*)\)/.exec(s || ''); return m ? [m[1], m[2]] : [s || '', '']; }
+    function gap() { /* minutes between calls */
+      var m = now_(), n = next_()[0], t = new Date().getTime(), g = m ? { t20: 5, odi: 7, test: 9 }[m.matchType] || 7 : (n && when(n) - t < 900000 ? 10 : 60); if (cc.day === new Date().toISOString().slice(0, 10) && cc.left < 10) { g = Math.max(g, cc.left < 3 ? 240 : 30); } return g * 60000;
+    }
+    function get(cb) {
+      if (cb) { waits.push(cb); } if (busy) { return; } if (!ck.key) { flush(); return; } busy = true; tryAt = new Date().getTime();
+      httpReq('GET', 'https://api.cricapi.com/v1/cricScore?apikey=' + enc(ck.key), {}, '', function (st, t) {
+        var j = null, i, o = [], m; busy = false; try { j = JSON.parse(t); } catch (x) { }
+        if (j && j.info && j.info.hitsLimit) { cc.left = Math.max(0, (+j.info.hitsLimit || 100) - (+j.info.hitsToday || 0)); cc.day = new Date().toISOString().slice(0, 10); }
+        if (j && j.status === 'success' && j.data) {
+          for (i = 0; i < j.data.length; i++) { m = j.data[i]; if (!m || !m.t1 || !m.t2) { continue; } if (/^India(?: Women)?(?: \[|$)/.test(m.t1) || /^India(?: Women)?(?: \[|$)/.test(m.t2) || (m.ms === 'live' && NAT.test(team(m.t1).n) && NAT.test(team(m.t2).n))) { o.push({ dateTimeGMT: m.dateTimeGMT, matchType: m.matchType, status: m.status, ms: m.ms, t1: m.t1, t2: m.t2, t1s: m.t1s, t2s: m.t2s, series: m.series }); } }
+          cc.d = o; cc.at = new Date().getTime(); err = ''; save('hub.cricc', cc);
+        } else { err = j && j.reason ? (/key/i.test(j.reason) ? 'CricketData did not accept this key. Check it and save again.' : /limit|block|hits/i.test(j.reason) ? 'Today\u2019s free scores are used up. They come back tomorrow.' : String(j.reason).slice(0, 120)) : (st ? 'The cricket scores did not load.' : 'No connection to the cricket scores.'); }
+        flush(); paint(); if (nbOn()) { nbRender(); } else { sync(); }
+      });
+    }
+    function flush() { var w = waits, i; waits = []; for (i = 0; i < w.length; i++) { w[i](); } }
+    function tick() { var t = new Date().getTime(); if (ck.key && !busy && t - cc.at > gap() && t - tryAt > 240000) { get(); } sync(); }
+
+    /* ---- the bar ---- */
+    bar.id = 'ckb'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Live cricket score'); document.body.appendChild(bar);
+    function side(m, k) { var s = sc(m[k + 's']); return '<span class="cks">' + escT(team(m[k]).c) + '<b>' + escT(s[0] || '-') + '</b>' + (s[1] ? '<small>' + escT(s[1]) + '</small>' : '') + '</span>'; }
+    function sync() {
+      var de = document.documentElement, m = ck.bar && ck.key && !de.hasAttribute('data-board') && new Date().getTime() - cc.at < 2400000 ? now_() : null, h = m ? '<span class="ckl"><i></i>Live</span>' + side(m, 't1') + side(m, 't2') + '<span class="ckt">' + escT(m.status || kind(m)) + '</span><button type="button">Watch</button>' : '', on = m ? (de.getAttribute('data-pg') ? 'pg' : '1') : '';
+      if (h !== key) { key = h; bar.innerHTML = h; } if ((de.getAttribute('data-ck') || '') !== on) { if (on) { de.setAttribute('data-ck', on); } else { de.removeAttribute('data-ck'); } nbFit(); }
+    }
+    window.__ckBar = function () { return document.documentElement.getAttribute('data-ck') === '1' ? Math.round((window.innerWidth < 1100 ? 78 : 92) + (document.documentElement.hasAttribute('data-side') ? 0 : 18)) : 0; };
+    bar.onclick = function (e) { var n = e.target; if (n && n.tagName === 'BUTTON') { watch(); } else { openSheet('news'); } };
+    function watch() { gmGo(ck.link || 'https://www.willow.tv/'); }
+
+    /* ---- the card on the News page ---- */
+    card.className = 'card'; card.id = 'ckc'; card.setAttribute('aria-label', 'Cricket'); $('p-news').appendChild(card);
+    function rows(a, n, f) { var i, h = ''; for (i = 0; i < a.length && i < n; i++) { h += f(a[i]); } return h; }
+    function paint() {
+      var h = '<h2>Cricket</h2>', a, n, l; if (!ck.key || edit) {
+        h += '<p class="small muted">Get a free key at cricketdata.org (100 updates a day), then type it here. It stays on this device.</p><input type="password" id="ckk" placeholder="CricketData key" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="CricketData key"><div class="row"><button type="button" class="primary" data-ck="save">Save and test</button>' + (ck.key ? '<button type="button" data-ck="cancel">Cancel</button>' : '') + '</div><div class="msg" id="ckm">' + escT(err) + '</div>';
+      } else {
+        l = list(function (m) { return mine(m) && live(m); }); a = list(function (m) { return !mine(m) && live(m); }); n = next_();
+        var big = function (m) { return '<div class="ckr cklive"><div><b>' + escT(team(m.t1).c + ' ' + (m.t1s || '-') + ', ' + team(m.t2).c + ' ' + (m.t2s || '-')) + '</b><small>' + escT(m.status || '') + '</small></div><span>Live<br>' + escT(kind(m)) + '</span></div>'; };
+        if (l.length) { h += '<h3>India, live now</h3>' + rows(l, 3, big); }
+        h += '<h3>Next India matches</h3>' + (n.length ? rows(n, 5, function (m) { return '<div class="ckr"><div><b>' + escT(vs(m)) + '</b><small class="muted">' + escT(kind(m) + (m.series ? ', ' + m.series : '')) + '</small></div><span>' + day(when(m)) + '<br>' + clock(when(m)) + '</span></div>'; }) : '<p class="small muted">' + (cc.at ? 'No India match in the next 7 days.' : err ? escT(err) : 'Loading matches...') + '</p>');
+        if ((n = done_()).length) { h += '<h3>Latest results</h3>' + rows(n, 3, function (m) { return '<div class="ckr"><div><b>' + escT(m.status || vs(m)) + '</b><small class="muted">' + escT(team(m.t1).c + ' ' + (m.t1s || '-') + ', ' + team(m.t2).c + ' ' + (m.t2s || '-')) + '</small></div><span>' + day(when(m)).replace(/^Today$/, 'Today') + '<br>' + escT(kind(m)) + '</span></div>'; }); }
+        if (a.length) { h += '<h3>Other live matches</h3>' + rows(a, 3, big); }
+        h += '<label class="toggle" style="margin-top:14px"><input type="checkbox" data-ckt="bar"' + (ck.bar ? ' checked' : '') + '>Show the live score on the home screen</label><label class="toggle"><input type="checkbox" data-ckt="w"' + (ck.w ? ' checked' : '') + '>Include India Women</label><div class="row" style="margin-top:10px"><button type="button" class="primary" data-ck="watch">Watch live</button><button type="button" data-ck="fresh">Refresh</button><button type="button" data-ck="link">Watch link</button><button type="button" data-ck="edit">Change key</button></div>' + (edit === 0 ? '<input type="text" id="ckl" placeholder="https://www.willow.tv/" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Watch link" value="' + escT(ck.link).replace(/"/g, '&quot;') + '"><button type="button" data-ck="lsave">Save link</button>' : '') + '<div class="msg" id="ckm">' + escT(cc.at && err ? err : cc.at ? 'Updated ' + clock(cc.at) : '') + '</div>';
+      }
+      if (card._h !== h) { card._h = h; card.innerHTML = h; }
+    }
+    card.addEventListener('click', function (e) {
+      var n = e.target, k = n && n.getAttribute && n.getAttribute('data-ck'), v; if (!k) { return; }
+      if (k === 'save') { v = $('ckk').value.replace(/\s/g, ''); if (!v) { say('ckm', 'Type the key first.', true); return; } ck.key = v; save('hub.cricket', ck); say('ckm', 'Checking...', ''); get(function () { if (err) { edit = true; } else { edit = false; } paint(); }); }
+      else if (k === 'cancel') { edit = false; err = ''; paint(); } else if (k === 'edit') { edit = true; paint(); } else if (k === 'watch') { watch(); } else if (k === 'link') { edit = edit === 0 ? false : 0; paint(); }
+      else if (k === 'lsave') { v = trim($('ckl').value); if (v && !/^https:\/\//i.test(v)) { v = 'https://' + v.replace(/^[a-z]+:\/\//i, ''); } ck.link = v; save('hub.cricket', ck); edit = false; paint(); }
+      else if (k === 'fresh') { if (new Date().getTime() - cc.at < 60000) { say('ckm', 'Already up to date.', 'ok'); } else { say('ckm', 'Refreshing...', ''); get(); } }
+    });
+    card.addEventListener('change', function (e) { var k = e.target.getAttribute('data-ckt'); if (k) { ck[k] = e.target.checked; save('hub.cricket', ck); card._h = ''; paint(); sync(); } });
+    var _os = openSheet; openSheet = function (n) { if (n === 'news') { edit = false; paint(); if (ck.key && new Date().getTime() - cc.at > 600000) { get(); } } _os(n); };
+
+    /* ---- voice ---- */
+    function words(s) { var a = sc(s); return a[0] ? a[0].replace('/', ' for ') + (a[1] ? ' after ' + a[1] + ' overs' : '') : ''; }
+    function tellScore() {
+      var m = now_(), n = next_()[0], r = done_()[0], a, b; if (err && !cc.at) { reply(err, true, true); return; }
+      if (m) { a = words(m.t1s); b = words(m.t2s); reply((a ? team(m.t1).n + ' ' + a + '. ' : '') + (b ? team(m.t2).n + ' ' + b + '. ' : '') + (m.status || ''), false, true); return; }
+      reply('India is not playing right now. ' + (r ? 'Last match: ' + r.status + '. ' : '') + (n ? tellNext(n) : ''), false, true);
+    }
+    function tellNext(n) { return 'Next is ' + vs(n).replace(' v ', ' against ') + ', ' + day(when(n)).replace(/^To/, 'to') + ' at ' + clock(when(n)) + '.'; }
+    var _p = phase23Command; phase23Command = function (raw) {
+      var t = trim(normT(raw)), k = '';
+      if (/^(?:watch|show|open|play|stream)(?: me)?(?: the)? (?:live )?(?:cricket|india)(?: cricket)? (?:match|game|live|stream)(?: live)?$|^watch (?:live )?cricket(?: live)?$/.test(t) || (now_() && /^(?:watch|show|open|stream)(?: me)? (?:the )?(?:live )?match(?: live)?$/.test(t))) { k = 'w'; }
+      else if (/\b(?:when|next|upcoming|schedule)\b/.test(t) && /\bcricket\b|\bindia(?:s|n)?\b.*\b(?:match|matches|game|games|play|playing)\b/.test(t)) { k = 'n'; }
+      else if (/\bcricket\b.*\b(?:score|scores|match|update)\b|\b(?:india|indias|indian|live)(?: cricket)?(?: team)? score\b|^(?:what is |whats |tell me )?the score$|^(?:is|did|has) india(?: \w+)? (?:playing|winning|win|won)\b|^how (?:did|is|are) india(?: cricket team)? (?:do|doing|playing)/.test(t)) { k = 's'; }
+      if (!k || alarmRing) { return _p(raw); }
+      if (k === 'w') { reply('Opening the live match.', false, true); watch(); return true; }
+      if (!ck.key) { reply('Add your free cricket key first, on the News page.', true, true); openSheet('news'); return true; }
+      var go = function () { if (k === 'n') { var n = next_()[0]; reply(n ? tellNext(n) : 'I see no India match in the next 7 days.', false, true); } else { tellScore(); } };
+      if (new Date().getTime() - cc.at > (k === 'n' ? 3600000 : 240000)) { get(go); } else { go(); } return true;
+    };
+    var _nr = nbRender; nbRender = function () { _nr(); sync(); };
+    paint(); window.setInterval(tick, 60000); window.setTimeout(tick, 6000);
   })();
 
   /* ======================= wire up ======================= */
