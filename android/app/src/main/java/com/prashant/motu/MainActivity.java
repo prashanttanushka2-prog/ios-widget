@@ -415,7 +415,7 @@ public class MainActivity extends Activity {
             for (int i = 0; i < sg.length(); i++) {
                 JSONObject g = sg.getJSONObject(i);
                 double ns = g.optDouble("no_speech_prob", 0), lp = g.optDouble("avg_logprob", 0), cr = g.optDouble("compression_ratio", 1);
-                if ((ns > 0.6 && lp < -0.6) || lp < -1.3 || cr > 2.6) { continue; }
+                if ((ns > 0.85 && lp < -1.0) || lp < -1.7 || cr > 2.6) { continue; }
                 sb.append(g.optString("text", ""));
             }
             String t = sb.toString().trim();
@@ -429,6 +429,23 @@ public class MainActivity extends Activity {
     /** wake check: Latin letters only, and the raw text, since an accented "Motu" always scores low */
     private String cloudTranscribe(byte[] wav, String pr, int readMs, boolean wakeCheck) {
         if ("google".equals(cloudProv)) { return googleTranscribe(wav); }
+        if (!"groq".equals(cloudProv)) { return cloudOnce(wav, pr, readMs, wakeCheck, "whisper-1"); }
+        if (wakeCheck) { return cloudOnce(wav, pr, readMs, true, "whisper-large-v3-turbo"); }
+        /* commands use the most accurate model; the quick one is the spare */
+        String t = cloudOnce(wav, pr, readMs, false, "whisper-large-v3");
+        return t == null && cloudErr.matches("(?s)HTTP (?:400|404|429|5\\d\\d).*") ? cloudOnce(wav, pr, readMs, false, "whisper-large-v3-turbo") : t;
+    }
+    /** "en" keeps an Indian accent from being written down in Hindi or Urdu script; "auto" lets Whisper decide */
+    private volatile String hearLang = "en";
+    private void heardLog(String kind, String text, double level, double room) { js("window.__motuHeard&&window.__motuHeard(" + JSONObject.quote(kind) + "," + JSONObject.quote(text == null ? "" : text) + "," + Math.round(level) + "," + Math.round(room) + ");"); }
+    /** Used when the speech service cannot be reached: reads the same recording, so nobody has to repeat it. */
+    private String offlineText(byte[] pcm) {
+        if (voskModel == null) { return null; }
+        Recognizer rec = null;
+        try { rec = new Recognizer(voskModel, 16000.0f); rec.acceptWaveForm(pcm, pcm.length); return jsonField(rec.getFinalResult(), "text"); }
+        catch (Throwable e) { return null; } finally { if (rec != null) { try { rec.close(); } catch (Throwable e) { } } }
+    }
+    private String cloudOnce(byte[] wav, String pr, int readMs, boolean wakeCheck, String model) {
         java.net.HttpURLConnection c = null;
         try {
             String bd = "----motu" + System.currentTimeMillis();
@@ -439,8 +456,8 @@ public class MainActivity extends Activity {
             c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + bd);
             java.io.OutputStream o = c.getOutputStream();
             String prompt = pr != null ? pr : "Motu, Spotify, YouTube, ghazal, bhajan, Bollywood, Punjabi, Arijit Singh, Jagjit Singh, Lata Mangeshkar, Kishore Kumar" + (vocab.length() > 0 ? ", " + vocab : "") + ".";
-            String[][] f = {{"model", gq ? "whisper-large-v3-turbo" : "whisper-1"}, {"response_format", "verbose_json"}, {"temperature", "0"}, {"prompt", prompt}};
-            if (wakeCheck) { f = java.util.Arrays.copyOf(f, 5); f[4] = new String[]{"language", "en"}; }
+            String[][] f = {{"model", model}, {"response_format", "verbose_json"}, {"temperature", "0"}, {"prompt", prompt}};
+            if (wakeCheck || !"auto".equals(hearLang)) { f = java.util.Arrays.copyOf(f, 5); f[4] = new String[]{"language", "en"}; }
             for (String[] kv : f) { o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"" + kv[0] + "\"\r\n\r\n" + kv[1] + "\r\n").getBytes("UTF-8")); }
             o.write(("--" + bd + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.wav\"\r\nContent-Type: audio/wav\r\n\r\n").getBytes());
             o.write(wav); o.write(("\r\n--" + bd + "--\r\n").getBytes()); o.flush(); o.close();
@@ -697,7 +714,7 @@ public class MainActivity extends Activity {
                     boolean ok = spotter.confirm(pcmFloats(ring)); String how = "clear";
                     if (!ok && "easy".equals(wakeMode)) { ok = true; how = "easy"; }
                     if (!ok && "balanced".equals(wakeMode) && mayVerify()) {
-                        String t = cloudTranscribe(wavOf(pcmBytes(ring)), "A quiet conversation at home.", 2500, true);
+                        String t = cloudTranscribe(wavOf(SpeechGate.louder(pcmBytes(ring))), "A quiet conversation at home.", 2500, true);
                         if (t == null && (cloudErr.contains("429") || cloudErr.contains("401") || cloudErr.contains("403"))) { wakeBlockedUntil = System.currentTimeMillis() + 20 * 60000; }
                         ok = WakeSpotter.soundsLikeMotu(t); how = ok ? "checked" : (t == null ? "check failed" : t);
                     } else if (!ok) { how = "not clear enough"; }
@@ -721,20 +738,17 @@ public class MainActivity extends Activity {
     /** "Hi Motu play some ghazals" in one go: if the person keeps talking, take that as the command. */
     private String sameBreath(android.media.AudioRecord ar, java.util.List<short[]> after, int gen) {
         java.util.LinkedList<short[]> clip = new java.util.LinkedList<short[]>(after);
-        double thr = Math.min(3000, Math.max(500, ambient * 2.2));
-        int loud = 0, quiet = 0, total = 0;
-        for (short[] a : after) { if (rmsOf(a) > thr) { loud++; } }
-        if (loud < 3) { loud = 0; }
-        while (cloudRun && running && gen == cloudGen && total < 100) {
+        SpeechGate g = new SpeechGate(ambient, 0, 13);
+        for (short[] a : after) { g.feed(rmsOf(a)); }
+        while (cloudRun && running && gen == cloudGen && g.state != SpeechGate.DONE && g.state != SpeechGate.NONE) {
             short[] c = readChunk(ar); if (c == null) { break; }
-            total++; clip.add(c);
-            if (rmsOf(c) > thr) { loud++; quiet = 0; } else { quiet++; }
-            if (loud < 4 && total >= 9) { return ""; }
-            if (loud >= 4 && quiet >= 10) { break; }
+            clip.add(c); g.feed(rmsOf(c));
         }
-        if (loud < 4 || !cloudRun || gen != cloudGen) { return ""; }
-        String t = cloudTranscribe(wavOf(pcmBytes(clip)), null, 8000);
-        if (t == null) { return ""; }
+        if (g.state != SpeechGate.DONE || g.unsure || g.voiced < 5 || !cloudRun || gen != cloudGen) { return ""; }
+        byte[] pcm = SpeechGate.louder(pcmBytes(clip));
+        String t = cloudTranscribe(wavOf(pcm), null, 10000);
+        if (t == null) { heardLog("error", cloudErr, g.peak, g.noise); t = offlineText(pcm); if (t == null) { return ""; } }
+        heardLog(t.trim().length() > 0 ? "heard" : "unclear", t.trim(), g.peak, g.noise);
         t = t.trim();
         /* the tail of the wake phrase can leak in */
         t = t.replaceFirst("(?i)^(?:(?:hi|hey|hello)[ ,]+)?(?:motu|moto|matu|to|too|two|tu)[ ,.!]+", "").trim();
@@ -823,47 +837,42 @@ public class MainActivity extends Activity {
                 waitMic();
                 if (mygen != cloudGen) { micBusy = false; return; }
                 int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
-                ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 8192));
+                ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 64000));
                 if (ar.getState() != android.media.AudioRecord.STATE_INITIALIZED) { throw new RuntimeException("audio"); }
                 ar.startRecording();
                 js("window.__motuSR.onstart();");
-                short[] chunk = new short[1600];
                 java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
                 java.util.LinkedList<byte[]> pre = new java.util.LinkedList<byte[]>();
-                long t0 = System.currentTimeMillis(), lastVoice = 0, startVoice = 0; double floor = 0; int cal = 0, loud = 0, voiced = 0; boolean speech = false;
+                /* the first 0.3 s only holds Motu's own tone */
+                SpeechGate g = new SpeechGate(ambient, 3, 80);
+                boolean speech = false; int bad = 0;
                 while (cloudRun && running && mygen == cloudGen) {
-                    int n = ar.read(chunk, 0, chunk.length); if (n <= 0) { continue; }
-                    double sum = 0; for (int i = 0; i < n; i++) { sum += (double) chunk[i] * chunk[i]; }
-                    double rms = Math.sqrt(sum / n);
-                    byte[] bytes = new byte[n * 2]; for (int i = 0; i < n; i++) { bytes[i * 2] = (byte) (chunk[i] & 0xff); bytes[i * 2 + 1] = (byte) ((chunk[i] >> 8) & 0xff); }
-                    long now = System.currentTimeMillis();
-                    if (cal < 3) { floor = Math.max(floor, rms); cal++; pre.add(bytes); continue; }
-                    double base = ambient > 0 ? Math.min(floor, ambient * 1.5) : floor;
-                    double thr = Math.min(3500, Math.max(500, base * 2.2));
-                    if (!speech) {
-                        pre.add(bytes); if (pre.size() > 4) { pre.removeFirst(); }
-                        loud = rms > thr ? loud + 1 : 0;
-                        if (loud >= 2) { speech = true; voiced = 2; startVoice = now; lastVoice = now; for (byte[] b : pre) { pcm.write(b, 0, b.length); } pre.clear(); }
-                        else if (now - t0 > 8000) { break; }
-                    } else {
-                        pcm.write(bytes, 0, bytes.length);
-                        if (rms > thr * 0.8) { lastVoice = now; voiced++; }
-                        if (now - lastVoice > 1300 || now - startVoice > 15000) { break; }
-                    }
+                    short[] c = readChunk(ar);
+                    if (c == null) { if (++bad > 20) { throw new RuntimeException("audio"); } Thread.sleep(50); continue; }
+                    byte[] bytes = pcmBytes(java.util.Collections.singletonList(c));
+                    int st = g.feed(rmsOf(c));
+                    if (st == SpeechGate.TALK && !speech) { speech = true; js("var hh=document.getElementById('heard');if(hh){hh.textContent='I can hear you...';}"); }
+                    pre.add(bytes); if (!speech && pre.size() > 85) { pre.removeFirst(); }
+                    if (st == SpeechGate.WAIT && speech) { speech = false; }
+                    if (st == SpeechGate.DONE || st == SpeechGate.NONE) { break; }
                 }
+                for (byte[] b : pre) { pcm.write(b, 0, b.length); }
                 try { ar.stop(); } catch (Exception e) { }
                 ar.release(); ar = null; micBusy = false;
                 if (!cloudRun || !running || mygen != cloudGen) { return; }
-                if (!speech || voiced < 3 || pcm.size() < 6400) { cloudRun = false; running = false; js("window.__motuSR.onerror('no-speech');window.__motuSR.onend();"); return; }
+                if (g.state != SpeechGate.DONE) { heardLog("quiet", "", g.peak, g.noise); cloudRun = false; running = false; js("window.__motuSR.onerror('no-speech');window.__motuSR.onend();"); return; }
                 js("var hh=document.getElementById('heard');if(hh){hh.textContent='Thinking...';}");
-                String txt = cloudTranscribe(wavOf(pcm.toByteArray()));
+                byte[] clip = SpeechGate.louder(pcm.toByteArray());
+                String txt = cloudTranscribe(wavOf(clip), null, 12000);
                 if (!cloudRun) { return; }
                 cloudRun = false;
                 js("window.__motuStt&&window.__motuStt(" + JSONObject.quote(cloudProv) + "," + (txt != null) + "," + JSONObject.quote(txt == null ? cloudErr : "") + ");");
+                if (txt == null) { heardLog("error", cloudErr, g.peak, g.noise); String off = offlineText(clip); if (off != null && off.length() > 0) { txt = off; } }
                 if (txt == null) { fell = true; }
                 else {
                     running = false;
-                    if (txt.length() > 0) { emitText(txt, true); } else { js("window.__motuSR.onerror('no-speech');"); }
+                    heardLog(txt.length() > 0 ? "heard" : "unclear", txt, g.peak, g.noise);
+                    if (txt.length() > 0) { emitText(txt, true); } else { js("window.__motuSR.onerror('" + (g.unsure ? "no-speech" : "unclear") + "');"); }
                     js("window.__motuSR.onend();"); return;
                 }
             } catch (Exception e) {
@@ -1602,6 +1611,8 @@ public class MainActivity extends Activity {
         public void setWakeKey(String k) { pvKey = k == null ? "" : k.trim(); pvBad = false; }
         @JavascriptInterface
         public void wakeMode(String m) { wakeMode = "strict".equals(m) || "easy".equals(m) ? m : "balanced"; }
+        @JavascriptInterface
+        public void setHear(String l) { hearLang = "auto".equals(l) ? "auto" : "en"; }
         @JavascriptInterface
         public void wakeMute(boolean on) { wakeMuted = on; if (!on) { wakeMuteUntil = System.currentTimeMillis() + 500; } }
         @JavascriptInterface

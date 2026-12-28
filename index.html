@@ -3953,7 +3953,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     convVoice = convNextVoice; convNextVoice = false;
     if (convVoice) {
       var cw = normT(text).split(' ').length;
-      if (cw < 2 && !ONE_WORD_OK.test(normT(text))) { convEnd(); setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); return; }
+      if (cw < 2 && !ONE_WORD_OK.test(normT(text)) && (!askReady() || /^(?:|you|so|the|uh|um|hmm|mm|oh|ah|and|a|i)$/.test(normT(text)))) { convEnd(); setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); return; }
       convOn(); convTurns++;
     }
     if (radioCommand(text)) { lastTouch = new Date().getTime(); return; }
@@ -4005,7 +4005,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         return;
       }
       case 'error': reply(c.message, true); return;
-      default: if (convFollow) { convEnd(); setBot('idle'); setBubble('Okay.', false); } else if (askReady()) { askNova(text); } else { reply('Sorry, I did not understand that. Say "ask Nova" with a question after adding an Anthropic key in Settings, or open "What can I say?".', true); }
+      default: if (convFollow) { convEnd(); setBot('idle'); setBubble('Okay.', false); } else if (askReady()) { askNova(text); } else { reply('Sorry, I did not understand that. Add a free Groq key in Settings, under Answers and voice, and I will understand normal sentences.', true); }
     }
   }
 
@@ -4061,6 +4061,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     wakeRec = r;
     try { r.start(); say('wakemsg', 'Listening for \u201CHey Motu\u201D or \u201CGood morning Motu\u201D.', 'ok'); } catch (e2) { wakeRec = null; }
   }
+  var hearAgain = 0;
   function startListening() {
     if (teaching) { return; }
     musicPause();
@@ -4084,7 +4085,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       var txt = '', fin = false;
       for (var i = e.resultIndex; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) { fin = true; } }
       $('heard').textContent = '“' + txt + '”';
-      if (fin) { finalText = txt; }
+      if (fin) { finalText = txt; hearAgain = 0; }
     };
     rec.onerror = function (e) {
       handled = true;
@@ -4096,7 +4097,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
         'audio-capture': 'No microphone found.',
         'network': 'Voice needs an internet connection.'
       };
-      if (e.error === 'no-speech' && (wasConv || auto)) { setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); }
+      if (e.error === 'unclear') { setBot('idle'); if (hearAgain++ < 1) { setBubble('Sorry, say that once more?', false); window.setTimeout(function () { if (!listening) { convVoice = wasConv; autoMic = true; softTone(); startListening(); } }, 900); } else { hearAgain = 0; reply('I heard you, but could not make out the words. Try a little closer.', true, true); } }
+      else if (e.error === 'no-speech' && (wasConv || auto)) { setBot('idle'); setBubble('Okay. Say Hi Motu when you need me.', false); }
       else if (e.error !== 'aborted') { reply((msgs[e.error] || 'Voice input failed (' + e.error + '). You can type the command instead.') + ((e.error === 'service-not-allowed' && window.MotuNative && window.MotuNative.info) ? ' [' + window.MotuNative.info() + ']' : ''), true, true); }
     };
     rec.onend = function () {
@@ -7816,7 +7818,19 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* ======================= phase 61: listening controls + wake log ======================= */
   var wkLog = load('hub.wakelog', { a: [] }).a || [], wkEngine = '';
   function wkSave() { save('hub.wakelog', { a: wkLog }); }
-  function lisApply() { try { if (window.MotuNative && window.MotuNative.wakeMode) { window.MotuNative.wakeMode(lisCfg.mode || 'balanced'); } } catch (e) { } }
+  function heardAdd(kind, text, lv, rm) {
+    if (typeof wkLog === 'undefined' || !wkLog) { return; }
+    wkLog.unshift({ at: new Date().getTime(), k: kind, t: String(text || '').slice(0, 140), l: lv, r: rm }); if (wkLog.length > 25) { wkLog.length = 25; } wkSave(); lisShow();
+  }
+  window.__motuHeard = function (kind, text, lv, rm) {
+    heardAdd(kind, text, lv, rm);
+    if (kind === 'error') { setBubble(/HTTP 40[13]/.test(text) ? 'Speech service: key rejected. Check it in Settings, Answers and voice.' : /HTTP 429/.test(text) ? 'Speech service: free limit reached for now.' : 'Speech service is not answering.', true); }
+  };
+  function wkLine(x) {
+    var lv = x.l === undefined ? '' : ' (voice ' + x.l + ', room ' + x.r + ')';
+    return x.k === 'heard' ? 'Heard: \u201C' + x.t + '\u201D' + lv : x.k === 'did' ? 'Understood as: ' + x.t : x.k === 'quiet' ? 'Listened, but nobody spoke' + lv : x.k === 'unclear' ? 'Heard a voice, but no clear words' + lv : x.k === 'error' ? 'Problem: ' + x.t : '';
+  }
+  function lisApply() { try { if (window.MotuNative && window.MotuNative.setHear) { window.MotuNative.setHear(lisCfg.hear || 'en'); } } catch (e0) { } try { if (window.MotuNative && window.MotuNative.wakeMode) { window.MotuNative.wakeMode(lisCfg.mode || 'balanced'); } } catch (e) { } }
   window.__motuWakeHit = function () { storyStop(); wakeSS(); lastTouch = new Date().getTime(); musicPause(); if (botState !== 'speaking') { wkHold = new Date().getTime() + 9000; setBot('listening'); } };
   window.__motuWakeLog = function (kind, text) {
     if (kind === 'engine') { wkEngine = text; lisShow(); return; }
@@ -7829,10 +7843,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     try { eng = window.MotuNative && window.MotuNative.wakeEngine ? window.MotuNative.wakeEngine() : 'none'; } catch (e) { }
     st.textContent = eng === 'device' ? 'The wake word runs on this device.' : eng === 'picovoice' ? 'The wake word runs on this device (Picovoice).' : eng === 'none' ? 'Update the Motu app to get the on-device wake word.' : 'Using the older listener. ' + (wkEngine && wkEngine !== 'ok' ? wkEngine : '');
     box.innerHTML = '';
-    if (!wkLog.length) { box.textContent = 'Nothing yet. Each time Motu wakes, or decides not to, it is noted here.'; return; }
+    if (!wkLog.length) { box.textContent = 'Nothing yet. What Motu hears, and what it does with it, is noted here. It stays on this device.'; return; }
     for (i = 0; i < wkLog.length && i < 12; i++) {
       x = wkLog[i]; d = new Date(x.at); row = document.createElement('div');
-      row.textContent = time12(pad(d.getHours()) + ':' + pad(d.getMinutes())) + '  ' + (x.k === 'woke' ? 'Woke up' + (x.t === 'clear' ? ' (clear match)' : x.t === 'checked' ? ' (after a second check)' : ' (easy mode)') : 'Ignored: ' + x.t);
+      row.textContent = time12(pad(d.getHours()) + ':' + pad(d.getMinutes())) + '  ' + (wkLine(x) ? wkLine(x) : x.k === 'woke' ? 'Woke up' + (x.t === 'clear' ? ' (clear match)' : x.t === 'checked' ? ' (after a second check)' : ' (easy mode)') : 'Ignored: ' + x.t);
       box.appendChild(row);
     }
   }
@@ -7843,11 +7857,21 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       '<p class="small" style="margin-top:12px">How easily Motu wakes</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lm="strict">Strict</button><button type="button" data-lm="balanced">Balanced</button><button type="button" data-lm="easy">Easy</button></div>' +
       '<p class="small muted" style="margin-top:6px">Strict: fewest false wakes. Balanced: unclear calls get a second check, which sends about 3 seconds of audio to your speech service. Easy: wakes on anything close.</p>' +
       '<p class="small" style="margin-top:12px">Keep listening after a reply</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lf="off">Never</button><button type="button" data-lf="ask">Only if Motu asks</button><button type="button" data-lf="always">Always</button></div>' +
-      '<p class="small" style="margin-top:12px">Recent wake-ups</p><div class="small muted" id="wklog" style="line-height:1.8"></div><div class="row" style="margin-top:8px"><button type="button" id="wkclr">Clear</button></div>';
+      '<p class="small" style="margin-top:12px">I speak to Motu in</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lh="en">English</button><button type="button" data-lh="auto">Hindi and English</button></div>' +
+      '<p class="small" style="margin-top:12px">Is everything working?</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="lischk">Check listening</button></div><p class="small muted" id="lischkm" style="margin-top:6px" aria-live="polite"></p>' +
+      '<p class="small" style="margin-top:12px">What Motu heard</p><div class="small muted" id="wklog" style="line-height:1.8"></div><div class="row" style="margin-top:8px"><button type="button" id="wkclr">Clear</button></div>';
     ps.insertBefore(c, ps.firstChild);
-    var bs = c.querySelectorAll('[data-lm],[data-lf]'), k;
-    function mk() { var j, b; for (j = 0; j < bs.length; j++) { b = bs[j]; b.className = b.getAttribute('data-lm') === lisCfg.mode || b.getAttribute('data-lf') === lisCfg.follow ? 'primary' : ''; } }
-    for (k = 0; k < bs.length; k++) { bs[k].onclick = function () { if (this.getAttribute('data-lm')) { lisCfg.mode = this.getAttribute('data-lm'); } else { lisCfg.follow = this.getAttribute('data-lf'); } save('hub.listen', lisCfg); lisApply(); mk(); }; }
+    var bs = c.querySelectorAll('[data-lm],[data-lf],[data-lh]'), k;
+    function mk() { var j, b; for (j = 0; j < bs.length; j++) { b = bs[j]; b.className = b.getAttribute('data-lm') === lisCfg.mode || b.getAttribute('data-lf') === lisCfg.follow || b.getAttribute('data-lh') === (lisCfg.hear || 'en') ? 'primary' : ''; } }
+    for (k = 0; k < bs.length; k++) { bs[k].onclick = function () { if (this.getAttribute('data-lm')) { lisCfg.mode = this.getAttribute('data-lm'); } else if (this.getAttribute('data-lh')) { lisCfg.hear = this.getAttribute('data-lh'); } else { lisCfg.follow = this.getAttribute('data-lf'); } save('hub.listen', lisCfg); lisApply(); mk(); }; }
+    $('lischk').onclick = function () {
+      var m = $('lischkm'); if (!scfg.groq && !vcfg.key) { m.textContent = 'No speech key is saved, so Motu uses the basic offline listener, which understands very little. Add the free Groq key under Answers and voice.'; return; }
+      m.textContent = 'Checking the answer service...';
+      aiText('Reply with the single word ready.', 'Are you there?', 20, function (o) {
+        m.textContent = o ? 'Answers: working. Now say something after the tone, for example: play ghazal on Spotify.' : 'Answers: not working. The key may be wrong, or the free limit is used up.';
+        if (o) { window.setTimeout(sttTestRun, 1800); }
+      });
+    };
     $('wkclr').onclick = function () { wkLog = []; wkSave(); lisShow(); };
     mk(); lisShow();
   }
@@ -8178,9 +8202,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function aiText(sys, q, max, cb) {
     var u, h = { 'Content-Type': 'application/json' }, b;
     if (ask.key) { u = 'https://api.anthropic.com/v1/messages'; h['x-api-key'] = ask.key; h['anthropic-version'] = '2023-06-01'; b = { model: 'claude-haiku-5-5', max_tokens: max, system: sys, messages: [{ role: 'user', content: q }] }; }
-    else if (scfg.groq || vcfg.key) { u = scfg.groq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions'; h.Authorization = 'Bearer ' + (scfg.groq || vcfg.key); b = { model: scfg.groq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini', max_tokens: max, temperature: 0.8, messages: [{ role: 'system', content: sys }, { role: 'user', content: q }] }; }
+    else if (scfg.groq || vcfg.key) { u = scfg.groq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions'; h.Authorization = 'Bearer ' + (scfg.groq || vcfg.key); b = { model: 'gpt-4o-mini', max_tokens: max, temperature: 0.8, messages: [{ role: 'system', content: sys }, { role: 'user', content: q }] }; }
     else { cb(''); return; }
-    httpReq('POST', u, h, JSON.stringify(b), function (st, t) { var o = ''; if (st === 200) { try { o = JSON.parse(t); o = o.content ? o.content[0].text : o.choices[0].message.content; } catch (e) { o = ''; } } cb(String(o || '').replace(/[*_#`]/g, '')); });
+    function got(st, t) { var o = ''; if (st === 200) { try { o = JSON.parse(t); o = o.content ? o.content[0].text : chatText(t); } catch (e) { o = ''; } } cb(String(o || '').replace(/[*_#`]/g, '')); }
+    if (!ask.key && scfg.groq) { groqChat(scfg.groq, b, got); } else { httpReq('POST', u, h, JSON.stringify(b), got); }
   }
   function storyShow(title, text) { if ($('kstext')) { $('kstext').textContent = text; $('kstitle').textContent = title; } }
   function storySay(title, text) {
@@ -10068,30 +10093,45 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* Brain: structured tool choice from whichever key is on the device.
      Anthropic keeps its existing path; Groq/OpenAI keys now also work as
      the brain, so a Groq-only setup can answer and act. */
-  var BRAIN_SYS = 'You are Motu, a friendly assistant on a family home display. Reply with ONLY a JSON object, no markdown: {"say":"one or two short spoken sentences","command":""}. If the person wants an action, set command to exactly one of: "play <query> on spotify", "play <query> radio", "pause the music", "next song", "stop", "set a timer for <N> minutes", "wake me at <H:MM am>", "add <item> to the shopping list", "what is on my shopping list", "how is traffic to work", "how is traffic to home", "show the news", "what is the weather", "good night", "play rain sounds", "photo frame", "open settings", "directions to <place>", "show <kind of place> near me". Fix speech-recognition mistakes (gazal means ghazal, bhajan, Arijit Singh). For questions, command is "" and say is the answer. Keep it kid-friendly. If unsure, say so briefly.';
-  var _askNova0 = askNova, _askReady0 = askReady;
+  var BRAIN_SYS = 'You are Motu, a friendly assistant on a family home display. The text you get is speech recognition of an Indian English speaker, so it may be misheard: work out what was meant (gazal means ghazal, whether may mean weather, Ajit Singh may mean Arijit Singh). It may also be Hindi in English letters. Reply with ONLY a JSON object: {"say":"one or two short spoken sentences","command":""}. If the person wants something done, or asks for something the device shows live, set command to one of these, filled in: "play <query> on spotify", "play <query> radio", "pause the music", "resume the music", "next song", "stop", "set a timer for <N> minutes", "cancel the timer", "wake me at <H:MM am>", "remind me to <task> tomorrow at <H:MM pm>", "add <name> birthday on <Month day>", "add <item> to the shopping list", "what is on my shopping list", "what is coming up", "what is the weather", "what is the weather in <city>", "read the news", "show the news", "what time is it", "how is traffic to work", "how is traffic to home", "turn on the lights", "turn off the lights", "directions to <place>", "show <kind of place> near me", "play rain sounds", "good night", "photo frame", "open settings". When you set a command, keep say very short, such as "Sure.", and never invent live facts like weather, time, news or traffic. For general questions leave command empty and answer in say. If it makes no sense, leave command empty and ask a short question. Keep it kid-friendly.';
+  /* Groq retires models now and then, so try the next one instead of going silent */
+  var GQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'], gqAt = 0;
+  function groqChat(key, b, cb, n) {
+    var m, o = {}, k; n = n || 0; m = GQ_MODELS[(gqAt + n) % GQ_MODELS.length];
+    for (k in b) { if (b.hasOwnProperty(k)) { o[k] = b[k]; } } o.model = m;
+    if (/gpt-oss/.test(m)) { o.reasoning_effort = 'low'; } o.max_tokens = (b.max_tokens || 300) + 500;
+    httpReq('POST', 'https://api.groq.com/openai/v1/chat/completions', { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' }, JSON.stringify(o), function (st, t) {
+      if ((st === 400 || st === 404 || st === 429 || st >= 500) && n < GQ_MODELS.length - 1) { groqChat(key, b, cb, n + 1); return; }
+      if (st === 200) { gqAt = (gqAt + n) % GQ_MODELS.length; } cb(st, t);
+    });
+  }
+  function chatText(t) { try { return String(JSON.parse(t).choices[0].message.content || '').replace(/<think>[\s\S]*?<\/think>/g, ''); } catch (e) { return ''; } }
+  function brainOut(t) { var c = chatText(t), a = c.indexOf('{'), z = c.lastIndexOf('}'); if (a < 0 || z < a) { return null; } try { return JSON.parse(c.slice(a, z + 1)); } catch (e) { return null; } }
+  var _askNova0 = askNova, _askReady0 = askReady, brAt = 0, brHist = [], brLast = 0;
   askReady = function () { return !!ask.key || !!(scfg && scfg.groq) || !!(vcfg && vcfg.key); };
   askNova = function (q) {
+    var now = new Date().getTime(), groq = scfg && scfg.groq, key = groq ? scfg.groq : (vcfg && vcfg.key), b;
+    if (now - brAt < 5000) { brAt = 0; reply('Sorry, I cannot do that one yet.', true); return; } /* its own command came back unknown */
     if (ask.key) { _askNova0(q); return; }
-    var groq = scfg && scfg.groq, key = groq ? scfg.groq : (vcfg && vcfg.key);
-    if (!key) { reply('Add a Groq, Anthropic or OpenAI key in Settings and I can answer that.', true); return; }
+    if (!key) { reply('Add a Groq key in Settings, under Answers and voice, and I can understand much more.', true); return; }
     setBot('thinking'); setBubble('Thinking...', false);
-    var url = groq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
-    var model = groq ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini';
-    var body = JSON.stringify({ model: model, temperature: 0.2, max_tokens: 220, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: BRAIN_SYS + ' Today is ' + new Date().toDateString() + '.' }, { role: 'user', content: q }] });
-    httpReq('POST', url, { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' }, body, function (st, txt) {
-      var out = null;
-      if (st === 200) { try { out = JSON.parse(JSON.parse(txt).choices[0].message.content); } catch (e) { out = null; } }
-      if (!out || !out.say) {
-        reply(st === 401 || st === 403 ? 'My ' + (groq ? 'Groq' : 'OpenAI') + ' key was rejected. Please check it in Settings.' : st === 429 ? 'I am being rate limited. Try again in a minute.' : 'Sorry, I could not get an answer right now.', true);
+    if (now - brLast > 5 * 60000) { brHist = []; } brLast = now;
+    b = { model: 'gpt-4o-mini', temperature: 0.2, max_tokens: 260, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: BRAIN_SYS + langHint() + ' Now it is ' + new Date().toString().slice(0, 21) + '.' }].concat(brHist, [{ role: 'user', content: q }]) };
+    function done(st, txt) {
+      var out = st === 200 ? brainOut(txt) : null, cmd, sayIt;
+      if (!out || (!out.say && !out.command)) {
+        heardAdd('error', st === 200 ? 'The answer could not be read' : 'Answer service: HTTP ' + st);
+        reply(st === 401 || st === 403 ? 'My ' + (groq ? 'Groq' : 'OpenAI') + ' key was rejected. Please check it in Settings.' : st === 429 ? 'I have used up my free answers for now. Try again in a minute.' : st === 0 ? 'I could not reach the internet.' : 'Sorry, I could not get an answer right now.', true);
         return;
       }
-      var cmd = String(out.command || '').replace(/^\s+|\s+$/g, '');
-      reply(String(out.say).replace(/[*_#`]/g, ''), false, !!cmd);
-      if (cmd && /^(play .+|pause the music|next song|stop|set a timer for \d+ minutes|wake me at .+|add .+ to the shopping list|what is on my shopping list|how is traffic to (work|home)|show the news|what is the weather|good night|play rain sounds|photo frame|open settings|directions to .+|show .+ near me)$/i.test(cmd)) {
-        window.setTimeout(function () { runCommand(cmd); }, 600);
+      cmd = String(out.command || '').replace(/^\s+|[\s.]+$/g, ''); sayIt = String(out.say || '').replace(/[*_#`]/g, '');
+      brHist.push({ role: 'user', content: q }, { role: 'assistant', content: JSON.stringify({ say: sayIt, command: cmd }) }); if (brHist.length > 6) { brHist = brHist.slice(brHist.length - 6); }
+      if (cmd && /^(?:play|pause|resume|stop|next|previous|set|cancel|wake|remind|add|what|how|show|read|turn|open|directions|good|photo) ?/i.test(cmd) && cmd.length < 160) {
+        heardAdd('did', cmd); brAt = new Date().getTime(); convNextVoice = convVoice; runCommand(cmd); window.setTimeout(function () { brAt = 0; }, 1500); return;
       }
-    });
+      reply(sayIt || 'Sorry, could you say that another way?', false);
+    }
+    if (groq) { groqChat(key, b, done); } else { httpReq('POST', 'https://api.openai.com/v1/chat/completions', { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' }, JSON.stringify(b), done); }
   };
   /* 2.5D avatar: head parallax toward touch/pointer, tap reaction. */
   function initAvatar25() {
