@@ -10,8 +10,8 @@ for m in re.finditer(r'<node [^>]*>',s):
         x=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1)))); print((x[0]+x[2])//2,(x[1]+x[3])//2); break
 " "$1"); echo "tap $1 -> $b"; [ -n "$b" ] && $A input tap $b; }
 adb install -r LoneSamurai.apk || exit 1
-adb logcat -c; $A settings put system screen_off_timeout 1800000
-$A wm size 1080x2520; $A wm density 420; sleep 4
+$A settings put global hide_error_dialogs 1; $A settings put secure show_first_crash_dialog 0; adb logcat -c; $A settings put system screen_off_timeout 1800000
+$A wm size 1080x2520; $A wm density 420; sleep 25
 $A am start -W -n com.prashant.samurai/.MainActivity; sleep 5; shot app_cover
 $A input swipe 540 2000 540 300 300; sleep 2; shot app_cover2; $A input swipe 540 300 540 2300 300; sleep 1
 tap "^Evening$"; $A input swipe 540 1700 540 200 200; sleep 1; $A input swipe 540 2200 540 200 200; sleep 3; shot app_cover3; $A input swipe 540 300 540 2300 100; $A input swipe 540 300 540 2300 100; $A input swipe 540 300 540 2300 100; sleep 2; shot app_evening
@@ -28,5 +28,7 @@ $A dumpsys gfxinfo com.prashant.samurai | grep -i "Total frames\|Janky\|percenti
 $A dumpsys meminfo com.prashant.samurai | grep -i "TOTAL" | head -3 | tee shots/memory.txt
 $A cmd package query-activities --brief -a org.adw.launcher.THEMES | tee shots/iconpack.txt
 adb logcat -d -s AndroidRuntime:E | tee shots/crash.txt | head -40
+if ! grep -q "samurai" shots/wallpaper.txt; then echo "Wallpaper was not set"; BAD=1; fi
 zip -qr shots.zip shots
 if grep -q "com.prashant.samurai" shots/crash.txt; then echo "The app crashed"; exit 1; fi
+[ -z "$BAD" ]

@@ -39,8 +39,8 @@ public class MainActivity extends Activity {
         sv.setOnTouchListener(new View.OnTouchListener() { @Override public boolean onTouch(View v, MotionEvent e) { if (!down && e.getActionMasked() != MotionEvent.ACTION_UP) { down = true; pv.gust(); } if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) { down = false; } return false; } });
         FrameLayout hold = new FrameLayout(this); box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(22), dp(22), dp(22), dp(26));
         GradientDrawable g = new GradientDrawable(); g.setColor(0xf21d0e16); g.setCornerRadius(dp(26)); box.setBackground(g);
-        int sw = getResources().getDisplayMetrics().widthPixels, sh = getResources().getDisplayMetrics().heightPixels;
-        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(Math.min(sw - dp(24), dp(520)), -2, Gravity.CENTER_HORIZONTAL); l.topMargin = Math.round(sh * .77f); l.bottomMargin = dp(48); hold.addView(box, l);
+        int sw = getResources().getDisplayMetrics().widthPixels, sh; android.util.DisplayMetrics dm = new android.util.DisplayMetrics(); getWindowManager().getDefaultDisplay().getRealMetrics(dm); sh = dm.heightPixels;
+        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(Math.min(sw - dp(24), dp(520)), -2, Gravity.CENTER_HORIZONTAL); l.topMargin = Math.round(sh * .79f); l.bottomMargin = dp(48); hold.addView(box, l);
         sv.addView(hold, new ScrollView.LayoutParams(-1, -2)); root.addView(sv, new FrameLayout.LayoutParams(-1, -1)); setContentView(root); fill();
     }
 
