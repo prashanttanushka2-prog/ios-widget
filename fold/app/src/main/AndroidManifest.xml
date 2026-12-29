@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
+    <queries>
+        <package android:name="com.samsung.android.goodlock" />
+        <package android:name="com.samsung.android.themedesigner" />
+    </queries>
+    <application android:label="Lone Samurai" android:icon="@drawable/ic_app" android:theme="@style/App" android:allowBackup="false">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <!-- how icon packs are recognised by home screens and by Theme Park -->
+            <intent-filter><action android:name="org.adw.launcher.THEMES" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+            <intent-filter><action android:name="org.adw.launcher.icons.ACTION_PICK_ICON" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+            <intent-filter><action android:name="com.gau.go.launcherex.theme" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+            <intent-filter><action android:name="com.novalauncher.THEME" /><category android:name="com.novalauncher.category.CUSTOM_ICON_PICKER" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="com.anddoes.launcher.THEME" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="com.teslacoilsw.launcher.THEME" /></intent-filter>
+        </activity>
+        <service android:name=".SamuraiWallpaper" android:exported="true" android:label="Lone Samurai" android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper" />
+        </service>
+        <receiver android:name=".ClockWidget" android:exported="true" android:label="Samurai clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/clock" />
+        </receiver>
+    </application>
+</manifest>

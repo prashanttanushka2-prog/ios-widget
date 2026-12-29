@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+def buildNum = (project.findProperty('buildNum') ?: '1') as int
+android {
+    namespace 'com.prashant.samurai'
+    compileSdk 34
+    defaultConfig { applicationId 'com.prashant.samurai'; minSdk 27; targetSdk 34; versionCode buildNum; versionName "1.${buildNum}" }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    def ksFile = file('../motu.jks')
+    signingConfigs { release { if (ksFile.exists()) { storeFile ksFile; storePassword System.getenv('MOTU_KS_PASS'); keyAlias 'motu'; keyPassword System.getenv('MOTU_KS_PASS') } } }
+    buildTypes { release { minifyEnabled false; signingConfig (ksFile.exists() ? signingConfigs.release : signingConfigs.debug) } }
+    lint { checkReleaseBuilds false }
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <version>1</version>
+    <category title="Lone Samurai" />
+    <item drawable="ic_phone" />
+    <item drawable="ic_messages" />
+    <item drawable="ic_camera" />
+    <item drawable="ic_internet" />
+    <item drawable="ic_gallery" />
+    <item drawable="ic_music" />
+    <item drawable="ic_calendar" />
+    <item drawable="ic_clock" />
+    <item drawable="ic_mail" />
+    <item drawable="ic_maps" />
+    <item drawable="ic_notes" />
+    <item drawable="ic_settings" />
+    <item drawable="ic_contacts" />
+    <item drawable="ic_calculator" />
+    <item drawable="ic_files" />
+    <item drawable="ic_store" />
+    <item drawable="ic_video" />
+    <item drawable="ic_weather" />
+    <item drawable="ic_health" />
+    <item drawable="ic_wallet" />
+    <item drawable="ic_chat" />
+    <item drawable="ic_social" />
+    <item drawable="ic_cart" />
+    <item drawable="ic_food" />
+    <item drawable="ic_car" />
+    <item drawable="ic_travel" />
+    <item drawable="ic_bank" />
+    <item drawable="ic_work" />
+    <item drawable="ic_recorder" />
+    <item drawable="ic_games" />
+    <item drawable="ic_books" />
+    <item drawable="ic_home" />
+    <item drawable="ic_spark" />
+    <item drawable="ic_shield" />
+    <item drawable="ic_cloud" />
+    <item drawable="ic_tv" />
+    <item drawable="ic_kids" />
+    <item drawable="ic_watch" />
+    <item drawable="ic_edit" />
+    <item drawable="ic_download" />
+</resources>
