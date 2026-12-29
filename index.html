@@ -2665,7 +2665,7 @@ html[data-ckf][data-ck][data-home=neb] #ckb#ckb{height:64px;border-radius:32px;p
  <div class="row" style="margin-top:8px"><input id="spq" type="text" placeholder="Search and play, e.g. Taylor Swift" class="grow" style="margin-right:8px" autocapitalize="off" autocorrect="off" aria-label="Search Spotify"><button type="button" id="spgo" class="primary">Play</button></div>
  <input id="spname" type="text" placeholder="Name for a favorite, e.g. Chill" style="margin-top:8px;margin-bottom:6px" aria-label="Favorite name">
  <input id="splink" type="text" placeholder="Paste a Spotify playlist, album or track link" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="Spotify link">
- <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="spadd">Save favorite</button><button type="button" id="spapp" style="display:none">Open Spotify app</button></div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="spadd">Save favorite</button><button type="button" id="spapp" style="display:none">Open Spotify app</button><button type="button" id="spwipe" style="display:none">Sign out of the Spotify app</button></div>
  <div class="msg" id="spmsg"></div>
  <iframe id="spembed" title="Spotify player" allow="encrypted-media; autoplay" style="display:none;width:100%;height:352px;border:0;border-radius:12px;margin-top:10px"></iframe>
  <div id="spconn" style="margin-top:14px"><h2>Connect your Spotify (optional, one time)</h2>
@@ -5548,7 +5548,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('spconn').style.display = on ? 'none' : 'block'; $('spdisc').style.display = on ? 'block' : 'none';
     if (!on) { $('spnow').style.display = 'none'; $('splistsh').style.display = 'none'; $('splists').innerHTML = ''; }
     $('spcid').value = spot.cid || '';
-    $('spapp').style.display = spHasApp() ? 'inline-block' : 'none';
+    $('spapp').style.display = spHasApp() ? 'inline-block' : 'none'; $('spwipe').style.display = spHasApp() && NATIVE.spotifyAppInfo ? 'inline-block' : 'none';
     spRenderFavs();
   }
   function spOnOpen() { spRender(); if (spot.tok) { spNow(); spDevices(); if (!spLists) { spLoadLists(); } } }
@@ -5579,9 +5579,11 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function initSpot() {
     $('spconnect').onclick = spConnect;
     /* the sign-out used to sit on the whole speaker box, so choosing a speaker signed you out; it has its own button now, tapped twice */
+    window.__spInfoFail = function () { spMsg('This display does not show app storage. On your phone, open spotify.com/account with the old account and choose Sign out everywhere. On the Apps page there, also remove Portal if you see it.', true); };
+    $('spwipe').onclick = function () { var ok = false; try { NATIVE.spotifyWebClear(); ok = NATIVE.spotifyAppInfo(); } catch (e) { } if (ok) { spMsg('On the page that opens, tap Storage, then Clear storage (Clear cache is not enough). Then open the Spotify app and sign in with the new account.', 'ok'); } else { window.__spInfoFail(); } };
     var swT = 0; $('spswitch').onclick = function () {
       var b = this; if (new Date().getTime() - swT > 6000) { swT = new Date().getTime(); b.textContent = 'Tap again to sign out'; window.setTimeout(function () { b.textContent = 'Use a different account'; }, 6000); return; }
-      swT = 0; b.textContent = 'Use a different account'; spDisconnect(); spot.cid = ''; save('hub.spot', spot); $('spcid').value = ''; spMsg('Signed out. Your favourites are kept. Type the new Client ID, then tap Connect Spotify.', 'ok'); $('spconn').scrollIntoView();
+      swT = 0; b.textContent = 'Use a different account'; spDisconnect(); try { NATIVE.spotifyWebClear(); } catch (e) { } spot.cid = ''; save('hub.spot', spot); $('spcid').value = ''; spMsg('Signed out. Your favourites are kept. Type the new Client ID, then tap Connect Spotify.', 'ok'); $('spconn').scrollIntoView();
     };
     $('spadd').onclick = spLinkAdd;
     $('spapp').onclick = function () { spOpenApp(null); };

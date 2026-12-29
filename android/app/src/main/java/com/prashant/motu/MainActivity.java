@@ -1594,6 +1594,33 @@ public class MainActivity extends Activity {
         public void closeViewer() { runOnUiThread(new Runnable() { public void run() { closeViewerUi(); } }); }
         @JavascriptInterface
         public String spotifyPackage() { return spotifyPkg(); }
+        /** Android only lets the owner clear another app's data, so this opens the page where that button is */
+        @JavascriptInterface
+        public boolean spotifyAppInfo() {
+            final String pkg = spotifyPkg(); if (pkg.length() == 0) { return false; }
+            final Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (getPackageManager().resolveActivity(i, 0) == null) { return false; }
+            runOnUiThread(new Runnable() { public void run() { try { startActivity(i); } catch (Exception e) { js("window.__spInfoFail&&window.__spInfoFail()"); } } });
+            return true;
+        }
+        /** forgets the Spotify web sign-in inside Motu only; every other site's sign-in is left alone */
+        @JavascriptInterface
+        public void spotifyWebClear() {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance(); String[] hosts = {"accounts.spotify.com", "open.spotify.com", "www.spotify.com", "challenge.spotify.com"};
+                    for (String h : hosts) {
+                        String u = "https://" + h + "/", all = cm.getCookie(u); if (all == null) { continue; }
+                        for (String c : all.split(";")) {
+                            int q = c.indexOf('='); String n = (q < 0 ? c : c.substring(0, q)).trim(); if (n.length() == 0) { continue; }
+                            String gone = n + "=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; Secure";
+                            cm.setCookie(u, gone); cm.setCookie(u, gone + "; Domain=.spotify.com"); cm.setCookie(u, gone + "; Domain=." + h);
+                        }
+                    }
+                    cm.flush();
+                } catch (Exception e) { }
+            } });
+        }
         @JavascriptInterface
         public boolean openSpotify(final String uri) {
             final String pkg = spotifyPkg();
