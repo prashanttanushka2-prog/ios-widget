@@ -14,11 +14,13 @@ adb logcat -c; $A settings put system screen_off_timeout 1800000
 $A wm size 1080x2520; $A wm density 420; sleep 4
 $A am start -W -n com.prashant.samurai/.MainActivity; sleep 5; shot app_cover
 $A input swipe 540 2000 540 300 300; sleep 2; shot app_cover2; $A input swipe 540 300 540 2300 300; sleep 1
+tap "^Evening$"; $A input swipe 540 1700 540 200 200; sleep 1; $A input swipe 540 2200 540 200 200; sleep 3; shot app_cover3; $A input swipe 540 300 540 2300 100; $A input swipe 540 300 540 2300 100; $A input swipe 540 300 540 2300 100; sleep 2; shot app_evening
 tap "^Set as wallpaper$"; sleep 6; shot picker
 tap "^Set wallpaper$"; sleep 3; shot picker2; tap "home screen and lock|home and lock|^home screen$"; sleep 4
 $A input keyevent HOME; sleep 4; shot home_cover; $A dumpsys wallpaper | grep -i "mWallpaperComponent\|samurai" | head -5 | tee shots/wallpaper.txt
 $A wm size 2256x2504; sleep 7; shot home_inner; sleep 1; shot home_inner2
 $A am start -W -n com.prashant.samurai/.MainActivity; sleep 4; shot app_inner
+$A input swipe 1100 2100 1100 1300 300; sleep 1
 for n in Night Morning; do tap "^$n$"; sleep 4; shot "app_$n"; done
 $A input keyevent HOME; sleep 4; shot home_morning
 $A wm size 1080x2520; sleep 6; shot home_back

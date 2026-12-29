@@ -28,18 +28,19 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private static final int INK = 0xff1d0e16, CREAM = 0xfffdf0dd, SOFT = 0xffd9bfb0, RED = 0xffd93c26;
     private static final int[] ICONS = {R.drawable.ic_phone, R.drawable.ic_messages, R.drawable.ic_camera, R.drawable.ic_gallery, R.drawable.ic_internet, R.drawable.ic_music, R.drawable.ic_calendar, R.drawable.ic_mail, R.drawable.ic_maps, R.drawable.ic_weather, R.drawable.ic_home, R.drawable.ic_settings};
-    private LinearLayout box;
+    private LinearLayout box; private boolean down;
 
     private int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics())); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); getWindow().addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
-        FrameLayout root = new FrameLayout(this); root.addView(new Preview(this), new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout root = new FrameLayout(this); final Preview pv = new Preview(this); root.addView(pv, new FrameLayout.LayoutParams(-1, -1));
         ScrollView sv = new ScrollView(this); sv.setVerticalScrollBarEnabled(false); sv.setClipToPadding(false);
+        sv.setOnTouchListener(new View.OnTouchListener() { @Override public boolean onTouch(View v, MotionEvent e) { if (!down && e.getActionMasked() != MotionEvent.ACTION_UP) { down = true; pv.gust(); } if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) { down = false; } return false; } });
         FrameLayout hold = new FrameLayout(this); box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(22), dp(22), dp(22), dp(26));
         GradientDrawable g = new GradientDrawable(); g.setColor(0xf21d0e16); g.setCornerRadius(dp(26)); box.setBackground(g);
         int sw = getResources().getDisplayMetrics().widthPixels, sh = getResources().getDisplayMetrics().heightPixels;
-        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(Math.min(sw - dp(24), dp(520)), -2, Gravity.CENTER_HORIZONTAL); l.topMargin = Math.round(sh * .56f); l.bottomMargin = dp(48); hold.addView(box, l);
+        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(Math.min(sw - dp(24), dp(520)), -2, Gravity.CENTER_HORIZONTAL); l.topMargin = Math.round(sh * .77f); l.bottomMargin = dp(48); hold.addView(box, l);
         sv.addView(hold, new ScrollView.LayoutParams(-1, -2)); root.addView(sv, new FrameLayout.LayoutParams(-1, -1)); setContentView(root); fill();
     }
 
@@ -77,6 +78,8 @@ public class MainActivity extends Activity {
         text("1. Install Good Lock from the Galaxy Store, then add Theme Park inside it.\n2. In Theme Park, create a new theme and open Icon.\n3. Choose the Lone Samurai icon pack, save it and apply it.", 15, SOFT, 10);
         button(has("com.samsung.android.themedesigner") ? "Open Theme Park" : has("com.samsung.android.goodlock") ? "Open Good Lock" : "Get Good Lock", false, 14, new View.OnClickListener() { @Override public void onClick(View v) { icons(); } });
         head("Clock", 26); text("Press and hold the home screen, tap Widgets, then find Lone Samurai.", 15, SOFT, 6);
+        FrameLayout f = new FrameLayout(this); GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xff6d2028, 0xffd9542f}); g.setCornerRadius(dp(20)); f.setBackground(g); f.setPadding(dp(12), dp(12), dp(12), dp(12)); f.addView(ClockWidget.look(this, Scene.EVE).apply(this, f), new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout.LayoutParams k = new LinearLayout.LayoutParams(-1, dp(140)); k.topMargin = dp(12); box.addView(f, k);
     }
 
     private boolean has(String p) { return getPackageManager().getLaunchIntentForPackage(p) != null; }
@@ -92,6 +95,6 @@ public class MainActivity extends Activity {
     private static class Preview extends View {
         private final Player pl; Preview(Context c) { super(c); pl = new Player(c); }
         @Override protected void onDraw(Canvas c) { int m = pl.motion(); pl.draw(c, getWidth(), getHeight(), m == 0 ? 1 : m == 1 ? .5f : 0); postInvalidateDelayed(m == 2 && !pl.fading() ? 400 : 16); }
-        @Override public boolean onTouchEvent(MotionEvent e) { if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { pl.gust(); } return true; }
+        void gust() { pl.gust(); }
     }
 }

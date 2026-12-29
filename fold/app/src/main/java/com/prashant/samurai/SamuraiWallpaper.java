@@ -36,13 +36,14 @@ public class SamuraiWallpaper extends WallpaperService {
             try { c = s.lockHardwareCanvas(); if (c != null) { pl.draw(c, w, ht, m == 0 ? 1 : m == 1 ? .5f : 0); } }
             catch (IllegalStateException | IllegalArgumentException e) { c = null; }
             finally { if (c != null) { try { s.unlockCanvasAndPost(c); } catch (IllegalStateException | IllegalArgumentException e) { /* the screen changed under us; the next frame draws again */ } } }
-            int p = pl.phase(); if (p != shown) { shown = p; if (Build.VERSION.SDK_INT >= 27) { notifyColorsChanged(); } }
+            int p = pl.phase(); if (p != shown) { shown = p; if (Build.VERSION.SDK_INT >= 27) { notifyColorsChanged(); } ClockWidget.refresh(SamuraiWallpaper.this, p); }
             if (seen) { h.postDelayed(tick, pl.fading() || m == 0 ? 33 : m == 1 ? 50 : 60000); }
         }
 
         /** lets the phone tint its own buttons and panels to match */
         @Override public WallpaperColors onComputeColors() {
-            int[][] q = {{0xffe5b9bf, 0xff1c2032, 0xffb8323a}, {0xffcfe0dc, 0xff16282a, 0xffb8323a}, {0xffe2432c, 0xff1d1420, 0xffff965a}, {0xff27405c, 0xff060a16, 0xffc23a35}}; int[] a = q[pl == null ? 2 : pl.phase()];
+            int[][] q = {{0xffe5b9bf, 0xff1c2032, 0xffb8323a}, {0xffcfe0dc, 0xff16282a, 0xffb8323a}, {0xffe2432c, 0xff1d1420, 0xffff965a}, {0xff27405c, 0xff060a16, 0xffc23a35}}; int p = pl == null ? 2 : pl.phase(); int[] a = q[p];
+            if (Build.VERSION.SDK_INT >= 31 && p < 2) { return new WallpaperColors(Color.valueOf(a[0]), Color.valueOf(a[1]), Color.valueOf(a[2]), WallpaperColors.HINT_SUPPORTS_DARK_TEXT); }
             return new WallpaperColors(Color.valueOf(a[0]), Color.valueOf(a[1]), Color.valueOf(a[2]));
         }
     }
