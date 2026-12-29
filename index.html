@@ -2659,7 +2659,7 @@ html[data-ckf][data-ck][data-home=neb] #ckb#ckb{height:64px;border-radius:32px;p
  <div class="panel" id="p-spot"><section class="card" aria-label="Spotify">
  <div id="spnow" style="display:none"><div class="row" style="gap:12px;margin-bottom:8px"><img id="spart" alt="" width="72" height="72" style="border-radius:10px;background:#0002"><div class="grow"><b id="sptitle"></b><div class="small muted" id="spartist"></div></div></div>
   <div class="row" style="gap:8px;margin-bottom:8px"><button type="button" id="spprev">Prev</button><button type="button" id="sppp" class="primary">Play</button><button type="button" id="spnext">Next</button><input type="range" id="spvol" min="0" max="100" class="grow" aria-label="Spotify volume"></div></div>
- <div id="spdisc" style="display:none"><div class="row" style="gap:8px;margin-bottom:8px"><select id="spdev" class="grow" aria-label="Speaker"></select><button type="button" id="spdevr">Refresh</button></div><div class="small muted" id="spdevhint"></div></div>
+ <div id="spdisc" style="display:none"><div class="row" style="gap:8px;margin-bottom:8px"><select id="spdev" class="grow" aria-label="Speaker"></select><button type="button" id="spdevr">Refresh</button></div><div class="small muted" id="spdevhint"></div><div class="row" style="margin-top:10px"><button type="button" id="spswitch">Use a different account</button></div></div>
  <h2 id="splistsh" style="display:none;margin-top:12px">My playlists</h2><div id="splists" class="spwrap"></div>
  <h2 style="margin-top:12px">Quick play</h2><div id="spfavs" class="spwrap"></div>
  <div class="row" style="margin-top:8px"><input id="spq" type="text" placeholder="Search and play, e.g. Taylor Swift" class="grow" style="margin-right:8px" autocapitalize="off" autocorrect="off" aria-label="Search Spotify"><button type="button" id="spgo" class="primary">Play</button></div>
@@ -2669,7 +2669,7 @@ html[data-ckf][data-ck][data-home=neb] #ckb#ckb{height:64px;border-radius:32px;p
  <div class="msg" id="spmsg"></div>
  <iframe id="spembed" title="Spotify player" allow="encrypted-media; autoplay" style="display:none;width:100%;height:352px;border:0;border-radius:12px;margin-top:10px"></iframe>
  <div id="spconn" style="margin-top:14px"><h2>Connect your Spotify (optional, one time)</h2>
-  <p class="small muted">This lets Motu list your playlists and control playback by tapping or by voice (&ldquo;play Chill on Spotify&rdquo;, &ldquo;pause&rdquo;, &ldquo;next&rdquo;). Needs Spotify Premium. 1) On developer.spotify.com/dashboard create an app. 2) Add the redirect address <b>motu://spotify-callback</b> and tick Web API. 3) Paste its Client ID here.</p>
+  <p class="small muted">This lets Motu list your playlists and control playback by tapping or by voice (&ldquo;play Chill on Spotify&rdquo;, &ldquo;pause&rdquo;, &ldquo;next&rdquo;). The Client ID must belong to an account with Spotify Premium. 1) On your phone or computer, sign in to developer.spotify.com/dashboard with that account and create an app. 2) Add the redirect address <b>motu://spotify-callback</b> and tick Web API. 3) Type its Client ID here. 4) If Spotify shows the wrong name when you connect, tap &ldquo;Not you?&rdquo;.</p>
   <input id="spcid" type="text" placeholder="Spotify Client ID" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:6px" aria-label="Client ID"><button type="button" id="spconnect" class="primary">Connect Spotify</button></div>
  <p class="small muted">Spotify plays through a device running Spotify. The Spotify app built into this display is used automatically, and once you connect your account it also shows in the speaker list.</p></section></div>
  <div class="panel" id="p-ask"><section class="card" aria-label="Ask Nova"><h2>Ask Nova anything</h2>
@@ -5425,7 +5425,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     if (!cid) { spMsg('Paste your Spotify Client ID first.', true); return; }
     spot.cid = cid; save('hub.spot', spot);
     var v = randStr(64); save('hub.spv', v);
-    var url = 'https://accounts.spotify.com/authorize?response_type=code&client_id=' + enc(cid) + '&scope=' + enc(SP_SCOPE) + '&redirect_uri=' + enc(SP_REDIR) + '&code_challenge_method=S256&code_challenge=' + b64url(sha256(strBytes(v)));
+    var url = 'https://accounts.spotify.com/authorize?response_type=code&client_id=' + enc(cid) + '&scope=' + enc(SP_SCOPE) + '&redirect_uri=' + enc(SP_REDIR) + '&show_dialog=true&code_challenge_method=S256&code_challenge=' + b64url(sha256(strBytes(v)));
     window.location.href = url;
   }
   function spCallback(qs) {
@@ -5462,7 +5462,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       else if (st === 404) {
         if (spHasApp()) { spOpenApp(it); window.setTimeout(spDevices, 6000); }
         else { spMsg('No Spotify speaker is awake. Open Spotify on your phone or speaker once, then pick it in the list below.', true); spDevices(); }
-      } else if (st === 403) { spMsg('Spotify says this needs Premium.', true); }
+      } else if (st === 403) { spMsg('Spotify refused. The account that made the Client ID needs an active Premium plan.', true); }
       else { spMsg('Spotify could not play that (' + st + ').', true); }
     });
   }
@@ -5577,7 +5577,12 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     spot.fav.push({ n: n, u: it.uri }); save('hub.spot', spot); $('spname').value = ''; $('splink').value = ''; spRenderFavs(); spMsg('Saved ' + n + '.', 'ok');
   }
   function initSpot() {
-    $('spconnect').onclick = spConnect; $('spdisc').onclick = spDisconnect;
+    $('spconnect').onclick = spConnect;
+    /* the sign-out used to sit on the whole speaker box, so choosing a speaker signed you out; it has its own button now, tapped twice */
+    var swT = 0; $('spswitch').onclick = function () {
+      var b = this; if (new Date().getTime() - swT > 6000) { swT = new Date().getTime(); b.textContent = 'Tap again to sign out'; window.setTimeout(function () { b.textContent = 'Use a different account'; }, 6000); return; }
+      swT = 0; b.textContent = 'Use a different account'; spDisconnect(); spot.cid = ''; save('hub.spot', spot); $('spcid').value = ''; spMsg('Signed out. Your favourites are kept. Type the new Client ID, then tap Connect Spotify.', 'ok'); $('spconn').scrollIntoView();
+    };
     $('spadd').onclick = spLinkAdd;
     $('spapp').onclick = function () { spOpenApp(null); };
     $('spgo').onclick = function () { var q = $('spq').value.replace(/^\s+|\s+$/g, ''); if (q) { spSearchPlay(q, null); } };
