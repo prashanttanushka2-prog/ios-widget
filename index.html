@@ -2496,6 +2496,11 @@ html[data-wl=explorer][data-ron][data-ron][data-scn][data-neu][data-arc][data-ui
 html[data-wl=forest][data-ron][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb:not([data-m=talk]):not(.pt) #scm{width:548px!important}
 html[data-ron][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb.pt:not([data-m=talk]) #scm{width:auto!important;max-width:700px!important;padding:12px 22px 14px!important;border-radius:26px!important;background:var(--ug)!important}
 html[data-ron][data-scn][data-neu][data-arc][data-ui] #scp canvas{object-fit:cover!important;object-position:78% 50%!important}
+/* phase 92: the score sits in line under the widgets; on the wallpaper themes nothing shrinks, the widgets slide up instead */
+html[data-ckf][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb#neb#neb#neb:not([data-m=talk]) #nbw,html[data-ckf][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb#neb#neb#neb:not([data-m=talk]) #spe,html[data-ckf][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb#neb#neb#neb:not([data-m=talk]) #nbm,html[data-ckf][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb#neb#neb#neb:not([data-m=talk]) #spr,html[data-ckf][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb#neb#neb#neb:not([data-m=talk]) #nuv{margin-top:-76px!important}html[data-ckf][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb#neb#neb#neb:not([data-m=talk]) #nbmsg{margin-top:-76px!important}html[data-ckf][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb#neb#neb#neb:not([data-m=talk]) #spo,html[data-ckf][data-scn][data-neu][data-arc][data-ui] #neb#neb#neb#neb#neb#neb#neb#neb:not([data-m=talk]) #nbhit{margin-top:-56px!important}
+html[data-ckf][data-scn][data-neu][data-arc][data-ui] #scp>*{transform:translateY(-7%)!important;-webkit-box-reflect:below 0}
+html[data-ckf][data-ck][data-home=neb] #ckb#ckb{height:64px;border-radius:32px;padding:0 9px 0 24px;gap:20px}html[data-ckf] #ckb#ckb#ckb button{height:46px;padding:0 24px!important;font-size:19px!important}html[data-ckf] #ckb .cks b{font-size:30px}html[data-ckf] #ckb#ckb .ckt{font-size:19px}html[data-ckf][data-ckq] #ckb{display:none!important}#ckb .cks em{font-style:normal;font-size:18px;font-weight:500;margin-left:8px;opacity:.8}
+
 </style>
 </head>
 <body>
@@ -8563,7 +8568,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     nbRun = false; if (fxLvl() === 'off') { obRun = false; obDraw(2); } else if (!obRun) { obRun = true; window.requestAnimationFrame(obFrame); }
     obRender(true);
   }
-  function obFit() { var o = $('orbit'), w = window.innerWidth, h = window.innerHeight, pt = h > w * 1.1, W = pt ? 800 : 1280, H = pt ? 1280 : 800, k = Math.min(w / W, h / H), s = $('obst0'); if (!s) { return; } o.className = pt ? 'pt' : ''; s.style.width = W + 'px'; s.style.height = H + 'px'; s.style.transform = 'translate(' + Math.round((w - W * k) / 2) + 'px,' + Math.round((h - H * k) / 2) + 'px) scale(' + k + ')'; }
+  function obFit() { var o = $('orbit'), w = window.innerWidth, h = window.innerHeight, pt = h > w * 1.1, W = pt ? 800 : 1280, H = pt ? 1280 : 800, k = Math.min(w / W, h / H), s = $('obst0'); if (!s) { return; } o.className = pt ? 'pt' : ''; s.style.width = W + 'px'; s.style.height = H + 'px'; s.style.transform = 'translate(' + Math.round((w - W * k) / 2) + 'px,' + Math.round((h - H * k) / 2) + 'px) scale(' + k + ')'; if (window.__ckPlace) { window.__ckPlace(); } }
   function oAct(k) {
     if (k === 'undo') { nbUndo(); return; }
     if (k === 'drive') { gmDir(rcDir() === 'home' ? 'home' : 'office'); return; }
@@ -8650,7 +8655,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('nbl').style.display = sh.length ? '' : 'none'; p = nuOn() ? 4 : arcOn() ? (rcDir() ? 3 : 6) : tight ? (r.length ? 2 : 4) : (r.length ? 3 : 6); h = '<button type="button" class="nct" data-n="lists">Shopping' + (r.length ? '' : ' list') + (sh.length > p ? ' <small>+' + (sh.length - p) + (r.length ? '' : ' more') + '</small>' : '') + '</button><div class="nlg">';
     for (i = 0; i < sh.length && i < p; i++) { c = lists.shopping[sh[i]].t; h += '<button type="button" class="nli" data-li="' + sh[i] + '" aria-label="Tick off ' + escT(c) + '"><i></i><span>' + escT(c) + '</span></button>'; } nbPut('nbl', h + '</div>');
   }
-  function nbFit() { var o = $('neb'), w = window.innerWidth, h = window.innerHeight, pt = h > w * 1.1, W = pt ? 800 : 1280, H = pt ? 1280 : 800, L = window.__ckBar ? window.__ckBar() : 0, k = Math.min(w / W, (h - L) / H); if (!o) { return; } o.className = pt ? 'pt' : ''; $('nebst').style.transform = 'translate(' + Math.round((w - W * k) / 2) + 'px,' + (L ? 0 : Math.round((h - H * k) / 2)) + 'px) scale(' + k + ')'; }
+  function nbFit() { var o = $('neb'), w = window.innerWidth, h = window.innerHeight, pt = h > w * 1.1, W = pt ? 800 : 1280, H = pt ? 1280 : 800, L = window.__ckBar ? window.__ckBar() : 0, k = Math.min(w / W, (h - L) / H); if (!o) { return; } o.className = pt ? 'pt' : ''; $('nebst').style.transform = 'translate(' + Math.round((w - W * k) / 2) + 'px,' + (L ? 0 : Math.round((h - H * k) / 2)) + 'px) scale(' + k + ')'; if (window.__ckPlace) { window.__ckPlace(); } }
   function nbQuick() {
     var o = [], i, d = ['Ghazals', 'Bhajans', 'Bollywood hits']; $('nbmi').className = spot.tok ? '' : 'off'; if (!spot.tok) { return; }
     for (i = 0; i < spot.fav.length && o.length < 3; i++) { o.push('<button type="button" data-fv="' + i + '">' + escT(spot.fav[i].n) + '</button>'); }
@@ -9594,12 +9599,23 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
 
     /* ---- the bar ---- */
     bar.id = 'ckb'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Live cricket score'); document.body.appendChild(bar);
-    function side(m, k) { var s = sc(m[k + 's']); return '<span class="cks">' + escT(team(m[k]).c) + '<b>' + escT(s[0] || '-') + '</b>' + (s[1] ? '<small>' + escT(s[1]) + '</small>' : '') + '</span>'; }
+    function side(m, k) { var s = sc(m[k + 's']); return '<span class="cks">' + escT(team(m[k]).c) + '<b>' + escT(s[0] || '') + '</b>' + (s[0] ? '' : '<em>yet to bat</em>') + (s[1] ? '<small>' + escT(s[1]) + '</small>' : '') + '</span>'; }
     function sync() {
-      var de = document.documentElement, m = ck.bar && ck.key && !de.hasAttribute('data-board') && new Date().getTime() - cc.at < 2400000 ? now_() : null, h = m ? '<span class="ckl"><i></i>Live</span>' + side(m, 't1') + side(m, 't2') + '<span class="ckt">' + escT(m.status || kind(m)) + '</span><button type="button">Watch</button>' : '', on = m ? (de.getAttribute('data-pg') ? 'pg' : '1') : '';
-      if (h !== key) { key = h; bar.innerHTML = h; } if ((de.getAttribute('data-ck') || '') !== on) { if (on) { de.setAttribute('data-ck', on); } else { de.removeAttribute('data-ck'); } nbFit(); }
+      var de = document.documentElement, m = ck.bar && ck.key && !de.hasAttribute('data-board') && new Date().getTime() - cc.at < 2400000 ? now_() : null, h = m ? '<span class="ckl"><i></i>Live</span>' + (!m.t1s && m.t2s ? side(m, 't2') + side(m, 't1') : side(m, 't1') + side(m, 't2')) + '<span class="ckt">' + escT(m.status || kind(m)) + '</span><button type="button">Watch</button>' : '', on = m ? (de.getAttribute('data-pg') ? 'pg' : '1') : '';
+      if (h !== key) { key = h; bar.innerHTML = h; } var was = de.hasAttribute('data-ckf'); full(on === '1'); if (was !== de.hasAttribute('data-ckf') || (de.getAttribute('data-ck') || '') !== on) { if (on) { de.setAttribute('data-ck', on); } else { de.removeAttribute('data-ck'); } nbFit(); } else if (on === '1') { window.__ckPlace(); }
     }
-    window.__ckBar = function () { return document.documentElement.getAttribute('data-ck') === '1' ? Math.round((window.innerWidth < 1100 ? 78 : 92) + (document.documentElement.hasAttribute('data-side') ? 0 : 18)) : 0; };
+    function full(on) { var de = document.documentElement; if (on && de.hasAttribute('data-scn') && de.getAttribute('data-home') === 'neb' && window.innerHeight <= window.innerWidth * 1.1) { de.setAttribute('data-ckf', '1'); } else { de.removeAttribute('data-ckf'); } }
+    /* line the bar up with the outer edges of the widgets, whatever the theme, menu position or screen size */
+    window.__ckPlace = function () {
+      var de = document.documentElement, st = bar.style, q = ['spc', 'spe', 'spr', 'nbw', 'nbm'], i, e, b, k, l = 1e5, rr = 0, bt = 0; st.left = st.right = st.bottom = st.top = st.width = st.zoom = '';
+      if (de.getAttribute('data-ck') !== '1' || de.getAttribute('data-home') !== 'neb' || de.getAttribute('data-ui') === 'aurora' || $('neb').getAttribute('data-m') === 'talk') { return; }
+      full(true); for (i = 0; i < q.length; i++) { e = $(q[i]); b = e ? e.getBoundingClientRect() : null; if (b && b.width > 90 && b.height > 60) { l = Math.min(l, b.left); rr = Math.max(rr, b.right); bt = Math.max(bt, b.bottom); } }
+      if (rr - l < window.innerWidth * .5) { return; }
+      k = 1; if (de.hasAttribute('data-ckf')) { k = $('nebst').getBoundingClientRect().width / 1280 || 1; st.zoom = k; st.bottom = 'auto'; st.top = Math.round((bt + 12 * k) / k) + 'px'; }
+      st.left = Math.round(l / k) + 'px'; st.right = 'auto'; st.width = Math.round((rr - l) / k) + 'px';
+    };
+    new MutationObserver(function () { var de = document.documentElement; if ($('neb').getAttribute('data-m') === 'talk') { de.setAttribute('data-ckq', '1'); } else { de.removeAttribute('data-ckq'); } window.__ckPlace(); }).observe($('neb'), { attributes: true, attributeFilter: ['data-m'] });
+    window.__ckBar = function () { full(document.documentElement.getAttribute('data-ck') === '1'); return document.documentElement.hasAttribute('data-ckf') ? 0 : document.documentElement.getAttribute('data-ck') === '1' ? Math.round((window.innerWidth < 1100 ? 78 : 92) + (document.documentElement.hasAttribute('data-side') ? 0 : 18)) : 0; };
     bar.onclick = function (e) { var n = e.target; if (n && n.tagName === 'BUTTON') { watch(); } else { openSheet('news'); window.__newsShow('cricket'); } };
     window.__ckLine = function () { var m = now_(), n; if (!ck.key) { return null; } if (m) { return { live: true, a: team(m.t1).c + ' ' + (m.t1s || '-') + ', ' + team(m.t2).c + ' ' + (m.t2s || '-'), b: m.status || '' }; } n = next_()[0]; return n ? { a: 'Next: ' + vs(n), b: day(when(n)) + ' at ' + clock(when(n)) } : null; };
     function watch() { gmGo(ck.link || 'https://www.willow.tv/'); }
