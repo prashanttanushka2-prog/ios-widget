@@ -694,7 +694,7 @@ public class MainActivity extends Activity {
 
     /* ===== the detector trained for "Hi Motu" ===== */
     private WakeNet net = null;
-    private boolean netBad = true; /* off until it no longer needs a native library */
+    private boolean netBad = false;
     private volatile float taught = 0; /* how strongly this family's own calls score; 0 = not taught */
     /** A native crash cannot be caught, so after two unfinished starts the older listener is used until the next update. */
     private synchronized void loadNet() {
@@ -703,9 +703,10 @@ public class MainActivity extends Activity {
         if (tries >= 2) { netBad = true; logErr("The trained wake word is off after failed starts"); return; }
         sp.edit().clear().putInt(ver, tries + 1).commit();
         try {
-            WakeNet n = new WakeNet(getAssets()); long t0 = System.nanoTime(); float[] r = n.selfTest(getAssets()); long ms = (System.nanoTime() - t0) / 1000000;
+            WakeNet.Files fs = new WakeNet.Files() { public java.io.InputStream open(String f) throws java.io.IOException { return getAssets().open(f); } };
+            WakeNet n = new WakeNet(fs); long t0 = System.nanoTime(); float[] r = n.selfTest(fs); long ms = (System.nanoTime() - t0) / 1000000;
             android.util.Log.i("MotuWake", "self-test yes=" + r[0] + " no=" + r[1] + " ms=" + ms);
-            if (r[0] > 0.8f && r[1] < 0.3f) { net = n; } else { netBad = true; n.close(); logErr("The trained wake word gave wrong results: " + r[0] + ", " + r[1]); }
+            if (r[0] > 0.8f && r[1] < 0.3f) { net = n; } else { netBad = true; logErr("The trained wake word gave wrong results: " + r[0] + ", " + r[1]); }
         } catch (Throwable t) { netBad = true; android.util.Log.e("MotuWake", "could not start", t); logErr("The trained wake word could not start: " + t); }
         sp.edit().clear().commit();
     }
