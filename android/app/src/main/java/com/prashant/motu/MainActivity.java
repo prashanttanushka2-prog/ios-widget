@@ -694,7 +694,7 @@ public class MainActivity extends Activity {
 
     /* ===== the detector trained for "Hi Motu" ===== */
     private WakeNet net = null;
-    private boolean netBad = false;
+    private boolean netBad = true; /* off until it no longer needs a native library */
     private volatile float taught = 0; /* how strongly this family's own calls score; 0 = not taught */
     /** A native crash cannot be caught, so after two unfinished starts the older listener is used until the next update. */
     private synchronized void loadNet() {
