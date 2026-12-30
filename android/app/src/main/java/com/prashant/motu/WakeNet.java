@@ -29,8 +29,8 @@ class WakeNet {
 
     WakeNet(AssetManager am) throws Exception {
         head = new WakeHead(am.open("ww/motu.bin"));
-        mel = load(am, "ww/melspectrogram.tflite"); mel.resizeInput(0, new int[]{1, 1760}); mel.allocateTensors();
-        emb = load(am, "ww/embedding_model.tflite"); emb.resizeInput(0, new int[]{1, 76, 32, 1}); emb.allocateTensors();
+        mel = load(am, "ww/melspectrogram.tflite"); /* its input size is set to 1760 in the file: Android refuses the original size of 1 */
+        emb = load(am, "ww/embedding_model.tflite");
         reset();
     }
 
