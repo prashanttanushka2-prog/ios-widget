@@ -197,6 +197,23 @@ public class WakeSpotter {
         return ear && n <= 9 && NEAR.matcher(s).matches() && !BAD.matcher(s).find();
     }
 
+    private static final Pattern OPEN = Pattern.compile("^" + GREET + " m[a-z]{1,7}(?: .*)?$");
+    private static final Pattern OTHER = Pattern.compile("^(?:" + GREET + "|good (?:morning|evening|afternoon)) (?:mom\\w*|mum\\w*|mama|mam|madam|mohit|mohan|mona|monu|marty|martin|matthew|mark|mike|mister|mother|mia|maya|molly|my|me|more|most|much|move\\w*|moving|make|may|maybe|might|must|men|man|made)(?= |$)");
+    /**
+     * WakeNet was trained on the call itself, so its score decides most of the time. The words of the speech service only
+     * settle the unsure ones, and stop a sure one when they plainly say something else.
+     */
+    public static boolean agreed(String t, float score, boolean easy) {
+        String s = t == null ? "" : t.toLowerCase(java.util.Locale.US).replaceAll("[^a-z0-9 ]+", " ").replaceAll("\\s+", " ").trim();
+        if (OTHER.matcher(s).find()) { return false; }
+        if (called(s, true) || ((easy || score >= 0.5f) && soundsLikeMotu(s))) { return true; }
+        /* what it writes when it could not make anything out */
+        boolean blank = s.length() == 0 || s.matches("(?:thank you(?: .{0,16})?|thanks|you|bye|okay|ok|oh|so|the|hi|hey|hello|a quiet conversation at home)");
+        if (blank) { return score >= (easy ? 0.6f : 0.75f); }
+        if (OPEN.matcher(s).matches()) { return score >= 0.5f; }
+        return score >= 0.9f && s.split(" ").length <= 3;
+    }
+
     public static String greeting(String kw) {
         String k = kw == null ? "" : kw;
         return k.startsWith("GOOD_MORNING") ? "good morning motu" : k.startsWith("GOOD_AFTERNOON") ? "good afternoon motu" : k.startsWith("GOOD_EVENING") ? "good evening motu" : "hi motu";

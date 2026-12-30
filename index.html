@@ -7880,12 +7880,12 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function lisShow() {
     var box = $('wklog'), st = $('wkstat'), i, d, x, row, eng = 'fallback'; if (!box) { return; }
     try { eng = window.MotuNative && window.MotuNative.wakeEngine ? window.MotuNative.wakeEngine() : 'none'; } catch (e) { }
-    st.textContent = eng === 'device' ? 'The wake word runs on this device.' : eng === 'picovoice' ? 'The wake word runs on this device (Picovoice).' : eng === 'none' ? 'Update the Motu app to get the on-device wake word.' : 'Using the older listener. ' + (wkEngine && wkEngine !== 'ok' ? wkEngine : '');
+    st.textContent = eng === 'trained' ? 'Motu listens with its own detector, trained for "Hi Motu" in Indian and other accents. It runs on this device.' : eng === 'device' ? 'The wake word runs on this device.' : eng === 'picovoice' ? 'The wake word runs on this device (Picovoice).' : eng === 'none' ? 'Update the Motu app to get the on-device wake word.' : 'Using the older listener. ' + (wkEngine && wkEngine !== 'ok' ? wkEngine : '');
     box.innerHTML = '';
     if (!wkLog.length) { box.textContent = 'Nothing yet. What Motu hears, and what it does with it, is noted here. It stays on this device.'; return; }
     for (i = 0; i < wkLog.length && i < 12; i++) {
       x = wkLog[i]; d = new Date(x.at); row = document.createElement('div');
-      row.textContent = time12(pad(d.getHours()) + ':' + pad(d.getMinutes())) + '  ' + (wkLine(x) ? wkLine(x) : x.k === 'woke' ? 'Woke up' + (x.t === 'clear' ? ' (clear match)' : x.t === 'checked' ? ' (after a second check)' : ' (easy mode)') : 'Ignored: ' + x.t);
+      row.textContent = time12(pad(d.getHours()) + ':' + pad(d.getMinutes())) + '  ' + (wkLine(x) ? wkLine(x) : x.k === 'woke' ? 'Woke up' + (x.t === 'clear' ? ' (clear match)' : x.t === 'checked' ? ' (after a second check)' : /sure/.test(x.t) ? ' (' + x.t + ')' : ' (easy mode)') : 'Ignored: ' + x.t);
       box.appendChild(row);
     }
   }
@@ -7894,7 +7894,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var c = document.createElement('section'); c.className = 'card'; c.id = 'lisrow'; c.setAttribute('data-cat', 'voice');
     c.innerHTML = '<h2>Listening</h2><p class="small muted" id="wkstat"></p>' +
       '<p class="small" style="margin-top:12px">How easily Motu wakes</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lm="strict">Strict</button><button type="button" data-lm="balanced">Balanced</button><button type="button" data-lm="easy">Easy</button></div>' +
-      '<p class="small muted" style="margin-top:6px">When Motu thinks it was called, about 3 seconds of audio go to your speech service to make sure, so a TV does not wake it. Strict: both checks must agree. Balanced: best for most rooms. Easy: also accepts a poorly heard name.</p>' +
+      '<p class="small muted" style="margin-top:6px">A clear call wakes Motu at once. If it is not sure, or other talk is going on, about 3 seconds of audio go to your speech service to check. Strict: always checks, best with a loud TV. Balanced: best for most rooms. Easy: wakes most readily, and by mistake more often.</p>' +
       '<p class="small" style="margin-top:12px">Keep listening after a reply</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lf="off">Never</button><button type="button" data-lf="ask">Only if Motu asks</button><button type="button" data-lf="always">Always</button></div>' +
       '<p class="small" style="margin-top:12px">I speak to Motu in</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-lh="en">English</button><button type="button" data-lh="auto">Hindi and English</button></div>' +
       '<p class="small" style="margin-top:12px">Is everything working?</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="lischk">Check listening</button></div><p class="small muted" id="lischkm" style="margin-top:6px" aria-live="polite"></p>' +
@@ -7931,7 +7931,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* ---- teach ---- */
   var voices = load('hub.voices', { a: [] }).a || [], teaching = false, teachCb = null, teachStop = null;
   function voicesApply() {
-    var l = [], i; for (i = 0; i < voices.length; i++) { l = l.concat(voices[i].l || []); }
+    var l = [], i, low = 0; for (i = 0; i < voices.length; i++) { l = l.concat(voices[i].l || []); if (voices[i].s) { low = low ? Math.min(low, voices[i].s) : voices[i].s; } }
+    try { if (NATIVE && NATIVE.wakeTaught) { NATIVE.wakeTaught(low); } } catch (e0) { }
     try { if (NATIVE && NATIVE.wakeWords) { NATIVE.wakeWords(l.join('\n')); } } catch (e) { }
   }
   window.__motuTeach = function (id, o) { if (teachCb) { teachCb(id, o); } };
@@ -7948,7 +7949,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   }
   function wakeRestart() { try { stopWake(); window.setTimeout(startWake, 700); } catch (e) { } }
   function teachRun() {
-    var nm = trim($('tcname').value) || 'Voice ' + (voices.length + 1), got = [], n = 0, tries = 0, seq = 0, watch = 0;
+    var nm = trim($('tcname').value) || 'Voice ' + (voices.length + 1), got = [], sc = [], weak = 0, n = 0, tries = 0, seq = 0, watch = 0;
     if (!NATIVE || !NATIVE.teach) { say('tcmsg', 'Update the Motu app first.', true); return; }
     if (teaching) { teachStop('Stopped. Nothing was changed.'); return; }
     teaching = true; stopWake(); musicPause(); $('tcgo').textContent = 'Stop';
@@ -7961,10 +7962,11 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     function next() {
       if (!teaching) { return; }
       if (n >= 6 || tries >= 10) {
-        if (!got.length) { end('I could not hear it well enough. Move closer, turn the TV down and try again.', false); return; }
+        if (!got.length && sc.length < 3) { end('I could not hear it well enough. Move closer, turn the TV down and try again.', false); return; }
         var keep = [], i, u = []; for (i = 0; i < voices.length; i++) { if (voices[i].n.toLowerCase() !== nm.toLowerCase()) { keep.push(voices[i]); } }
         for (i = 0; i < got.length; i++) { if (u.indexOf(got[i]) < 0) { u.push(got[i]); } }
-        keep.push({ n: nm, l: u }); voices = keep; save('hub.voices', { a: voices }); voicesApply(); voicesRender(); $('tcname').value = '';
+        sc.sort(function (a, b) { return a - b; }); keep.push({ n: nm, l: u, s: sc.length ? sc[Math.min(1, sc.length - 1)] : 0 }); voices = keep; save('hub.voices', { a: voices }); voicesApply(); voicesRender(); $('tcname').value = '';
+        if (sc.length) { end('Done. Motu heard ' + sc.length + ' of ' + tries + ' calls' + (sc[Math.min(1, sc.length - 1)] >= 0.9 ? ', all of them clearly.' : ' and is now more sensitive for ' + nm + '.') + (weak > 2 ? ' Several were faint, so a spot closer to where you sit may help.' : ''), true); return; }
         end('Done. Motu learned how ' + nm + ' says it.' + (got.length < 4 ? ' Some tries were hard to hear, so doing it again closer to Motu may help.' : ''), true); return;
       }
       tries++; seq++; say('tcmsg', 'Get ready...', '');
@@ -7975,6 +7977,10 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       if (id !== 't' + seq || !teaching) { return; }
       if (o.go) { say('tcmsg', 'Now say "' + (n % 2 ? 'Hey Motu' : 'Hi Motu') + '" (' + (n + 1) + ' of 6)', 'ok'); return; }
       if (o.err) { end(o.err, false); return; }
+      if (o.score !== undefined) {
+        if (o.score >= 0.12) { sc.push(o.score); n++; say('tcmsg', o.score >= 0.7 ? 'Heard you clearly.' : 'Got it, a little faint.', 'ok'); } else { weak++; say('tcmsg', 'I missed that one. Once more, please.', ''); }
+        window.setTimeout(next, 1100); return;
+      }
       if (o.tokens) { got.push(o.tokens); n++; say('tcmsg', 'Got it.', 'ok'); }
       else { say('tcmsg', o.text ? 'That one was not clear. Say it once more, a little slower.' : 'I did not hear anything. Once more, a little louder.', ''); }
       window.setTimeout(next, 1100);
@@ -7982,7 +7988,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     next();
   }
   (function () {
-    setCard('voice', 'tcrow', '<h2>Teach Motu your voice</h2><p class="small muted">Say the wake phrase six times, in your normal voice and accent. Do it once for each person at home, in the room where Motu sits. Only the pronunciation is saved, never a recording.</p><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="tcname" placeholder="Name" aria-label="Name"><button type="button" class="primary" id="tcgo">Start</button></div><div class="msg" id="tcmsg"></div><div id="tclist"></div>');
+    setCard('voice', 'tcrow', '<h2>Teach Motu your voice</h2><p class="small muted">Say the wake phrase six times, in your normal voice and accent. Do it once for each person at home, from where you usually call. Motu sets how easily it wakes to match. No recording is kept.</p><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="tcname" placeholder="Name" aria-label="Name"><button type="button" class="primary" id="tcgo">Start</button></div><div class="msg" id="tcmsg"></div><div id="tclist"></div>');
     if ($('tcgo')) { $('tcgo').onclick = teachRun; } voicesRender(); voicesApply();
     setCard('voice', 'vcrow', '<h2>Names to recognise</h2><p class="small muted">People, pets and favourite singers, separated by commas. Helps Motu spell them correctly.</p><div class="row" style="gap:8px;margin-top:10px"><input type="text" id="vcin" aria-label="Names"><button type="button" id="vcsave">Save</button></div><div class="msg" id="vcmsg"></div>');
     var vocab = load('hub.vocab', { t: '' }).t || '';

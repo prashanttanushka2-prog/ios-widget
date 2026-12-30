@@ -111,6 +111,7 @@ public class MainActivity extends Activity {
                     }
                 }).build();
         initErrLog(); runInit = true;
+        new Thread(new Runnable() { public void run() { try { Thread.sleep(1500); } catch (InterruptedException e) { } loadNet(); } }).start();
         web = new WebView(this);
         root = new android.widget.FrameLayout(this);
         root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
@@ -612,8 +613,8 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() { public void run() {
             cloudTh = Thread.currentThread(); android.media.AudioRecord ar = null; String out = "{\"err\":\"Could not use the microphone.\"}";
             try {
-                if (spotBad) { throw new RuntimeException("engine"); }
-                if (teacher == null) { teacher = new WakeSpotter.Teacher(getAssets()); }
+                loadNet(); if (net == null && spotBad) { throw new RuntimeException("engine"); }
+                if (net == null && teacher == null) { teacher = new WakeSpotter.Teacher(getAssets()); }
                 waitMic();
                 int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
                 ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 32000));
@@ -623,8 +624,10 @@ public class MainActivity extends Activity {
                 for (int i = 0; i < 28 && gen == cloudGen; i++) { short[] c = readChunk(ar); if (c != null) { clip.add(c); } }
                 ar.stop(); ar.release(); ar = null; micBusy = false;
                 if (gen != cloudGen) { return; }
+                if (net != null) { out = new JSONObject().put("text", "").put("tokens", "").put("score", net.clip(clip)).toString(); }
+                else {
                 String[] r = teacher.hear(pcmFloats(clip));
-                out = new JSONObject().put("text", r[0]).put("tokens", r[1]).toString();
+                out = new JSONObject().put("text", r[0]).put("tokens", r[1]).toString(); }
             } catch (Throwable e) { if (spotBad) { out = "{\"err\":\"The on-device wake word is not running on this device.\"}"; } }
             try { if (ar != null) { ar.release(); } } catch (Exception e) { }
             micBusy = false; cloudRun = false;
@@ -689,6 +692,46 @@ public class MainActivity extends Activity {
         js("window.__motuHttp&&window.__motuHttp(" + JSONObject.quote(id) + "," + st + "," + JSONObject.quote(text) + ");");
     }
 
+    /* ===== the detector trained for "Hi Motu" ===== */
+    private WakeNet net = null;
+    private boolean netBad = false;
+    private volatile float taught = 0; /* how strongly this family's own calls score; 0 = not taught */
+    /** A native crash cannot be caught, so after two unfinished starts the older listener is used until the next update. */
+    private synchronized void loadNet() {
+        if (net != null || netBad) { return; }
+        android.content.SharedPreferences sp = getSharedPreferences("motu_net", MODE_PRIVATE); String ver = "t" + versionCode(); int tries = sp.getInt(ver, 0);
+        if (tries >= 2) { netBad = true; logErr("The trained wake word is off after failed starts"); return; }
+        sp.edit().clear().putInt(ver, tries + 1).commit();
+        try {
+            WakeNet n = new WakeNet(getAssets()); long t0 = System.nanoTime(); float[] r = n.selfTest(getAssets()); long ms = (System.nanoTime() - t0) / 1000000;
+            android.util.Log.i("MotuWake", "self-test yes=" + r[0] + " no=" + r[1] + " ms=" + ms);
+            if (r[0] > 0.8f && r[1] < 0.3f) { net = n; } else { netBad = true; n.close(); logErr("The trained wake word gave wrong results: " + r[0] + ", " + r[1]); }
+        } catch (Throwable t) { netBad = true; android.util.Log.e("MotuWake", "could not start", t); logErr("The trained wake word could not start: " + t); }
+        sp.edit().clear().commit();
+    }
+    private void loadSpotter() throws Exception {
+        if (spotter != null) { return; }
+        /* same guard for the older listener */
+        android.content.SharedPreferences sp = getSharedPreferences("motu_wake", MODE_PRIVATE);
+        String ver = "t" + getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        int tries = sp.getInt(ver, 0);
+        if (tries >= 2) { spotBad = true; wakeLog("engine", "On-device wake word is off after a failed start"); throw new RuntimeException("spotter"); }
+        sp.edit().clear().putInt(ver, tries + 1).commit();
+        try { WakeSpotter ws = new WakeSpotter(getAssets()); ws.feed(new float[16000]); ws.confirm(new float[16000]); spotter = ws; sp.edit().clear().commit(); }
+        catch (Throwable t) { spotBad = true; sp.edit().clear().commit(); wakeLog("engine", "On-device wake word could not start: " + t); throw new RuntimeException("spotter"); }
+    }
+    private float ask() { float b = "easy".equals(wakeMode) ? 0.15f : "strict".equals(wakeMode) ? 0.5f : 0.25f; return taught > 0 ? Math.max(0.1f, Math.min(b, taught * 0.7f)) : b; }
+    private float sure() { float b = "easy".equals(wakeMode) ? 0.75f : "strict".equals(wakeMode) ? 9f : 0.9f; return taught > 0 && b < 1 ? Math.max(0.7f, Math.min(b, taught)) : b; }
+    private float alone() { float b = "easy".equals(wakeMode) ? 0.5f : "strict".equals(wakeMode) ? 0.93f : 0.7f; return taught > 0 ? Math.max(0.45f, Math.min(b, taught * 0.9f)) : b; }
+    /** People pause before they call; a TV that keeps talking does not. */
+    private static boolean afterPause(java.util.List<short[]> ring) {
+        int n = ring.size(); if (n < 20) { return true; }
+        double loud = 0; double[] pre = new double[8]; int i = 0, k = 0;
+        for (short[] c : ring) { double r = rmsOf(c); if (i >= n - 14) { loud = Math.max(loud, r); } else if (i >= n - 22 && k < 8) { pre[k++] = r; } i++; }
+        if (k == 0) { return true; } double[] p = java.util.Arrays.copyOf(pre, k); java.util.Arrays.sort(p); return p[k / 2] < loud * 0.25;
+    }
+    private static String pct(float p) { return Math.round(p * 100) + "% sure"; }
+
     private void spotWake() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { listen(); return; }
         cloudRun = true;
@@ -700,17 +743,8 @@ public class MainActivity extends Activity {
             try {
                 waitMic();
                 if (gen != cloudGen) { micBusy = false; return; }
-                if (spotter == null) {
-                    /* a native crash cannot be caught, so after two unfinished starts fall back to the old listener */
-                    android.content.SharedPreferences sp = getSharedPreferences("motu_wake", MODE_PRIVATE);
-                    String ver = "t" + getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
-                    int tries = sp.getInt(ver, 0);
-                    if (tries >= 2) { spotBad = true; wakeLog("engine", "On-device wake word is off after a failed start"); throw new RuntimeException("spotter"); }
-                    sp.edit().clear().putInt(ver, tries + 1).commit();
-                    try { WakeSpotter ws = new WakeSpotter(getAssets()); ws.feed(new float[16000]); ws.confirm(new float[16000]); spotter = ws; sp.edit().clear().commit(); }
-                    catch (Throwable t) { spotBad = true; sp.edit().clear().commit(); wakeLog("engine", "On-device wake word could not start: " + t); throw new RuntimeException("spotter"); }
-                }
-                spotter.setWords(famWords); spotter.reset();
+                loadNet();
+                if (net == null) { loadSpotter(); spotter.setWords(famWords); spotter.reset(); } else { net.reset(); }
                 int min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT);
                 /* 8 s buffer: nothing the person says is lost while a clip is being checked */
                 ar = new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 256000));
@@ -725,37 +759,45 @@ public class MainActivity extends Activity {
                     bad = 0;
                     long now = System.currentTimeMillis();
                     if (wakeMuted || now < wakeMuteUntil) { wasMuted = true; continue; }
-                    if (wasMuted) { wasMuted = false; ring.clear(); spotter.reset(); }
+                    if (wasMuted) { wasMuted = false; ring.clear(); earReset(); }
                     double r = rmsOf(c); ambient = ambient <= 0 ? r : (r < ambient ? ambient * 0.9 + r * 0.1 : ambient * 0.985 + r * 0.015);
                     ring.add(c); if (ring.size() > 28) { ring.removeFirst(); }
-                    String hit = spotter.feed(pcmFloats(java.util.Collections.singletonList(c)));
+                    String hit = ""; float pk = 0;
+                    if (net != null) { pk = net.feed(c); if (pk > ask()) { hit = "HI_MOTU"; } } else { hit = spotter.feed(pcmFloats(java.util.Collections.singletonList(c))); }
                     if (hit.length() == 0 || now < coolUntil) { continue; }
                     coolUntil = now + 1500;
                     java.util.LinkedList<short[]> after = new java.util.LinkedList<short[]>();
-                    for (int i = 0; i < 3 && cloudRun && gen == cloudGen; i++) { short[] d = readChunk(ar); if (d != null) { ring.add(d); after.add(d); } }
+                    for (int i = 0; i < 3 && cloudRun && gen == cloudGen && !(net != null && pk > sure() && afterPause(ring)); i++) { short[] d = readChunk(ar); if (d != null) { ring.add(d); after.add(d); if (net != null) { pk = Math.max(pk, net.feed(d)); } } }
                     if (!cloudRun || !running || gen != cloudGen) { break; }
-                    /* Nothing wakes Motu on one opinion: the speech service must have heard the call too. TV talk passes the first check often. */
-                    float[] clip = pcmFloats(ring); boolean ear = spotter.confirm(clip), ok; String how, t = null;
-                    if (mayVerify(ear)) {
-                        t = cloudTranscribe(wavOf(SpeechGate.louder(pcmBytes(ring))), "A quiet conversation at home.", 4000, true);
-                        if (t == null) { checkFailed(); } else { checkFails = 0; }
-                    }
-                    if (t != null) {
-                        ok = WakeSpotter.called(t, ear) || ("easy".equals(wakeMode) && WakeSpotter.soundsLikeMotu(t));
-                        if ("strict".equals(wakeMode)) { ok = ok && ear; }
-                        how = ok ? "checked" : (t.length() > 0 ? t : "no clear words");
-                    } else {
-                        ok = ear && ("easy".equals(wakeMode) || spotter.confirmAlone(clip, "strict".equals(wakeMode))); how = ok ? "clear" : "not clear enough. Second check skipped: " + checkWhy;
+                    boolean ok, ear; String how, t = null; float[] clip = null;
+                    if (net != null && pk > sure() && afterPause(ring)) { ok = true; how = pct(pk); }
+                    else {
+                        /* not certain, or in the middle of other talk: the speech service gets a say */
+                        if (net != null) { ear = pk > 0.5f; } else { clip = pcmFloats(ring); ear = spotter.confirm(clip); }
+                        if (mayVerify(ear)) {
+                            t = cloudTranscribe(wavOf(SpeechGate.louder(pcmBytes(ring))), "A quiet conversation at home.", 4000, true);
+                            if (t == null) { checkFailed(); } else { checkFails = 0; }
+                        }
+                        if (net != null) {
+                            ok = t != null ? WakeSpotter.agreed(t, pk, "easy".equals(wakeMode)) : pk > alone();
+                            how = ok ? pct(pk) + (t != null ? ", checked" : "") : (t == null ? "only " + pct(pk) + ". Second check skipped: " + checkWhy : (t.length() > 0 ? t : "no clear words") + " (" + pct(pk) + ")");
+                        } else if (t != null) {
+                            ok = WakeSpotter.called(t, ear) || ("easy".equals(wakeMode) && WakeSpotter.soundsLikeMotu(t));
+                            if ("strict".equals(wakeMode)) { ok = ok && ear; }
+                            how = ok ? "checked" : (t.length() > 0 ? t : "no clear words");
+                        } else {
+                            ok = ear && ("easy".equals(wakeMode) || spotter.confirmAlone(clip, "strict".equals(wakeMode))); how = ok ? "clear" : "not clear enough. Second check skipped: " + checkWhy;
+                        }
                     }
                     if (!cloudRun || !running || gen != cloudGen) { break; }
                     if (wakeMuted) { continue; }
-                    if (!ok) { wakeLog("ignored", how); ring.clear(); spotter.reset(); continue; }
+                    if (!ok) { wakeLog("ignored", how); ring.clear(); earReset(); continue; }
                     wakeLog("woke", how);
                     js("window.__motuWakeHit&&window.__motuWakeHit();");
                     String cmd = cloudKey.length() > 0 && !cloudNoNet() ? sameBreath(ar, after, gen) : "";
                     if (!cloudRun || !running || gen != cloudGen) { break; }
                     emitText(WakeSpotter.greeting(hit) + (cmd.length() > 0 ? " " + cmd : ""), true);
-                    ring.clear(); spotter.reset(); coolUntil = System.currentTimeMillis() + 1500;
+                    ring.clear(); earReset(); coolUntil = System.currentTimeMillis() + 1500;
                 }
             } catch (Throwable e) { fail = true; }
             try { if (ar != null) { try { ar.stop(); } catch (Exception e3) { } ar.release(); } } catch (Exception e2) { }
@@ -763,6 +805,8 @@ public class MainActivity extends Activity {
             if (fail && gen == cloudGen) { cloudRun = false; h.postDelayed(new Runnable() { public void run() { if (running) { startWakeEngine(); } } }, 1500); }
         } }).start();
     }
+
+    private void earReset() { if (net != null) { net.reset(); } else if (spotter != null) { spotter.reset(); } }
 
     /** "Hi Motu play some ghazals" in one go: if the person keeps talking, take that as the command. */
     private String sameBreath(android.media.AudioRecord ar, java.util.List<short[]> after, int gen) {
@@ -1672,7 +1716,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void wakeMute(boolean on) { wakeMuted = on; if (!on) { wakeMuteUntil = System.currentTimeMillis() + 500; } }
         @JavascriptInterface
-        public String wakeEngine() { return pvMgr != null ? "picovoice" : (spotBad ? "fallback" : "device"); }
+        public String wakeEngine() { return pvMgr != null ? "picovoice" : (net != null ? "trained" : spotBad ? "fallback" : "device"); }
+        @JavascriptInterface
+        public void wakeTaught(float v) { taught = v > 0 && v <= 1 ? v : 0; }
         @JavascriptInterface
         public void wakeWords(String lines) { famWords = lines == null ? "" : lines; }
         @JavascriptInterface

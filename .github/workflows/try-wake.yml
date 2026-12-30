@@ -1,0 +1,36 @@
+# Installs the published Motu on an emulator, starts it, and checks that the wake word detector really works there.
+name: Try the wake word
+on:
+  workflow_run:
+    workflows: ['Build Motu APK']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  try:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          script: bash android/try-wake.sh
+      - name: Keep the result
+        if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: phone
+          name: Motu for phone APK
+          make_latest: false
+          files: wake-check.txt
