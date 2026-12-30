@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs Motu for phone on an emulator and uses it like a person would, at both of the Fold's sizes.
-mkdir -p shots; A="adb shell"; P=com.prashant.motuphone; shot() { adb exec-out screencap -p > "shots/$1.png"; }
+mkdir -p shots; trap 'zip -qr shots.zip shots' EXIT; A="adb shell"; P=com.prashant.motuphone; shot() { adb exec-out screencap -p > "shots/$1.png"; }
 tap() { for k in 1 2 3; do $A uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb pull /sdcard/u.xml u.xml > /dev/null 2>&1; b=$(python3 -c "
 import re,sys
 s=open('u.xml').read()
@@ -27,4 +27,4 @@ $A pm query-activities --brief -a android.intent.action.ASSIST | tee shots/assis
 $A dumpsys meminfo $P | grep "TOTAL" | head -2 | tee shots/memory.txt
 adb logcat -d | grep -E "AndroidRuntime.*(FATAL|$P)|chromium.*(Uncaught|ERROR:CONSOLE)" | head -30 | tee shots/crash.txt
 BAD=; grep -q "$P" shots/crash.txt && { echo "The app crashed"; BAD=1; }; grep -q Uncaught shots/crash.txt && { echo "The page had an error"; BAD=1; }; grep -qi oven shots/reminder.txt || { echo "The reminder did not ring"; BAD=1; }
-zip -qr shots.zip shots; [ -z "$BAD" ]
+[ -z "$BAD" ]

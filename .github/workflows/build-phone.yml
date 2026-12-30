@@ -43,7 +43,15 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: false
-          script: bash phone/try.sh
+          script: bash -c 'set -o pipefail; mkdir -p shots; bash phone/try.sh 2>&1 | tee shots/log.txt'
+      - name: Keep the screenshots, also when the try-out fails
+        if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: phone
+          name: Motu for phone APK
+          make_latest: false
+          files: shots.zip
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
@@ -51,6 +59,4 @@ jobs:
           name: Motu for phone APK
           make_latest: false
           body: Build ${{ github.run_number }}
-          files: |
-            MotuPhone.apk
-            shots.zip
+          files: MotuPhone.apk
