@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
     }
     private int top, bottom;
     private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
-    private void insets() { float d = getResources().getDisplayMetrics().density; js("document.documentElement.style.setProperty('--top','" + Math.round(top / d) + "px');document.documentElement.style.setProperty('--bot','" + Math.round(bottom / d) + "px')"); }
+    private void insets() { if (!ready) { return; } float d = getResources().getDisplayMetrics().density; js("document.documentElement.style.setProperty('--top','" + Math.round(top / d) + "px');document.documentElement.style.setProperty('--bot','" + Math.round(bottom / d) + "px')"); }
 
     /** how Motu was started: the side key, a shared link, or a reminder */
     private void opened(Intent i) {
