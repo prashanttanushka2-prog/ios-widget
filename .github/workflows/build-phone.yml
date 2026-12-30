@@ -1,0 +1,56 @@
+# Motu for phone. Separate app, separate release.
+name: Build Motu for phone APK
+on:
+  push:
+    branches: [main]
+    paths: ['phone/**', '.github/workflows/build-phone.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Check that spoken commands are understood
+        run: node phone/web/parse.test.js && python3 phone/build.py && git diff --exit-code phone/app/src/main/assets/index.html
+      - name: Restore signing key
+        env:
+          KS: ${{ secrets.MOTU_KEYSTORE_B64 }}
+        run: if [ -n "$KS" ]; then echo "$KS" | base64 -d > phone/motu.jks; fi
+      - name: Build APK
+        working-directory: phone
+        env:
+          MOTU_KS_PASS: ${{ secrets.MOTU_KS_PASS }}
+        run: |
+          gradle --no-daemon assembleRelease -PbuildNum=${{ github.run_number }}
+          rm -f motu.jks
+          cp app/build/outputs/apk/release/app-release.apk ../MotuPhone.apk
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try it on an emulator, closed and open
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: false
+          script: bash phone/try.sh
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: phone
+          name: Motu for phone APK
+          make_latest: false
+          body: Build ${{ github.run_number }}
+          files: |
+            MotuPhone.apk
+            shots.zip

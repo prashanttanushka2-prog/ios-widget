@@ -3,7 +3,7 @@ name: Build Motu Board APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['fold/**', '.github/workflows/**']
+    paths-ignore: ['fold/**', 'phone/**', '.github/workflows/**']
   workflow_dispatch:
 permissions:
   contents: write

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the Portal speaks plain http on the home network; Net.java refuses plain http to anything that is not a private address -->
+<network-security-config><base-config cleartextTrafficPermitted="true" /></network-security-config>
