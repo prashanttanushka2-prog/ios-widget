@@ -19,7 +19,7 @@ $A am start -W -n $P/.MainActivity; sleep 8; shot home; $A input swipe 540 1700 
 tap "^Day$"; sleep 2; $A input tap 350 440; sleep 3; $A input text "check%sthe%soven%sin%s1%sminute"; sleep 6; shot typing; $A input keyevent ENTER; sleep 3; shot day
 $A input keyevent HOME; sleep 2; $A am kill $P; sleep 75; $A dumpsys notification --noredact | grep -i "check the oven" | head -3 | tee shots/reminder.txt; $A cmd statusbar expand-notifications; sleep 3; shot reminder; $A cmd statusbar collapse; sleep 1
 $A am start -W -a android.intent.action.ASSIST -n $P/.MainActivity; sleep 5; shot talk; tap "Type instead"; sleep 2; $A input text "add%smilk%sand%srice%sand%sremind%sme%stomorrow%sat%s5%sto%scall%smom"; sleep 8; $A input keyevent ENTER; sleep 5; shot answer
-$A input keyevent BACK; sleep 1; $A input keyevent BACK; sleep 2; tap "^Lists$"; sleep 3; shot lists; tap "^More$"; sleep 2; tap "^Links"; sleep 3; shot links; tap "^Edit$"; sleep 2; shot edit
+$A input keyevent BACK; sleep 1; $A input keyevent BACK; sleep 2; tap "^Lists$"; sleep 3; shot lists; tap "^More$"; sleep 2; tap "^Links"; sleep 3; shot links; tap "^Edit$"; sleep 2; $A input tap 540 610; sleep 3; $A input text "Kids%sschool"; sleep 4; shot edit; $A input keyevent BACK; sleep 1
 $A am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://example.com/recipe" -n $P/.MainActivity; sleep 3; shot shared
 $A wm size 2256x2504; sleep 6; $A am start -W -n $P/.MainActivity; sleep 3; tap "^Home$"; sleep 4; shot open_home; tap "^More$"; sleep 2; tap "^Settings"; sleep 3; shot open_settings
 $A wm size 1080x2520; sleep 6; tap "^Home$"; sleep 3; shot home_again

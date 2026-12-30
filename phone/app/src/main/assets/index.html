@@ -396,7 +396,7 @@ document.addEventListener('click', function (e) { var b = e.target.closest('[dat
 document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') { return; } var f = { tin: 'tsend', lin: 'ladd', qin: 'qadd', pin1: 'psay', ppn: 'pcon', ppw: 'pcopy', ku: 'kadd' }[e.target.id]; if (f) { e.preventDefault(); A[f](); } });
 window.__back = function () { if (shut()) { return true; } if (editing) { editing = false; draw(true); return true; } if (/links|portal|set/.test(page)) { show('more'); return true; } if (page !== 'home') { show('home'); return true; } return false; };
 window.__shared = function (t) { var m = /https?:\/\/\S+/.exec(t); shut(); show('portal'); if (!C.ip) { toast('Connect the Portal first, then share again.'); return; } if ($('pin1')) { $('pin1').value = m ? m[0] : t.slice(0, 200); toast('Choose what the Portal should do with it.'); } };
-$('home').addEventListener('scroll', slide, { passive: true }); window.addEventListener('resize', function () { draw(true); slide(); });
+$('home').addEventListener('scroll', slide, { passive: true }); window.addEventListener('resize', function () { draw(); slide(); });
 
 /* ---- keeping things current, only while Motu is on screen ---- */
 var fT = 0; function fresh(force) { days(); try { var s = N.playing(); song = s ? JSON.parse(s) : null; } catch (e) { song = null; } draw(); if (force || now() - fT > 60000) { fT = now(); where(function () { weather(); travel(force); }); cricket(false); } sync(); }
