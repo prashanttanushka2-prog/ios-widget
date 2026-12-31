@@ -10195,7 +10195,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   })();
 
   /* ======================= phase 89: a song every day ======================= */
-  var daily = load('hub.daily', { a: [] }).a || [], dyPick = null, dyRetry = 0;
+  var daily = load('hub.daily', { a: [] }).a || [], dyPick = null, dyEdit = 0, dyRetry = 0;
   var DY_DAYS = [['0123456', 'Every day'], ['12345', 'Weekdays'], ['06', 'Weekends'], ['0', 'Sundays'], ['1', 'Mondays'], ['2', 'Tuesdays'], ['3', 'Wednesdays'], ['4', 'Thursdays'], ['5', 'Fridays'], ['6', 'Saturdays']];
   function dyDays(v) { var i; for (i = 0; i < DY_DAYS.length; i++) { if (DY_DAYS[i][0] === v) { return DY_DAYS[i][1]; } } var n = []; for (i = 0; i < v.length; i++) { n.push(DAYS_LONG[+v.charAt(i)].slice(0, 3)); } return n.join(', '); }
   function dyAt(x, d) { var p = x.t.split(':'); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]).getTime(); }
@@ -10223,8 +10223,8 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   function dyAdd(x) { var n = new Date(); x.id = n.getTime(); x.on = true; if (dyAt(x, n) <= n.getTime()) { x.last = ymd(n); } daily = daily.filter(function (y) { return !(y.t === x.t && y.d === x.d); }); daily.push(x); daily.sort(function (a, b) { return a.t < b.t ? -1 : 1; }); dySave(); }
   function dyRender() {
     var b = $('dylist'), i, x, h = ''; if (!b) { return; }
-    for (i = 0; i < daily.length; i++) { x = daily[i]; h += '<div class="srow" data-dy="' + i + '"><div class="t"><b>' + time12(x.t) + '</b>  ' + escT(dyName(x)) + '<div class="small muted">' + dyDays(x.d) + (x.v ? ', volume ' + x.v + '%' : '') + '</div></div><button type="button" data-k="on" style="margin-right:6px" class="' + (x.on === false ? 'ghost' : 'primary') + '" aria-pressed="' + (x.on !== false) + '">' + (x.on === false ? 'Off' : 'On') + '</button><button type="button" data-k="play" style="margin-right:6px">Play now</button><button type="button" class="ghost" data-k="rm" aria-label="Remove ' + escT(x.n) + '">\u2715</button></div>'; }
-    b.innerHTML = h || '<div class="small muted" style="padding:6px 0">Nothing yet. Find a song below, choose the time, then save.</div>';
+    for (i = 0; i < daily.length; i++) { x = daily[i]; h += '<div class="srow" data-dy="' + i + '"><div class="t"><b>' + time12(x.t) + '</b>  ' + escT(dyName(x)) + '<div class="small muted">' + dyDays(x.d) + (x.v ? ', volume ' + x.v + '%' : '') + '</div></div><button type="button" data-k="on" style="margin-right:6px" class="' + (x.on === false ? 'ghost' : 'primary') + '" aria-pressed="' + (x.on !== false) + '">' + (x.on === false ? 'Off' : 'On') + '</button><button type="button" data-k="ed" style="margin-right:6px">Change</button><button type="button" data-k="play" style="margin-right:6px">Play now</button><button type="button" class="ghost" data-k="rm" aria-label="Remove ' + escT(x.n) + '">\u2715</button></div>'; }
+    b.innerHTML = h || '<div class="small muted" style="padding:6px 0">Nothing yet. Find a song below, choose the time, then tap Save.</div>';
   }
   function dyShow(l) { /* l: [{n, a, u}] */
     var b = $('dyres'), i; b.innerHTML = ''; for (i = 0; i < l.length && i < 6; i++) { (function (x) { var r = document.createElement('div'), t = document.createElement('div'), c = document.createElement('button'); r.className = 'srow'; t.className = 't'; t.textContent = x.n + (x.a ? ' \u00B7 ' + x.a : ''); c.type = 'button'; c.textContent = 'Choose'; c.onclick = function () { dyPick = x; b.innerHTML = ''; $('dyq').value = dyName(x); say('dymsg', 'Now check the time and tap Save.', 'ok'); }; r.appendChild(t); r.appendChild(c); b.appendChild(r); })(l[i]); }
@@ -10255,21 +10255,25 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     return true;
   }
   (function () {
-    var p = $('p-music'), c, o = '', i; if (!p) { return; } for (i = 0; i < DY_DAYS.length; i++) { o += '<option value="' + DY_DAYS[i][0] + '">' + DY_DAYS[i][1] + '</option>'; }
+    var p = $('p-music'), c, o = '', i, hh = '', mm = ''; if (!p) { return; } for (i = 1; i <= 12; i++) { hh += '<option value="' + i + '">' + i + '</option>'; } for (i = 0; i < 60; i++) { mm += '<option value="' + i + '">:' + pad(i) + '</option>'; }
+     for (i = 0; i < DY_DAYS.length; i++) { o += '<option value="' + DY_DAYS[i][0] + '">' + DY_DAYS[i][1] + '</option>'; }
     c = document.createElement('section'); c.className = 'card'; c.id = 'dycard'; c.setAttribute('aria-label', 'A song every day');
     c.innerHTML = '<h2>A song every day</h2><div id="dylist"></div><div class="row" style="margin-top:10px"><input id="dyq" type="text" class="grow" style="margin-right:8px" placeholder="Song name or Spotify link" aria-label="Song name or Spotify link" autocapitalize="off" autocorrect="off"><button type="button" id="dyfind">Find</button></div><div id="dyres"></div>' +
-      '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input id="dyt" type="time" value="17:00" style="width:140px" aria-label="Time"><select id="dyd" style="width:auto;min-width:130px" aria-label="Days">' + o + '</select><select id="dyv" style="width:auto;min-width:150px" aria-label="Volume"><option value="0">Keep the volume</option><option value="20">Volume 20%</option><option value="35">Volume 35%</option><option value="50">Volume 50%</option><option value="70">Volume 70%</option></select><button type="button" id="dysave" class="primary">Save</button></div><div class="msg" id="dymsg"></div>' +
+      '<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><span>Play at</span><select id="dyh" style="width:auto;min-width:76px" aria-label="Hour">' + hh + '</select><select id="dym" style="width:auto;min-width:80px" aria-label="Minutes">' + mm + '</select><select id="dyap" style="width:auto;min-width:80px" aria-label="AM or PM"><option value="am">AM</option><option value="pm">PM</option></select></div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select id="dyd" style="width:auto;min-width:130px" aria-label="Days">' + o + '</select><select id="dyv" style="width:auto;min-width:150px" aria-label="Volume"><option value="0">Keep the volume</option><option value="20">Volume 20%</option><option value="35">Volume 35%</option><option value="50">Volume 50%</option><option value="70">Volume 70%</option></select><button type="button" id="dysave" class="primary">Save</button><button type="button" id="dyno" class="ghost" style="display:none">Cancel</button></div><div class="msg" id="dymsg"></div>' +
       '<p class="small muted">Plays the full song in Spotify. You can also say \u201CPlay Tum Hi Ho every day at 5 PM\u201D or \u201Ccancel the daily song\u201D. It waits if you are in a call.</p>';
     p.insertBefore(c, p.firstChild);
+    function setT(t) { var q = t.split(':'), h = +q[0]; $('dyh').value = String(h % 12 || 12); $('dym').value = String(+q[1]); $('dyap').value = h >= 12 ? 'pm' : 'am'; }
+    function done() { dyEdit = 0; dyPick = null; $('dyq').value = ''; $('dyres').innerHTML = ''; $('dysave').textContent = 'Save'; $('dyno').style.display = 'none'; }
+    setT('17:00'); $('dyno').onclick = function () { done(); say('dymsg', 'Nothing was changed.', ''); };
     $('dyfind').onclick = function () { var q = trim($('dyq').value); if (!q) { return; } dyPick = null; $('dyq').blur(); say('dymsg', 'Searching...', ''); dyFind(q, function (l, bad) { say('dymsg', l.length ? 'Tap Choose on the right one.' : bad || 'No songs found. Try another name.', l.length ? '' : true); dyShow(l); }); };
     $('dyq').onkeydown = function (e) { if (e.keyCode === 13) { $('dyfind').onclick(); } }; $('dyq').oninput = function () { dyPick = null; };
     $('dysave').onclick = function () {
-      if (!dyPick) { say('dymsg', trim($('dyq').value) ? 'Tap Find, then Choose the song.' : 'Type a song first.', true); return; } if (!$('dyt').value) { say('dymsg', 'Choose a time.', true); return; }
-      var x = { n: dyPick.n, a: dyPick.a, u: dyPick.u, t: $('dyt').value.slice(0, 5), d: $('dyd').value, v: +$('dyv').value }; dyAdd(x); dyPick = null; $('dyq').value = ''; $('dyres').innerHTML = ''; say('dymsg', 'Saved. ' + dyName(x) + ' plays ' + dyDays(x.d).toLowerCase() + ' at ' + time12(x.t) + '.', 'ok');
+      if (!dyPick) { say('dymsg', trim($('dyq').value) ? 'Tap Find, then Choose the song.' : 'Type a song first.', true); return; }
+      var x = { n: dyPick.n, a: dyPick.a, u: dyPick.u, t: clock12to24($('dyh').value, $('dym').value, $('dyap').value), d: $('dyd').value, v: +$('dyv').value }; if (dyEdit) { daily = daily.filter(function (y) { return y.id !== dyEdit; }); } dyAdd(x); done(); say('dymsg', 'Saved. ' + dyName(x) + ' plays ' + dyDays(x.d).toLowerCase() + ' at ' + time12(x.t) + '.', 'ok');
     };
     $('dylist').onclick = function (e) {
       var n = e.target, k = n.getAttribute('data-k'), w = n; if (!k) { return; } while (w && !w.getAttribute('data-dy')) { w = w.parentNode; } var x = daily[+w.getAttribute('data-dy')];
-      if (k === 'on') { x.on = x.on === false; var d = new Date(); if (x.on && dyAt(x, d) <= d.getTime()) { x.last = ymd(d); } dySave(); } else if (k === 'play') { dyPlay(x); } else if (k === 'rm') { daily.splice(daily.indexOf(x), 1); dySave(); }
+      if (k === 'on') { x.on = x.on === false; var d = new Date(); if (x.on && dyAt(x, d) <= d.getTime()) { x.last = ymd(d); } dySave(); } else if (k === 'ed') { dyEdit = x.id || (x.id = new Date().getTime()); dyPick = { n: x.n, a: x.a, u: x.u }; $('dyq').value = dyName(x); setT(x.t); $('dyd').value = x.d; $('dyv').value = String(x.v || 0); $('dysave').textContent = 'Save changes'; $('dyno').style.display = ''; say('dymsg', 'Change the time, days or volume, then tap Save changes.', ''); } else if (k === 'play') { dyPlay(x); } else if (k === 'rm') { if (dyEdit === x.id) { done(); } daily.splice(daily.indexOf(x), 1); dySave(); }
     };
     dyRender(); window.setTimeout(dyNext, 4000);
   })();
