@@ -3268,7 +3268,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     $('stage').setAttribute('data-sleep', night ? '1' : '0');
     if (night !== sleeping) { sleeping = night; setBot(botState); }
     renderGlance();
-    checkSched(d);
+    checkSched(d); if (window.__motuDaily) { window.__motuDaily(d); }
     ssTick(d);
     todTick(d);
     checkSoon(d);
@@ -3977,6 +3977,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     text = stripWake(text);
     if (mp.by && /\b(play|stop|pause|next|skip|radio|spotify|youtube|mute|silence|good night|sleep)\b/i.test(text)) { mp.by = ''; }
     if (sttTest) { sttTest = false; reply('I heard: ' + text + '. Smart listening works (' + sttName() + ').', false); say('voicemsg', 'Heard: ' + text, 'ok'); return; }
+    if (dailyCommand(text)) { lastTouch = new Date().getTime(); return; }
     text = fixTimes(text);
     if (/^(?:show|open)(?: me)?(?: the)? (?:commute|traffic)(?: map)?$|^(?:commute|traffic) map$/.test(normT(text)) && cm.key && !(rc.g && /traffic/.test(normT(text)))) { cmOpen(cmDir()); return; }
     if (phase23Command(text)) { lastTouch = new Date().getTime(); return; }
@@ -5562,7 +5563,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       spApi('GET', '/me/player', null, function (st, j) { reply(st === 200 && j && j.item ? j.item.name + ' by ' + (j.item.artists && j.item.artists[0] ? j.item.artists[0].name : 'unknown') + '.' : 'Nothing is playing on Spotify.', false); });
       return true;
     }
-    if (spot.tok && spLive && new Date().getTime() - spLive < 4 * 3600000) {
+    if (spLive && new Date().getTime() - spLive < 4 * 3600000) {
       if (/^(?:pause|pause (?:the )?(?:music|song|spotify)|stop (?:the )?(?:music|song)|stop spotify)$/.test(t)) { spTransport('pause'); reply('Paused.', false, true); return true; }
       if (/^(?:resume|resume (?:the )?(?:music|song)|continue|unpause)$/.test(t)) { spTransport('play'); reply('Resuming.', false, true); return true; }
       if (/^(?:next|skip|next song|next track|skip song|skip this song)$/.test(t)) { spTransport('next'); reply('Next.', false, true); return true; }
@@ -7031,12 +7032,14 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var cd = spot.cur;
     if (spot.tok && pp && pp.getAttribute('data-playing') === '1' && cd && cd.id && (PORTAL_RE.test(cd.name || '') || (spot.dev && cd.id === spot.dev))) {
       mp.by = 'spotify'; mp.at = now; mp.dev = cd.id;
-      spApi('PUT', '/me/player/pause?device_id=' + enc(cd.id), null, null);
+      spApi('PUT', '/me/player/pause?device_id=' + enc(cd.id), null, null); return;
     }
+    if (spAppAt && now - spAppAt < 4 * 3600000 && NATIVE && NATIVE.musicActive && NATIVE.musicActive()) { mp.by = 'app'; mp.at = now; NATIVE.mediaKey('pause'); }
   }
   function musicResume() {
     var by = mp.by; mp.by = '';
     if (by === 'radio' && radioOn && radioAu) { try { radioAu.play(); } catch (e) { } }
+    else if (by === 'app') { NATIVE.mediaKey('play'); }
     else if (by === 'spotify' && mp.dev) {
       var dv0 = mp.dev; mp.dev = '';
       /* resume only if it is still paused on the Portal; never start playback anywhere else */
@@ -7405,7 +7408,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     });
     inp.addEventListener('blur', function () { window.setTimeout(function () { box.style.display = 'none'; sgTile(inp, false); }, 250); });
   }
-  function pickSong(it) { if (it.uri && spot.tok) { spPlay({ type: 'track', id: it.id, uri: it.uri }, it.t); } else { spSearchPlay(it.t + ' ' + it.a, null); } }
+  function pickSong(it) { if (it.uri && spot.tok) { spPlay({ type: 'track', id: it.id, uri: it.uri }, it.t + (it.a ? ' by ' + it.a : '')); } else { spSearchPlay(it.t + ' ' + it.a, null); } }
   /* ---- swipe to complete or delete on reminders ---- */
   function dKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   var _up0 = upcoming;
@@ -9185,7 +9188,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     i = !rad && pl && spPg && spPg.dur; $('amp').style.display = i ? '' : 'none'; if (i) { ms = Math.min(spPg.dur, spPg.ms + (spPg.on && pl.on ? now - spPg.at : 0)); f = function (v) { v = Math.floor(v / 1000); return Math.floor(v / 60) + ':' + pad(v % 60); }; $('amp').children[0].textContent = f(ms); $('amp').children[2].textContent = f(spPg.dur); $('amp').querySelector('i').style.transform = 'scaleX(' + (ms / spPg.dur).toFixed(4) + ')'; }
     $('ap-music').style.setProperty('--tint', (pl && pl.art && $('nbm').style.getPropertyValue('--tint')) || 'transparent'); $('amv').querySelector('i').style.transform = 'scaleX(' + arcV.toFixed(3) + ')'; $('ams').style.visibility = spot.tok ? '' : 'hidden';
     if (spot.tok) { for (i = 0; i < spot.fav.length && i < 4; i++) { h += '<button type="button" data-a="fav:' + i + '" style="background:linear-gradient(135deg,' + G[i] + ')!important">' + escT(spot.fav[i].n) + '</button>'; } for (; i < 4; i++) { h += '<button type="button" data-a="sq:' + D[i] + '" style="background:linear-gradient(135deg,' + G[i] + ')!important">' + D[i] + '</button>'; } }
-    nbPut('amf', h ? '<div class="arow"><h3>Playlists</h3>' + aB('Edit favourites', 'o:spot', 'lnk') + '</div><div class="apl">' + h + '</div>' : '');
+    i = '<span style="display:flex;gap:26px">' + aB('Song every day', 'o:music', 'lnk') + aB('Speaker and account', 'o:spot', 'lnk') + aB('Edit favourites', 'o:spot', 'lnk') + '</span></div>'; nbPut('amf', '<div class="arow"><h3>' + (h ? 'Playlists' : 'Spotify') + '</h3>' + i + (h ? '<div class="apl">' + h + '</div>' : ''));
     for (i = 0, h = ''; i < RADIO_CATS.length && i < 4; i++) { h += aB(aI(AI.radio) + RADIO_CATS[i].n, 'rad:' + i); } nbPut('amr', '<h3>Radio</h3>' + h + aB('More', 'o:radio') + '<span></span>' + aB(aI(AI.tv) + 'YouTube and Netflix', 'o:apps'));
   }
 
@@ -10175,7 +10178,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
       });
     }
     function start() { if (!spot.tok) { draw([]); note('Spotify is not connected, so songs cannot be listed.', true); return; } var a = mine('').slice(0, 8); draw(a); note(a.length ? '' : 'Type a song, artist or playlist.'); }
-    function play(n) { var x = L[n]; if (!x) { return; } shut(); spPlay(x.it, x.t); }
+    function play(n) { var x = L[n]; if (!x) { return; } shut(); spPlay(x.it, x.it.type === 'track' && x.a ? x.t + ' by ' + x.a : x.t); }
     function go() { var q = trim(inp.value); if (!q) { inp.focus(); return; } window.clearTimeout(tm); if (!spot.tok) { shut(); spSearchPlay(q, null); return; } if (cur === q.toLowerCase() && L.length) { play(0); return; } find(q, function () { if (L.length) { play(0); } }); }
     spxOpen = function () { nbSrch = 0; o.className = 'on'; inp.value = ''; cur = ''; start(); touch(); inp.focus(); };
     inp.addEventListener('input', function () { var q = trim(inp.value); touch(); window.clearTimeout(tm); if (!spot.tok) { return; } if (q.length < 2) { seq++; cur = ''; start(); return; } tm = window.setTimeout(function () { find(q); }, 400); });
@@ -10189,6 +10192,86 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     var _oa = oAct; oAct = function (k) { if (k === 'srch') { spxOpen(); return; } _oa(k); };
     nbMusicGo = function () { spxOpen(); }; $('nbgo').onclick = nbMusicGo;
     var _aa = arcAct; arcAct = function (a, b, e) { if (a === 'msearch') { spxOpen(); return; } _aa(a, b, e); };
+  })();
+
+  /* ======================= phase 89: a song every day ======================= */
+  var daily = load('hub.daily', { a: [] }).a || [], dyPick = null, dyRetry = 0;
+  var DY_DAYS = [['0123456', 'Every day'], ['12345', 'Weekdays'], ['06', 'Weekends'], ['0', 'Sundays'], ['1', 'Mondays'], ['2', 'Tuesdays'], ['3', 'Wednesdays'], ['4', 'Thursdays'], ['5', 'Fridays'], ['6', 'Saturdays']];
+  function dyDays(v) { var i; for (i = 0; i < DY_DAYS.length; i++) { if (DY_DAYS[i][0] === v) { return DY_DAYS[i][1]; } } var n = []; for (i = 0; i < v.length; i++) { n.push(DAYS_LONG[+v.charAt(i)].slice(0, 3)); } return n.join(', '); }
+  function dyAt(x, d) { var p = x.t.split(':'); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]).getTime(); }
+  function dyNext() {
+    var now = new Date(), best = 0, i, k, d, at; for (i = 0; i < daily.length; i++) { if (daily[i].on === false) { continue; } for (k = 0; k < 8; k++) { d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k); if (daily[i].d.indexOf(String(d.getDay())) < 0) { continue; } at = dyAt(daily[i], d); if (at > now.getTime()) { if (!best || at < best) { best = at; } break; } } }
+    try { if (NATIVE && NATIVE.dailyAt) { NATIVE.dailyAt(String(best)); } } catch (e) { }
+  }
+  function dySave() { save('hub.daily', { a: daily }); dyNext(); dyRender(); }
+  function dyName(x) { return x.n + (x.a ? ' by ' + x.a : ''); }
+  function dyPlay(x) {
+    try { radioStop(); stopSched(); player.pause(); } catch (e) { } wakeSS(); spLive = 0;
+    if (x.v) { applyVolume(x.v); }
+    if (x.u) { spPlay(parseSpotLink(x.u), dyName(x)); } else if (spot.tok) { spSearchPlay(dyName(x).replace(/ by /, ' '), null); } else { spPlay({ type: 'track', id: '', uri: '' }, dyName(x)); }
+  }
+  /* due up to ten minutes late, in case Motu was busy, closed or in a call */
+  window.__motuDaily = function (d) {
+    d = d || new Date(); var i, x, at, key = ymd(d), now = d.getTime();
+    for (i = 0; i < daily.length; i++) {
+      x = daily[i]; if (x.on === false || x.last === key || x.d.indexOf(String(d.getDay())) < 0) { continue; }
+      at = dyAt(x, d); if (now < at || now > at + 600000) { continue; }
+      if (alarmRing || (NATIVE && NATIVE.inCall && NATIVE.inCall()) || now < dyRetry) { continue; }
+      x.last = key; dySave(); dyRetry = now + 40000; dyPlay(x); return;
+    }
+  };
+  function dyAdd(x) { var n = new Date(); x.id = n.getTime(); x.on = true; if (dyAt(x, n) <= n.getTime()) { x.last = ymd(n); } daily = daily.filter(function (y) { return !(y.t === x.t && y.d === x.d); }); daily.push(x); daily.sort(function (a, b) { return a.t < b.t ? -1 : 1; }); dySave(); }
+  function dyRender() {
+    var b = $('dylist'), i, x, h = ''; if (!b) { return; }
+    for (i = 0; i < daily.length; i++) { x = daily[i]; h += '<div class="srow" data-dy="' + i + '"><div class="t"><b>' + time12(x.t) + '</b>  ' + escT(dyName(x)) + '<div class="small muted">' + dyDays(x.d) + (x.v ? ', volume ' + x.v + '%' : '') + '</div></div><button type="button" data-k="on" style="margin-right:6px" class="' + (x.on === false ? 'ghost' : 'primary') + '" aria-pressed="' + (x.on !== false) + '">' + (x.on === false ? 'Off' : 'On') + '</button><button type="button" data-k="play" style="margin-right:6px">Play now</button><button type="button" class="ghost" data-k="rm" aria-label="Remove ' + escT(x.n) + '">\u2715</button></div>'; }
+    b.innerHTML = h || '<div class="small muted" style="padding:6px 0">Nothing yet. Find a song below, choose the time, then save.</div>';
+  }
+  function dyShow(l) { /* l: [{n, a, u}] */
+    var b = $('dyres'), i; b.innerHTML = ''; for (i = 0; i < l.length && i < 6; i++) { (function (x) { var r = document.createElement('div'), t = document.createElement('div'), c = document.createElement('button'); r.className = 'srow'; t.className = 't'; t.textContent = x.n + (x.a ? ' \u00B7 ' + x.a : ''); c.type = 'button'; c.textContent = 'Choose'; c.onclick = function () { dyPick = x; b.innerHTML = ''; $('dyq').value = dyName(x); say('dymsg', 'Now check the time and tap Save.', 'ok'); }; r.appendChild(t); r.appendChild(c); b.appendChild(r); })(l[i]); }
+  }
+  function dyFind(q, cb) { /* cb(list, problem) */
+    var lk = parseSpotLink(q);
+    if (lk) { httpReq('GET', 'https://open.spotify.com/oembed?url=' + enc('https://open.spotify.com/' + lk.type + '/' + lk.id), {}, '', function (st, t) { var j = null; try { j = JSON.parse(t); } catch (e) { } cb([{ n: st === 200 && j && j.title ? j.title : 'Spotify ' + lk.type, a: '', u: lk.uri }], ''); }); return; }
+    function shop() { httpReq('GET', 'https://itunes.apple.com/search?media=music&entity=song&country=IN&limit=6&term=' + enc(q), {}, '', function (st, t) { var j = null, o = [], i; try { j = JSON.parse(t); } catch (e) { } for (i = 0; j && j.results && i < j.results.length; i++) { o.push({ n: j.results[i].trackName, a: String(j.results[i].artistName || '').split(/,|&/)[0].replace(/\s+$/, ''), u: '' }); } cb(o, st === 200 ? '' : 'I could not reach the song search. Check the Wi-Fi.'); }); }
+    if (!spot.tok) { shop(); return; }
+    spApi('GET', '/search?type=track&limit=6&q=' + enc(q), null, function (st, j) { var o = [], i, l = st === 200 && j && j.tracks && j.tracks.items || []; for (i = 0; i < l.length; i++) { if (l[i]) { o.push({ n: l[i].name, a: l[i].artists && l[i].artists[0] ? l[i].artists[0].name : '', u: l[i].uri }); } } if (o.length) { cb(o, ''); } else { shop(); } });
+  }
+  function dyTime(t) { /* "5 pm", "5:30", "17:00", "5 in the evening"; a bare 1 to 6 means the afternoon */
+    var m = /(?:\bat |\baround |^)(\d{1,2})(?:[: ](\d{2}))?\s*(a ?m|p ?m)?\b/.exec(t) || /\b(\d{1,2})(?:[: ](\d{2}))?\s*(a ?m|p ?m)\b/.exec(t); if (!m) { return null; }
+    var ap = (m[3] || '').replace(' ', ''), h = +m[1]; if (!ap) { ap = /morning/.test(t) ? 'am' : /evening|afternoon|night/.test(t) || (h >= 1 && h <= 6) ? 'pm' : ''; }
+    var v = clock12to24(h, m[2], ap); return v ? { t: v, s: m[0] } : null;
+  }
+  function dailyCommand(raw) {
+    var t = String(raw).toLowerCase().replace(/([ap])\.\s?m\.?/g, '$1m').replace(/[.,!?]+(?=\s|$)/g, '').replace(/\s+/g, ' ').replace(/^ | $/g, ''), m, tm, q, d, i, D = 'sunday|monday|tuesday|wednesday|thursday|friday|saturday', re;
+    if (/^(?:cancel|stop|delete|remove|turn off) (?:the |my )?(?:daily|every ?day|(?:\d{1,2}(?::\d\d)? ?(?:am|pm)?)) (?:song|songs|music)$/.test(t)) { tm = dyTime(t.replace(/^\D+/, '')); m = daily.length; if (tm && /\d/.test(t)) { daily = daily.filter(function (x) { return x.t !== tm.t; }); } else { daily = []; } if (m === daily.length) { reply('There is no daily song to cancel.', false); return true; } dySave(); reply('Cancelled.', false); return true; }
+    if (/^(?:what is|what's|whats|show) (?:the |my )?daily songs?$/.test(t)) { reply(daily.length ? daily.map(function (x) { return dyName(x) + ', ' + dyDays(x.d).toLowerCase() + ' at ' + time12(x.t); }).join('. ') + '.' : 'No daily song is set.', false); return true; }
+    if (/\b(?:alarm|wake me|remind|reminder)\b/.test(t) || !/\b(?:play|put on)\b/.test(t)) { return false; }
+    re = new RegExp('\\b(?:every ?day|daily|(?:on |every )week ?days?|(?:on |every )week ?ends?|every (?:' + D + ')|on (?:' + D + ')s|every (?:morning|evening|night|afternoon))\\b'); m = re.exec(t); if (!m) { return false; }
+    tm = dyTime(t.replace(/\b(?:twenty|thirty)\b/g, function (w) { return w === 'twenty' ? '20' : '30'; }).replace(/\bat five\b/, 'at 5').replace(/\bat six\b/, 'at 6').replace(/\bat seven\b/, 'at 7').replace(/\bat eight\b/, 'at 8')); if (!tm) { reply('At what time? For example: play this song every day at 5 PM.', false); return true; }
+    d = '0123456'; if (/week ?day/.test(m[0])) { d = '12345'; } else if (/week ?end/.test(m[0])) { d = '06'; } else { for (i = 0; i < 7; i++) { if (m[0].indexOf(D.split('|')[i]) >= 0) { d = String(i); } } }
+    q = t.replace(m[0], ' ').replace(/\b(?:at|around) (?:\d{1,2}(?:[: ]\d{2})?|five|six|seven|eight)(?: ?[ap] ?m)?\b/, ' ').replace(/\b\d{1,2}(?:[: ]\d{2})? ?[ap] ?m\b/, ' ').replace(/\bin the (?:morning|evening|afternoon)\b|\bat night\b|\bo ?clock\b/g, ' ').replace(/\b(?:on|in|from) spotify\b/g, ' ').replace(/^.*?\b(?:play|put on)\b/, '').replace(/\s+/g, ' ').replace(/^ (?:the |a )?(?:song )?|\s+$/g, '');
+    if (!q || /^(?:this|this song|it|a song|music|some music)$/.test(q)) { reply('Which song? For example: play Tum Hi Ho every day at 5 PM.', false); return true; }
+    dyFind(q, function (l, bad) { if (!l.length) { reply(bad || 'I could not find ' + q + '.', true); return; } var x = l[0]; dyAdd({ n: x.n, a: x.a, u: x.u, t: tm.t, d: d, v: 0 }); reply('Done. ' + dyDays(d) + ' at ' + time12(tm.t) + ' I will play ' + dyName(x) + ' on Spotify.', false); });
+    return true;
+  }
+  (function () {
+    var p = $('p-music'), c, o = '', i; if (!p) { return; } for (i = 0; i < DY_DAYS.length; i++) { o += '<option value="' + DY_DAYS[i][0] + '">' + DY_DAYS[i][1] + '</option>'; }
+    c = document.createElement('section'); c.className = 'card'; c.id = 'dycard'; c.setAttribute('aria-label', 'A song every day');
+    c.innerHTML = '<h2>A song every day</h2><div id="dylist"></div><div class="row" style="margin-top:10px"><input id="dyq" type="text" class="grow" style="margin-right:8px" placeholder="Song name or Spotify link" aria-label="Song name or Spotify link" autocapitalize="off" autocorrect="off"><button type="button" id="dyfind">Find</button></div><div id="dyres"></div>' +
+      '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input id="dyt" type="time" value="17:00" style="width:140px" aria-label="Time"><select id="dyd" style="width:auto;min-width:130px" aria-label="Days">' + o + '</select><select id="dyv" style="width:auto;min-width:150px" aria-label="Volume"><option value="0">Keep the volume</option><option value="20">Volume 20%</option><option value="35">Volume 35%</option><option value="50">Volume 50%</option><option value="70">Volume 70%</option></select><button type="button" id="dysave" class="primary">Save</button></div><div class="msg" id="dymsg"></div>' +
+      '<p class="small muted">Plays the full song in Spotify. You can also say \u201CPlay Tum Hi Ho every day at 5 PM\u201D or \u201Ccancel the daily song\u201D. It waits if you are in a call.</p>';
+    p.insertBefore(c, p.firstChild);
+    $('dyfind').onclick = function () { var q = trim($('dyq').value); if (!q) { return; } dyPick = null; $('dyq').blur(); say('dymsg', 'Searching...', ''); dyFind(q, function (l, bad) { say('dymsg', l.length ? 'Tap Choose on the right one.' : bad || 'No songs found. Try another name.', l.length ? '' : true); dyShow(l); }); };
+    $('dyq').onkeydown = function (e) { if (e.keyCode === 13) { $('dyfind').onclick(); } }; $('dyq').oninput = function () { dyPick = null; };
+    $('dysave').onclick = function () {
+      if (!dyPick) { say('dymsg', trim($('dyq').value) ? 'Tap Find, then Choose the song.' : 'Type a song first.', true); return; } if (!$('dyt').value) { say('dymsg', 'Choose a time.', true); return; }
+      var x = { n: dyPick.n, a: dyPick.a, u: dyPick.u, t: $('dyt').value.slice(0, 5), d: $('dyd').value, v: +$('dyv').value }; dyAdd(x); dyPick = null; $('dyq').value = ''; $('dyres').innerHTML = ''; say('dymsg', 'Saved. ' + dyName(x) + ' plays ' + dyDays(x.d).toLowerCase() + ' at ' + time12(x.t) + '.', 'ok');
+    };
+    $('dylist').onclick = function (e) {
+      var n = e.target, k = n.getAttribute('data-k'), w = n; if (!k) { return; } while (w && !w.getAttribute('data-dy')) { w = w.parentNode; } var x = daily[+w.getAttribute('data-dy')];
+      if (k === 'on') { x.on = x.on === false; var d = new Date(); if (x.on && dyAt(x, d) <= d.getTime()) { x.last = ymd(d); } dySave(); } else if (k === 'play') { dyPlay(x); } else if (k === 'rm') { daily.splice(daily.indexOf(x), 1); dySave(); }
+    };
+    dyRender(); window.setTimeout(dyNext, 4000);
   })();
 
   /* ======================= phase 89: headlines on the home screen while the shopping list is empty ======================= */
@@ -10448,23 +10531,109 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   };
   /* Spotify search ranking: exact track first, then track, playlist, artist.
      Failures are spoken, not buried in a settings message. */
-  var _spPlay0 = spPlay;
+  /* One way to play, whoever asks. An earlier rewrite sent songs to a remembered speaker id without checking it; Spotify changes
+     those ids, so it answered "no speaker" while the Portal was playing. Now the list is read each time, a sleeping Portal is woken,
+     and if Spotify still shows no speaker the song is started in the Portal's own Spotify app, which needs no shared account. */
+  var spHome = load('hub.spdev', { n: '' }), spBusyT = 0, spAppAt = 0, spAsk = null, spWho = null, spSeen = null;
+  function spAll(cb) { spApi('GET', '/me/player/devices', null, function (st, j) { var o = [], i, l = st === 200 && j && j.devices || []; for (i = 0; i < l.length; i++) { if (l[i] && l[i].id && !l[i].is_restricted) { o.push(l[i]); } } if (st === 200) { spSeen = o.length; } cb(o, st); }); }
+  function spPick(l) {
+    var i, n = spot.devMode === 'manual' ? spot.devName : '';
+    if (spot.devMode === 'manual' && spot.dev) { for (i = 0; i < l.length; i++) { if (l[i].id === spot.dev || (n && l[i].name === n)) { return l[i]; } } if (n && !PORTAL_RE.test(n) && n !== spHome.n) { return null; } }
+    if (spot.devMode === 'manual' && !spot.dev) { for (i = 0; i < l.length; i++) { if (l[i].is_active) { return l[i]; } } }
+    for (i = 0; i < l.length; i++) { if (spHome.n && l[i].name === spHome.n) { return l[i]; } }
+    for (i = 0; i < l.length; i++) { if (PORTAL_RE.test(l[i].name || '')) { return l[i]; } }
+    return null;
+  }
+  function spLearn(d) { if (d && d.name && spHome.n !== d.name) { spHome.n = d.name; save('hub.spdev', spHome); } }
+  function spFind(cb) { /* cb(device or null, status): wakes the Portal's Spotify app when it is not in the list */
+    spAll(function (l, st) {
+      var d = spPick(l), had = {}, i, n = 0;
+      if (d || st !== 200 || !spHasApp() || !NATIVE.front) { cb(d, st); return; }
+      for (i = 0; i < l.length; i++) { had[l[i].id] = 1; }
+      setBubble('Waking Spotify on the Portal...', false); NATIVE.openSpotify('');
+      function look() {
+        spAll(function (m, s2) {
+          var f = spPick(m), k, fresh = []; for (k = 0; k < m.length; k++) { if (!had[m[k].id]) { fresh.push(m[k]); } }
+          if (!f && fresh.length === 1) { f = fresh[0]; spLearn(f); }
+          if (f || ++n >= 5) { NATIVE.front(); cb(f, s2); return; } window.setTimeout(look, 2500);
+        });
+      }
+      window.setTimeout(look, 3000);
+    });
+  }
+  function spSame() { return spWho ? ' Motu is signed in to Spotify as ' + spWho + '. The Spotify app on the Portal has to use the same account.' : ' The Spotify app on the Portal has to use the same account as Motu.'; }
+  function spViaApp(it, label, why) {
+    if (!spHasApp()) { reply(why || 'No Spotify speaker is awake. Open Spotify on your phone or speaker, then ask again.', true); return; }
+    if (!NATIVE.spotifyPlay) { spOpenApp(it); return; }
+    spAsk = { l: label || 'it', w: why || '' }; setBubble('Starting ' + spAsk.l + ' in the Spotify app...', false);
+    NATIVE.spotifyPlay(it && it.uri || '', !it || it.type === 'track' || !it.uri ? String(label || '').replace(/ by /, ' ') : '');
+  }
+  window.__spApp = function (how) {
+    var a = spAsk || { l: 'it', w: '' }; spAsk = null; spBusyT = 0;
+    if (how === 'silent') { reply('Spotify did not start.' + (a.w ? ' ' + a.w : ' Open the Spotify app once and check that it is signed in.'), true); return; }
+    spAppAt = spLive = new Date().getTime(); reply(how === 'pressed' ? 'Spotify is playing. If it is not the right song, tap it once in the Spotify app.' : 'Playing ' + a.l + '.', false, true); if (a.w) { spMsg(a.w, ''); }
+  };
+  function spSend(d, body, cb, again) {
+    spApi('PUT', '/me/player/play?device_id=' + enc(d.id), body, function (st) {
+      if ((st === 404 || st >= 500) && !again) { spApi('PUT', '/me/player', { device_ids: [d.id], play: false }, function () { window.setTimeout(function () { spSend(d, body, cb, true); }, 1500); }); return; }
+      cb(st);
+    });
+  }
   spPlay = function (it, label) {
-    if (!spot.tok) { _spPlay0(it, label); return; }
-    var body = (it.type === 'track' || it.type === 'episode') ? { uris: [it.uri] } : { context_uri: it.uri };
-    spApi('PUT', '/me/player/play' + (spot.dev ? '?device_id=' + enc(spot.dev) : ''), body, function (st) {
-      if (st >= 200 && st < 300) { spLive = new Date().getTime(); reply('Playing ' + (label || 'it') + '.', false, true); window.setTimeout(spNow, 1200); }
-      else if (st === 404) { reply('No Spotify speaker is awake. Open Spotify on this Portal or your phone once, then ask again.', true); spDevices(); }
-      else if (st === 403) { reply('Spotify needs Premium to play songs this way.', true); }
-      else if (st === 401) { reply('Spotify sign-in expired. Reconnect Spotify in Settings.', true); }
-      else { reply('Spotify could not play that. Error ' + st + '.', true); }
+    var now = new Date().getTime(); if (now - spBusyT < 25000 && spAsk) { return; } spBusyT = now;
+    if (!spot.tok) { spViaApp(it, label, ''); return; }
+    spFind(function (d, st) {
+      if (!d) { spViaApp(it, label, st === 401 ? 'The Spotify sign-in in Motu has expired. Connect it again on the Spotify page.' : st === 200 ? 'Spotify shows Motu no speaker for the Portal.' + spSame() : spWhy(st)); return; }
+      spSend(d, it.type === 'track' || it.type === 'episode' ? { uris: [it.uri] } : { context_uri: it.uri }, function (s2) {
+        if (s2 >= 200 && s2 < 300) { spBusyT = 0; spAppAt = 0; spLive = new Date().getTime(); if (spot.dev !== d.id) { spot.dev = d.id; save('hub.spot', spot); } reply('Playing ' + (label || 'it') + '.', false, true); window.setTimeout(spNow, 1200); return; }
+        spViaApp(it, label, s2 === 403 ? 'Spotify refused Motu. The account Motu is signed in to' + (spWho ? ' (' + spWho + ')' : '') + ' needs Premium. If you changed accounts, tap Use a different account on the Spotify page.' : s2 === 404 ? 'The speaker did not answer Spotify.' : spWhy(s2) || 'Spotify could not play that. Error ' + s2 + '.');
+      });
     });
   };
+  spTransport = function (kind) {
+    function keys() { if (spHasApp() && NATIVE.mediaKey) { NATIVE.mediaKey(kind); if (kind === 'play') { spAppAt = spLive = new Date().getTime(); } window.setTimeout(spNow, 1500); return true; } return false; }
+    if (!spot.tok || (spAppAt && !(spPg && spPg.on))) { if (!keys()) { spMsg('Spotify is not connected.', true); } return; }
+    var m = { pause: ['PUT', '/me/player/pause'], play: ['PUT', '/me/player/play'], next: ['POST', '/me/player/next'], prev: ['POST', '/me/player/previous'] }[kind], id = spot.cur && spot.cur.id;
+    spApi(m[0], m[1] + (id ? '?device_id=' + enc(id) : ''), null, function (st) {
+      if (st >= 200 && st < 300) { window.setTimeout(spNow, 800); return; }
+      if (kind === 'play' && st === 404) { spFind(function (d) { if (d) { spSend(d, null, function (s2) { if (s2 >= 200 && s2 < 300) { window.setTimeout(spNow, 800); } else { keys(); } }); } else { keys(); } }); return; }
+      if (st === 403 && kind !== 'play') { window.setTimeout(spNow, 300); return; } /* already in that state */
+      if (!keys()) { spMsg(spWhy(st) || 'Spotify said ' + st + '.', true); }
+    });
+  };
+  /* Music heard on this Portal while Spotify says one speaker is playing: that speaker is the Portal. */
+  function spNotice() {
+    if (!spot.cur || !spPg || !spPg.on || spHome.n || radioOn || !NATIVE || !NATIVE.musicActive || botState === 'speaking' || !player.paused) { return; }
+    try { if (NATIVE.musicActive()) { spLearn(spot.cur); } } catch (e) { }
+  }
+  function spWhoami(cb) { if (!spot.tok) { spWho = null; if (cb) { cb(401); } return; } spApi('GET', '/me', null, function (st, j) { if (st === 200 && j) { spWho = j.display_name || j.id || null; } spWhoShow(); if (cb) { cb(st); } }); }
+  function spWhoShow() { if ($('spwho')) { $('spwho').textContent = spot.tok && spWho ? 'Motu is signed in as ' + spWho + '.' : ''; } }
+  function spCheck() {
+    var m = $('spchkm'); function t(x) { m.textContent = x; } t('Checking... Spotify may open for a few seconds.');
+    spWhoami(function (st) {
+      if (st === 401) { t('Motu\u2019s Spotify sign-in has expired. Tap Use a different account, then connect again.'); return; }
+      spFind(function (d, s2) {
+        spDevices();
+        if (d) { t('Working. Songs will play on ' + d.name + '.'); return; }
+        if (s2 !== 200) { t(spWhy(s2) || 'Spotify answered with error ' + s2 + '.'); return; }
+        t((spSeen ? 'Spotify lists ' + spSeen + ' other speaker' + (spSeen > 1 ? 's' : '') + ', but not the Portal.' : 'Spotify lists no speakers for this account.') + spSame() + (spHasApp() ? ' Until then, Motu starts songs in the Portal\u2019s Spotify app instead.' : ''));
+      });
+    });
+  }
+  (function () {
+    var h = $('spdevhint'); if (!h || $('spchk')) { return; }
+    var w = document.createElement('div'); w.innerHTML = '<div class="small" id="spwho" style="margin-top:8px"></div><div class="row" style="margin-top:8px"><button type="button" id="spchk" class="primary">Check the speaker</button></div><p class="small muted" id="spchkm" aria-live="polite" style="margin-top:6px"></p>'; h.parentNode.insertBefore(w, h.nextSibling);
+    $('spchk').onclick = spCheck;
+    var sel = $('spdev'), oc = null; window.setTimeout(function () { oc = sel.onchange; sel.onchange = function () { oc.call(this); var o = this.options[this.selectedIndex]; spot.devName = spot.devMode === 'manual' && spot.dev && o ? o.textContent.replace(/ - playing$/, '').replace(/ \([^()]*\)$/, '') : ''; save('hub.spot', spot); }; }, 0);
+    var _oo = spOnOpen; spOnOpen = function () { _oo(); $('spchkm').textContent = ''; spWhoShow(); if (spot.tok) { spWhoami(); } };
+    var _nw = spwRender; spwRender = function () { _nw(); spNotice(); };
+  })();
   spSearchPlay = function (q, cb) {
     var i, ql = q.toLowerCase();
     for (i = 0; i < spot.fav.length; i++) { if (spot.fav[i].n.toLowerCase() === ql) { spPlay(parseSpotLink(spot.fav[i].u), spot.fav[i].n); if (cb) { cb(true, spot.fav[i].n); } return; } }
     if (spLists) { for (i = 0; i < spLists.length; i++) { if (spLists[i].name.toLowerCase() === ql) { spPlay({ type: 'playlist', id: spLists[i].id, uri: 'spotify:playlist:' + spLists[i].id }, spLists[i].name); if (cb) { cb(true, spLists[i].name); } return; } } }
     if (!spot.tok) {
+      if (spHasApp() && NATIVE.spotifyPlay) { spPlay({ type: 'track', id: '', uri: '' }, q); if (cb) { cb(true, q); } return; }
       if (spHasApp()) { if (NATIVE.openSpotify) { NATIVE.openSpotify('spotify:search:' + enc(q)); } else { NATIVE.openUrl('spotify:search:' + enc(q)); } reply('Opened Spotify search for ' + q + '.', false, true); if (cb) { cb(true, q); } }
       else if (cb) { cb(false, q); }
       return;
@@ -10472,7 +10641,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
     spApi('GET', '/search?type=track,playlist,artist&limit=5&q=' + enc(q), null, function (st, j) {
       var it = null, nm = '', tracks = (j && j.tracks && j.tracks.items) || [], k;
       if (st === 200 && j) {
-        for (k = 0; k < tracks.length; k++) { if (tracks[k].name.toLowerCase() === ql) { it = { type: 'track', id: tracks[k].id, uri: tracks[k].uri }; nm = tracks[k].name; break; } }
+        for (k = 0; k < tracks.length; k++) { if (tracks[k].name.toLowerCase() === ql) { it = { type: 'track', id: tracks[k].id, uri: tracks[k].uri }; nm = tracks[k].name + (tracks[k].artists && tracks[k].artists[0] ? ' by ' + tracks[k].artists[0].name : ''); break; } }
         if (!it && tracks[0]) { it = { type: 'track', id: tracks[0].id, uri: tracks[0].uri }; nm = tracks[0].name + (tracks[0].artists && tracks[0].artists[0] ? ' by ' + tracks[0].artists[0].name : ''); }
         if (!it && j.playlists && j.playlists.items && j.playlists.items[0]) { it = { type: 'playlist', id: j.playlists.items[0].id, uri: j.playlists.items[0].uri }; nm = j.playlists.items[0].name; }
         if (!it && j.artists && j.artists.items && j.artists.items[0]) { it = { type: 'artist', id: j.artists.items[0].id, uri: j.artists.items[0].uri }; nm = j.artists.items[0].name; }
@@ -10484,7 +10653,7 @@ getVoices:function(){return[];},pause:function(){},resume:function(){}};})();</s
   /* Brain: structured tool choice from whichever key is on the device.
      Anthropic keeps its existing path; Groq/OpenAI keys now also work as
      the brain, so a Groq-only setup can answer and act. */
-  var BRAIN_SYS = 'You are Motu, a friendly assistant on a family home display. The text you get is speech recognition of an Indian English speaker, so it may be misheard: work out what was meant (gazal means ghazal, whether may mean weather, Ajit Singh may mean Arijit Singh). It may also be Hindi in English letters. Reply with ONLY a JSON object: {"say":"one or two short spoken sentences","command":""}. If the person wants something done, or asks for something the device shows live, set command to one of these, filled in: "play <query> on spotify", "play <query> radio", "pause the music", "resume the music", "next song", "stop", "set a timer for <N> minutes", "cancel the timer", "wake me at <H:MM am>", "remind me to <task> tomorrow at <H:MM pm>", "add <name> birthday on <Month day>", "add <item> to the shopping list", "what is on my shopping list", "what is coming up", "what is the weather", "what is the weather in <city>", "read the news", "show the news", "what time is it", "how is traffic to work", "how is traffic to home", "turn on the lights", "turn off the lights", "directions to <place>", "show <kind of place> near me", "play rain sounds", "good night", "photo frame", "open settings". When you set a command, keep say very short, such as "Sure.", and never invent live facts like weather, time, news or traffic. For general questions leave command empty and answer in say. The microphone may also pick up a TV or people talking to each other. If the text is not something a person would plausibly say to a home assistant (film or show dialogue, narration, half sentences, chat between people), reply {"say":"","command":"","ignore":true}. Ask a question back only when a clear request lacks one detail. Keep it kid-friendly.';
+  var BRAIN_SYS = 'You are Motu, a friendly assistant on a family home display. The text you get is speech recognition of an Indian English speaker, so it may be misheard: work out what was meant (gazal means ghazal, whether may mean weather, Ajit Singh may mean Arijit Singh). It may also be Hindi in English letters. Reply with ONLY a JSON object: {"say":"one or two short spoken sentences","command":""}. If the person wants something done, or asks for something the device shows live, set command to one of these, filled in: "play <query> on spotify", "play <song> on spotify every day at <H:MM pm>", "play <query> radio", "pause the music", "resume the music", "next song", "stop", "set a timer for <N> minutes", "cancel the timer", "wake me at <H:MM am>", "remind me to <task> tomorrow at <H:MM pm>", "add <name> birthday on <Month day>", "add <item> to the shopping list", "what is on my shopping list", "what is coming up", "what is the weather", "what is the weather in <city>", "read the news", "show the news", "what time is it", "how is traffic to work", "how is traffic to home", "turn on the lights", "turn off the lights", "directions to <place>", "show <kind of place> near me", "play rain sounds", "good night", "photo frame", "open settings". When you set a command, keep say very short, such as "Sure.", and never invent live facts like weather, time, news or traffic. For general questions leave command empty and answer in say. The microphone may also pick up a TV or people talking to each other. If the text is not something a person would plausibly say to a home assistant (film or show dialogue, narration, half sentences, chat between people), reply {"say":"","command":"","ignore":true}. Ask a question back only when a clear request lacks one detail. Keep it kid-friendly.';
   /* Groq retires models now and then, so try the next one instead of going silent */
   var GQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'], gqAt = 0;
   function groqChat(key, b, cb, n) {

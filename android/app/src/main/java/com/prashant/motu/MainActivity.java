@@ -111,6 +111,7 @@ public class MainActivity extends Activity {
                     }
                 }).build();
         initErrLog(); runInit = true;
+        live = this;
         new Thread(new Runnable() { public void run() { try { Thread.sleep(1500); } catch (InterruptedException e) { } loadNet(); } }).start();
         web = new WebView(this);
         root = new android.widget.FrameLayout(this);
@@ -207,7 +208,7 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onDestroy() {
+    protected void onDestroy() { if (live == this) { live = null; }
         if (tts != null) { try { tts.shutdown(); } catch (Exception e) { } }
         killRecognizer();
         if (remote != null) { remote.configure(false, ""); }
@@ -1219,6 +1220,9 @@ public class MainActivity extends Activity {
 
     /* Install-screen launcher. Some devices (the Portal) silently drop the first request, so we watch for Motu losing focus and retry. */
     private volatile boolean upPaused = false;
+    /** true while this copy of Motu is running, so the daily alarm only opens it when it is not */
+    static volatile MainActivity live = null;
+    void dailyDue() { js("window.__motuDaily&&window.__motuDaily()"); }
     @Override protected void onPause() { upPaused = true; super.onPause(); }
     @Override protected void onStop() { getSharedPreferences("motu_run", MODE_PRIVATE).edit().putBoolean("front", false).apply(); super.onStop(); }
     @Override protected void onStart() { super.onStart(); if (runInit) { getSharedPreferences("motu_run", MODE_PRIVATE).edit().putBoolean("front", true).apply(); } }
@@ -1637,6 +1641,65 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void closeViewer() { runOnUiThread(new Runnable() { public void run() { closeViewerUi(); } }); }
+        /* ===== playing through the Portal's own Spotify app, whatever account it uses ===== */
+        private AudioManager sound() { return (AudioManager) getSystemService(AUDIO_SERVICE); }
+        private void key(int code) {
+            try { AudioManager am = sound(); am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code)); am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code)); } catch (Exception e) { }
+        }
+        @JavascriptInterface
+        public boolean musicActive() { try { return sound().isMusicActive(); } catch (Exception e) { return false; } }
+        /** a phone or video call is going on */
+        @JavascriptInterface
+        public boolean inCall() { try { int m = sound().getMode(); return m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION || m == AudioManager.MODE_RINGTONE; } catch (Exception e) { return false; } }
+        @JavascriptInterface
+        public void mediaKey(String k) {
+            key("pause".equals(k) ? android.view.KeyEvent.KEYCODE_MEDIA_PAUSE : "next".equals(k) ? android.view.KeyEvent.KEYCODE_MEDIA_NEXT : "prev".equals(k) ? android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS : android.view.KeyEvent.KEYCODE_MEDIA_PLAY);
+        }
+        /** back to Motu after another app was opened for a moment */
+        @JavascriptInterface
+        public void front() {
+            runOnUiThread(new Runnable() { public void run() { try { Intent i = new Intent(MainActivity.this, MainActivity.class); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT); startActivity(i); } catch (Exception e) { } } });
+        }
+        private boolean go(Intent i) { try { if (getPackageManager().resolveActivity(i, 0) == null) { return false; } i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); return true; } catch (Exception e) { return false; } }
+        private void played(String how) { front(); js("window.__spApp&&window.__spApp('" + how + "')"); }
+        /**
+         * Asks the Spotify app to play. First with Android's "play this song" request, which starts at once; if nothing is heard,
+         * by opening the link and pressing play. Answers playing, pressed (something started after pressing play) or silent.
+         */
+        @JavascriptInterface
+        public boolean spotifyPlay(final String uri, final String words) {
+            final String pkg = spotifyPkg(); if (pkg.length() == 0) { return false; }
+            final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            final boolean link = uri != null && uri.startsWith("spotify:");
+            final Runnable byLink = new Runnable() { public void run() {
+                if (!link) { played("silent"); return; }
+                Intent v = new Intent(Intent.ACTION_VIEW, Uri.parse(uri)); v.setPackage(pkg);
+                if (!go(v)) { played("silent"); return; }
+                h.postDelayed(new Runnable() { public void run() {
+                    if (musicActive()) { played("playing"); return; }
+                    key(android.view.KeyEvent.KEYCODE_MEDIA_PLAY);
+                    h.postDelayed(new Runnable() { public void run() { played(musicActive() ? "pressed" : "silent"); } }, 4000);
+                } }, 7000);
+            } };
+            if (musicActive()) { key(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE); }
+            h.postDelayed(new Runnable() { public void run() {
+                Intent s = new Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH); s.setPackage(pkg);
+                s.putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*"); s.putExtra(android.app.SearchManager.QUERY, words == null ? "" : words);
+                if (words == null || words.length() == 0 || !go(s)) { byLink.run(); return; }
+                h.postDelayed(new Runnable() { public void run() { if (musicActive()) { played("playing"); } else { byLink.run(); } } }, 9000);
+            } }, 900);
+            return true;
+        }
+        /** When the next daily song is due, so Motu is opened for it even if it was closed. 0 clears it. */
+        @JavascriptInterface
+        public void dailyAt(String ms) {
+            try {
+                long at = Long.parseLong(ms); android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+                android.app.PendingIntent p = android.app.PendingIntent.getBroadcast(MainActivity.this, 517, new Intent(MainActivity.this, DailyReceiver.class), android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+                am.cancel(p); if (at <= System.currentTimeMillis()) { return; }
+                try { am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, p); } catch (SecurityException e) { am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, p); }
+            } catch (Exception e) { }
+        }
         @JavascriptInterface
         public String spotifyPackage() { return spotifyPkg(); }
         /** Android only lets the owner clear another app's data, so this opens the page where that button is */
